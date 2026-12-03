@@ -37,6 +37,8 @@ The body uses a deformable mesh with a static fallback. Canvas draws sleeves and
 
 The current renderer imports Coding Buddy’s artwork directly. Several engine branches and anchors use its ID and proportions. A new first-class character needs a small per-character configuration and changes to those dispatch points. A new skin entry alone continues through the existing skin renderer.
 
+For a new illustrated role, include its stable ID in the native drag eligibility check as part of the same integration. Share bounds from the actual sleeve and hand drawing through `companionDragPointer.ts` and `companion_drag_bounds.rs`. Test the reach outside the original cat silhouette as well as clicks on the keyboard and HUD.
+
 ## 3. Copy this prompt
 
 Fill the bracketed values, attach the reference, and send the entire block to a coding assistant in your checkout.

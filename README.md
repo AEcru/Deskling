@@ -7,8 +7,7 @@
 **A little companion that types with you, lets off steam, and keeps an eye on the time.**
 
 <p align="center">
-  <img src="docs/media/showcase/coding-buddy-live.png" alt="Coding Buddy stretches above its working keyboard in Deskling" width="360" />
-  <img src="docs/media/showcase/coding-buddy-rage-detail.gif" alt="Coding Buddy emits smoke, raises a hand, and strikes the keyboard" width="360" />
+  <img src="docs/media/showcase/coding-buddy-status-cutout.png" alt="Coding Buddy typing with a four-row status panel" width="475" />
 </p>
 
 ## What Deskling adds
@@ -16,6 +15,7 @@
 | Feature | What changed in Deskling |
 | --- | --- |
 | **Coding Buddy** | An illustrated, glasses-wearing companion built from layered transparent artwork. Independently animated arms reach for the same keyboard and mouse used by the original characters. |
+| **Drag by the hands or sleeves** | Coding Buddy’s interactive area follows the drawn hands and forearms, including when they reach beyond the body. The status panel, keyboard clicks, and click-through lock keep their own behavior. |
 | **Three typing moods** | Normal typing progresses to visible head smoke and then to raised-hand keyboard strikes as sustained input heats up. Pauses cool the companion down. Strike targets follow the rendered keyboard. |
 | **Companion reactions** | Enter stamps a confirmation, Backspace wipes it away, and Space causes a bounce. Longer breaks, milestones, a snack, and reminders have their own reactions. Preview buttons play the actions without adding keystrokes or spending points. |
 | **Growth and energy** | Session and lifetime totals count eligible key presses. Typing earns growth points, milestones add bonuses, and points can top up energy. The feature stores aggregate counts, and energy affects reactions while typing remains available. |
@@ -25,18 +25,15 @@
 | **Native live capture** | The capture window follows the new character’s growth previews and energy, with a localized toolbar and blue, green, or magenta backgrounds. HTTP OBS retains its input stream and supports typing reactions. Growth preview and energy sync apply to the native capture window. |
 | **Make your own companion** | The character guide supplies a copyable AI prompt, an asset brief, the code integration points, and a visual acceptance checklist. It follows the actual Coding Buddy implementation. |
 
-<p align="center">
-  <img src="docs/design/graphite/qa/appearance-after.png" alt="Appearance settings with character portraits and scale controls" width="235" />
-  <img src="docs/design/graphite/qa/interaction-after.png" alt="Interaction settings with reminder, key totals, growth points, and energy" width="235" />
-  <img src="docs/design/graphite/qa/system-after.png" alt="System settings with display controls, frame-rate options, and advanced connections" width="235" />
-</p>
+## Three ways to spend time with Deskling
 
 <p align="center">
-  <img src="docs/design/graphite/qa/desktop-left-after.png" alt="The four-row information panel fits beside Coding Buddy without covering the keyboard" width="310" />
-  <img src="docs/design/graphite/qa/live-green.png" alt="Deskling’s native capture window uses a green background and a compact color toolbar" width="310" />
+  <img src="docs/media/showcase/coding-buddy-rage-detail.gif" alt="Actual close-up of Coding Buddy emitting smoke and striking the keyboard" width="285" />
+  <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" alt="Coding Buddy wears a straw hat and fishes from a boat" width="240" />
+  <img src="docs/design/graphite/qa/interaction-after.png" alt="Actual Interaction settings for reminders, progress, and the side panel" width="165" />
 </p>
 
-The images above are Windows runtime captures from development, so some show the earlier KuroCat label. The GIF is an action close-up assembled from captured frames. The [media library](docs/media/README.md) includes the design prototypes, before-and-after comparisons, original artwork, and capture notes.
+From left to right, the images show typing moods, fishing, and Interaction settings. The hero and fishing illustrations are ImageGen cutouts based on user screenshots. The GIF and settings panel are Windows development captures. Browse the original screenshots and the full [Appearance](docs/design/graphite/qa/appearance-after.png), [System](docs/design/graphite/qa/system-after.png), and [live window](docs/design/graphite/qa/live-green.png) captures in the [media library](docs/media/README.md).
 
 ## What comes from KuroCat
 

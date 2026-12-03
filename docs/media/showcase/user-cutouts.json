@@ -1,0 +1,16 @@
+{
+  "generator": "Built-in ImageGen",
+  "kind": "Screenshot-derived illustrations",
+  "assets": [
+    {
+      "source": "docs/media/captures/user-desktop/coding-buddy-status.png",
+      "output": "docs/media/showcase/coding-buddy-status-cutout.png",
+      "prompt": "Background extraction for an open-source README. The input is the exact screenshot edit target. Change ONLY the uniformly near-black exterior background to truly transparent alpha. Preserve the same screenshot subject, pose, proportions, line work, colors, rendering, icons and existing UI, without redesigning or extrapolating. Preserve all visible elements: person, hands, keyboard, mouse and compact four-row status panel at the right. HUD numbers exactly 00:00:00, 10,325, 10,725, 00:00. Keep the interior backgrounds of UI panels, all dark clothes, and the character's original silhouette and edges. No new decoration, no captions, no shadows behind the subject, no colored plate, no grid. Crop excess empty margin, leaving a clean 6 percent alpha margin around full subject. One isolated transparent PNG."
+    },
+    {
+      "source": "docs/media/captures/user-desktop/coding-buddy-fishing.png",
+      "output": "docs/media/showcase/coding-buddy-fishing-cutout.png",
+      "prompt": "Background extraction for an open-source README. The input is the exact screenshot edit target. Change ONLY the uniformly near-black exterior background to truly transparent alpha. Preserve the same screenshot subject, pose, proportions, line work, colors, rendering, icons and existing UI, without redesigning or extrapolating. Preserve all visible elements: person with round glasses and straw hat sitting in his boat with fishing rod, sail and blue water. Keep the fishing control bar as it is, without adding any new text. Keep the interior backgrounds of UI panels, all dark clothes, and the character's original silhouette and edges. No new decoration, no captions, no shadows behind the subject, no colored plate, no grid. Crop excess empty margin, leaving a clean 6 percent alpha margin around full subject. One isolated transparent PNG."
+    }
+  ]
+}

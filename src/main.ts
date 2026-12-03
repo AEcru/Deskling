@@ -1,5 +1,6 @@
 import { GrowthDesktop } from './growthDesktop';
 import { createGrowthHudPointerSync } from './growthHudPointer';
+import { createCompanionDragPointerSync } from './companionDragPointer';
 import { supportsDeviceInteraction, supportsCatFeatures, supportsTreats, isIllustratedCompanion } from './characterCapabilities';
 import './pet.css';
 import './companionChrome.css';
@@ -359,6 +360,8 @@ let currentPeekEdge: PeekEdge = 'none';
 let currentPeekPreviewEdge: PeekEdge = 'none';
 let win7AfterRenderHook: (() => void) | null = null;
 const isTauriRuntime = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+const hasNativeCompanionDragBounds = isTauriRuntime && !('__KUROCAT_KYLIN_V10__' in window);
+const syncCompanionDragPointer = createCompanionDragPointerSync();
 const stageHost: HandoverStageHost | undefined =
   isTauriRuntime && !isMacPlatform()
     ? {
@@ -1558,6 +1561,7 @@ function syncEngine2DState(): void {
   }
   const activeCat = catList.find((c) => c.id === settings.catBreed) ?? catList[0];
   const nextCatId = activeCat?.id || 'black';
+  if (hasNativeCompanionDragBounds && !isIllustratedCompanion(nextCatId)) syncCompanionDragPointer([]);
   const kbLayout: KeyboardLayoutId = normalizeKeyboardLayout(settings.keyboardLayout);
   const kbOrient: KeyboardOrientation = settings.keyboardOrientation === 'viewer' ? 'viewer' : 'cat';
   const tailMode: TailKeyMode =
@@ -1626,6 +1630,8 @@ function disposeEngine2D(): void {
   old.onInteractionSync = null;
   old.onTreatUpdate = null;
   old.onAfterRender = null;
+  old.onCompanionDragBounds = null;
+  if (hasNativeCompanionDragBounds) syncCompanionDragPointer([]);
   old.stop();
   old.releaseCachedResources();
   canvas.width = 1;
@@ -1664,6 +1670,14 @@ function ensureEngine2D(): Promise<KuroCatEngine | null> {
       };
       created.onInteractionSync = syncPetInteractionToLive;
       created.onTreatUpdate = (st) => handleTreatEngineUpdate('2d', st);
+      if (hasNativeCompanionDragBounds && !isWin7Ulw) {
+        created.onCompanionDragBounds = bounds => {
+          if (!active3d && !document.hidden && !companionBlockedReasons.has('hidden') &&
+              !companionBlockedReasons.has('paused') && !companionBlockedReasons.has('display')) {
+            syncCompanionDragPointer(bounds);
+          }
+        };
+      }
       if (win7AfterRenderHook) {
         created.onAfterRender = win7AfterRenderHook;
       }
@@ -2868,9 +2882,14 @@ function setCompanionBlocked(reason: string, active: boolean): void {
   companionBlockVersions.set(reason, (companionBlockVersions.get(reason) ?? 0) + 1);
   engine?.setCompanionSuspended(reason, active);
   growthDesktop?.setBlocked(reason, active);
+  if (hasNativeCompanionDragBounds && active && ['hidden', 'paused', 'display'].includes(reason)) syncCompanionDragPointer([]);
 }
 
 async function bootstrap(): Promise<void> {
+  if (hasNativeCompanionDragBounds) {
+    document.addEventListener('visibilitychange', () => { if (document.hidden) syncCompanionDragPointer([]); });
+    window.addEventListener('pagehide', () => syncCompanionDragPointer([]), { once: true });
+  }
   const syncGrowthHudPointer = createGrowthHudPointerSync();
   growthDesktop = new GrowthDesktop({
     onInteractiveRect: bounds => { if (isTauriRuntime) syncGrowthHudPointer(bounds); },

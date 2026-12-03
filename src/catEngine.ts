@@ -1,4 +1,5 @@
 import { CompanionShowcase } from './companionShowcase';
+import type { CompanionBounds } from './companionPose';
 import type { CompanionCue } from './growthTypes';
 import {
   KEYBOARD_LAYOUTS,
@@ -324,6 +325,8 @@ export class KuroCatEngine {
   public showKeyBubbles = true;
   public privacyMode = false;
   public onAfterRender: (() => void) | null = null;
+  public onCompanionDragBounds: ((bounds: CompanionBounds[]) => void) | null = null;
+  private lastCompanionBoundsAt = -Infinity;
   public catBreed: CatBreed = 'black';
   public customSkin: ResolvedSkin | null = null;
   private crownVisible = false;
@@ -1290,6 +1293,23 @@ export class KuroCatEngine {
       x: (cx / Math.max(1, this.canvas.width)) * rect.width,
       y: (cy / Math.max(1, this.canvas.height)) * rect.height,
     };
+  }
+
+  private publishCompanionDragBounds(bounds: CompanionBounds[]): void {
+    const rect = this.canvas.getBoundingClientRect();
+    const { offsetX, offsetY, uniformScale } = this.getViewportTransform();
+    const scaleX = rect.width / Math.max(1, this.canvas.width);
+    const scaleY = rect.height / Math.max(1, this.canvas.height);
+    const x = (value: number) => rect.left + (offsetX + value * uniformScale) * scaleX;
+    const y = (value: number) => rect.top + (offsetY + value * uniformScale) * scaleY;
+    // Round outward once to reduce jitter and keep narrow limbs clickable.
+    const lower = (value: number) => Math.max(0, Math.floor(value / 2) * 2);
+    const upper = (value: number, limit: number) => Math.min(limit, Math.ceil(value / 2) * 2);
+    this.onCompanionDragBounds?.(bounds.map(bound => ({
+      left: lower(x(bound.left)), top: lower(y(bound.top)),
+      right: upper(x(bound.right), Math.ceil(rect.right)),
+      bottom: upper(y(bound.bottom), Math.ceil(rect.bottom)),
+    })).filter(bound => bound.right > bound.left && bound.bottom > bound.top));
   }
 
   public getCatHitZonesLogical(): {
@@ -5366,6 +5386,9 @@ export class KuroCatEngine {
     if (this.catBreed === CODING_BUDDY_ID) {
       const frame = this.buildCompanionFrame(performance.now());
       const peek = Math.max(0, Math.min(1, this.peekAmount));
+      const sampleBounds = this.onCompanionDragBounds && frame.now - this.lastCompanionBoundsAt >= 40;
+      const dragBounds: CompanionBounds[] | undefined = sampleBounds && peek <= 0.004 &&
+        !this.fishing2dHook && !this.treatActive && !frame.pose.dragging ? [] : undefined;
       let fishing: Fishing2DRenderContext | null = null;
       if (this.fishing2dHook && !this.treatActive) {
         frame.bodyBaseY = this.catBaseY + (this.fishing2dHook.catOffsetY ?? -42) + (this.fishing2dPose?.hopY ?? 0);
@@ -5424,12 +5447,23 @@ export class KuroCatEngine {
           ctx.translate(pivotX + tx, pivotY + ty);ctx.rotate(rot);ctx.translate(-pivotX, -pivotY);
         }
         if (this.treatPopScale > 0.01 && peek < 0.35) this.drawTreatStick2D(ctx);
-        this.companion.renderHands(ctx, frame);
+        this.companion.renderHands(ctx, frame, dragBounds);
         if (!fishing && this.tabletActive && !this.gamepadActive && peek < 0.78) this.drawTabletStylus(ctx, peek);
         ctx.restore();
       }
       if (this.showKeyBubbles && !this.privacyMode && peek < 0.4) {
         this.drawKeyBubbles(ctx);this.drawMouseBadges(ctx);
+      }
+      if (sampleBounds) {
+        this.lastCompanionBoundsAt = frame.now;
+        if (dragBounds?.length) {
+          const { head, body } = this.getCatHitZonesLogical();
+          for (const zone of [head, body]) {
+            dragBounds.push({ left: zone.x - zone.rx, top: zone.y - zone.ry,
+              right: zone.x + zone.rx, bottom: zone.y + zone.ry });
+          }
+        }
+        this.publishCompanionDragBounds(dragBounds ?? []);
       }
       ctx.restore();
       return;

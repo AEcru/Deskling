@@ -4,15 +4,15 @@ use tauri::WebviewWindow;
 
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct HudBounds {
+pub(crate) struct ViewportBounds {
     pub left: f64,
     pub top: f64,
     pub right: f64,
     pub bottom: f64,
 }
 
-impl HudBounds {
-    fn valid(self) -> bool {
+impl ViewportBounds {
+    pub(crate) fn valid(self) -> bool {
         [self.left, self.top, self.right, self.bottom].iter().all(|n| n.is_finite())
             && self.left >= 0.0 && self.top >= 0.0
             && self.right <= 1_000_000.0 && self.bottom <= 1_000_000.0
@@ -20,10 +20,12 @@ impl HudBounds {
             && self.right - self.left <= 512.0 && self.bottom - self.top <= 512.0
     }
 
-    fn contains(self, x: f64, y: f64) -> bool {
+    pub(crate) fn contains(self, x: f64, y: f64) -> bool {
         x >= self.left && x <= self.right && y >= self.top && y <= self.bottom
     }
 }
+
+type HudBounds = ViewportBounds;
 
 static BOUNDS: Mutex<Option<HudBounds>> = Mutex::new(None);
 

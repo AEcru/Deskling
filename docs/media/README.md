@@ -19,6 +19,11 @@
 
 原生菜单截图为 298 × 608 逻辑像素，直播窗口为 420 × 440。它们是实际运行采集，不是高清概念渲染。GIF 保留原采样节奏、无补帧，不用于评价动画帧率。裁切与时间信息见 [动作元数据](showcase/coding-buddy-rage-detail.json)。
 
+## 玩家截图与透明底展示图
+
+- [信息栏原截图](captures/user-desktop/coding-buddy-status.png)、[冒烟原截图](captures/user-desktop/coding-buddy-smoke.png)、[钓鱼原截图](captures/user-desktop/coding-buddy-fishing.png) 均保留原始文件。
+- [信息栏透明展示图](showcase/coding-buddy-status-cutout.png) 与 [钓鱼透明展示图](showcase/coding-buddy-fishing-cutout.png) 使用内置 ImageGen 扣底。生成过程会改变少量像素细节，界面核对请查看原截图。处理提示词见 [记录](showcase/user-cutouts.json)。
+
 ## 设计稿、对照与形象原图
 
 - [五场景设计原型](../design/graphite/)：ImageGen 原型，包含外观、互动、系统、直播及最新竖栏；旧 `desktop.png` 仅作历史记录。

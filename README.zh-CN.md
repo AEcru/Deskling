@@ -7,8 +7,7 @@
 **陪你敲键盘，会冒烟发脾气，也会提醒你下班的小伙伴。**
 
 <p align="center">
-  <img src="docs/media/showcase/coding-buddy-live.png" alt="编程小伙伴在键盘前伸懒腰的真实画面" width="360" />
-  <img src="docs/media/showcase/coding-buddy-rage-detail.gif" alt="编程小伙伴头顶冒烟、抬手并砸键盘的动作特写" width="360" />
+  <img src="docs/media/showcase/coding-buddy-status-cutout.png" alt="编程小伙伴和右侧的四行信息栏" width="475" />
 </p>
 
 ## Deskling 新增与改进
@@ -16,6 +15,7 @@
 | 功能 | 在 Deskling 中做了什么 |
 | --- | --- |
 | **编程小伙伴** | 用透明分层原画和独立双臂实现人物桌宠。手会伸向实时绘制的键盘、鼠标，保留戴眼镜、穿连帽衫的形象。 |
+| **抓住手或袖子也能拖动** | 命中范围跟随实际画出的手和前臂，伸出身体轮廓的部分也能接收鼠标。信息栏、键盘单击和穿透锁沿用各自的交互规则。 |
 | **三级打字情绪** | 正常打字、头顶冒烟、抬手砸键盘。持续输入会升温，停下来会降温，手的落点随真实键盘布局变化。 |
 | **输入与陪伴彩蛋** | 回车盖章、退格擦拭、空格小跳，还有久坐待机、里程碑、零食和倒计时反馈。可以单独预览，不增加按键统计或消耗成长点。 |
 | **成长点和伙伴能量** | 统计本次和累计有效按键，打字获得成长点，里程碑额外奖励。成长点可补充能量，能量影响表演状态。统计只保存汇总次数。 |
@@ -25,18 +25,15 @@
 | **原生直播动作同步** | 直播窗同步新角色的成长动作和能量，提供蓝、绿、品红幕布与本地化工具栏。HTTP OBS 走原有输入流，可表现打字情绪。成长预览、能量同步适用于原生直播窗。 |
 | **自制角色指南** | 以编程小伙伴为完整案例，提供可复制给 AI 的提示词、图片规格、代码接入和验收步骤。 |
 
-<p align="center">
-  <img src="docs/design/graphite/qa/appearance-after.png" alt="外观页，显示角色头像与缩放设置" width="235" />
-  <img src="docs/design/graphite/qa/interaction-after.png" alt="互动页，显示下班提醒与成长统计" width="235" />
-  <img src="docs/design/graphite/qa/system-after.png" alt="系统页，显示窗口、帧率及高级连接" width="235" />
-</p>
+## 三种使用场景
 
 <p align="center">
-  <img src="docs/design/graphite/qa/desktop-left-after.png" alt="信息栏靠近人物左侧，键盘完整可见" width="310" />
-  <img src="docs/design/graphite/qa/live-green.png" alt="原生直播窗绿幕与幕布切换工具栏" width="310" />
+  <img src="docs/media/showcase/coding-buddy-rage-detail.gif" alt="编程小伙伴冒烟、抬手并砸键盘的真实动作特写" width="285" />
+  <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" alt="编程小伙伴戴草帽坐在船上钓鱼" width="240" />
+  <img src="docs/design/graphite/qa/interaction-after.png" alt="下班提醒、成长统计与侧栏设置的实际界面" width="165" />
 </p>
 
-上图是开发期间的 Windows 实际运行画面，部分截图仍显示当时的 KuroCat 名称。GIF 是真实动作帧合成的特写。[素材库](docs/media/README.md) 还保留设计原型、前后对照、生图原图和采集说明。
+从左到右是打字情绪、钓鱼和互动设置。首图与钓鱼图由玩家截图经 ImageGen 扣底处理，GIF 和设置页为开发期间的实际 Windows 采集。原始截图和完整的[外观](docs/design/graphite/qa/appearance-after.png)、[系统](docs/design/graphite/qa/system-after.png)、[直播窗](docs/design/graphite/qa/live-green.png)截图保存在[素材库](docs/media/README.md)。
 
 ## 继承自 KuroCat 的能力
 

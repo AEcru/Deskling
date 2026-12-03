@@ -1,5 +1,16 @@
 export interface CompanionPoint { x: number; y: number }
 
+export interface CompanionBounds { left: number; top: number; right: number; bottom: number }
+
+function paddedBounds(points: readonly CompanionPoint[], pad: number): CompanionBounds {
+  return {
+    left: Math.min(...points.map(point => point.x)) - pad,
+    top: Math.min(...points.map(point => point.y)) - pad,
+    right: Math.max(...points.map(point => point.x)) + pad,
+    bottom: Math.max(...points.map(point => point.y)) + pad,
+  };
+}
+
 export interface CompanionHand {
   readonly pos: Readonly<CompanionPoint>;
   readonly mode: string;
@@ -50,6 +61,7 @@ export function drawCompanionArm(
   target: CompanionPoint,
   mode: string,
   squash = 0,
+  hitBounds?: CompanionBounds[],
 ): void {
   const sign = side === 'left' ? -1 : 1;
   const raised = ['privacy', 'stretch', 'groom'].includes(mode);
@@ -68,6 +80,24 @@ export function drawCompanionArm(
     x: (shoulder.x + wrist.x) / 2 - dy / distance * bend,
     y: (shoulder.y + wrist.y) / 2 + dx / distance * bend,
   };
+  const control = { x: elbow.x + sign * 5, y: elbow.y };
+  const squashScale = 1 - Math.min(0.18, Math.max(0, squash) * 0.15);
+  if (hitBounds) {
+    const pointAt = (t: number) => ({
+      x: (1 - t) ** 2 * shoulder.x + 2 * t * (1 - t) * control.x + t ** 2 * wrist.x,
+      y: (1 - t) ** 2 * shoulder.y + 2 * t * (1 - t) * control.y + t ** 2 * wrist.y,
+    });
+    // Short segments leave the rest of the transparent desktop clickable.
+    for (let i = 0; i < 4; i++) {
+      hitBounds.push(paddedBounds([pointAt(i / 4), pointAt((i + 0.5) / 4), pointAt((i + 1) / 4)], 15));
+    }
+    const corners = [-handW / 2, handW / 2].flatMap(x => [-handH * 0.9, handH * 0.1].map(y => ({
+      x: target.x + x * Math.cos(rotation) - y * squashScale * Math.sin(rotation),
+      y: target.y + x * Math.sin(rotation) + y * squashScale * Math.cos(rotation),
+    })));
+    // A centered rectangle has the same bounds after the left-hand mirror.
+    hitBounds.push(paddedBounds(corners, 3));
+  }
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -79,7 +109,7 @@ export function drawCompanionArm(
   const path = () => {
     ctx.beginPath();
     ctx.moveTo(shoulder.x, shoulder.y);
-    ctx.quadraticCurveTo(elbow.x + sign * 5, elbow.y, wrist.x, wrist.y);
+    ctx.quadraticCurveTo(control.x, control.y, wrist.x, wrist.y);
   };
   ctx.strokeStyle = '#111a2c';
   ctx.lineWidth = 25;
@@ -95,7 +125,7 @@ export function drawCompanionArm(
   ctx.stroke();
   ctx.translate(target.x, target.y);
   ctx.rotate(rotation);
-  ctx.scale(side === 'left' ? -1 : 1, 1 - Math.min(0.18, Math.max(0, squash) * 0.15));
+  ctx.scale(side === 'left' ? -1 : 1, squashScale);
   if (image?.complete && image.naturalWidth > 0) {
     ctx.drawImage(image, -handW / 2, -handH * 0.9, handW, handH);
   } else {

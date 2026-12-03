@@ -1,6 +1,6 @@
 import portraitUrl from './assets/coding-buddy-body.png';
 import handUrl from './assets/coding-buddy-hand.png';
-import { drawCompanionArm, type CompanionHand, type CompanionPoint, type CompanionPose } from './companionPose';
+import { drawCompanionArm, type CompanionBounds, type CompanionHand, type CompanionPoint, type CompanionPose } from './companionPose';
 import type { ShowcaseFrame } from './companionShowcase';
 import { paintCompanionShowcase } from './companionShowcasePaint';
 
@@ -323,12 +323,12 @@ export class IllustratedCompanionRenderer {
   }
 
   drawArm(ctx: CanvasRenderingContext2D, side: 'left' | 'right', shoulder: CompanionPoint,
-    target: CompanionPoint, mode = 'fishing', squash = 0): void {
+    target: CompanionPoint, mode = 'fishing', squash = 0, hitBounds?: CompanionBounds[]): void {
     if (!this.image?.complete || this.image.naturalWidth === 0) return;
-    drawCompanionArm(ctx, this.handImage, side, shoulder, target, mode, squash);
+    drawCompanionArm(ctx, this.handImage, side, shoulder, target, mode, squash, hitBounds);
   }
 
-  renderHands(ctx: CanvasRenderingContext2D, frame: CompanionFrame): void {
+  renderHands(ctx: CanvasRenderingContext2D, frame: CompanionFrame, hitBounds?: CompanionBounds[]): void {
     if (!this.image?.complete || this.image.naturalWidth === 0) return;
     for (const side of ['left', 'right'] as const) {
       const hand = side === 'left' ? frame.leftHand : frame.rightHand;
@@ -387,7 +387,7 @@ export class IllustratedCompanionRenderer {
       previous.x += (target.x - previous.x) * follow;
       previous.y += (target.y - previous.y) * follow;
       this.hands[side] = previous;
-      this.drawArm(ctx, side, shoulder, previous, renderedMode, impactSquash);
+      this.drawArm(ctx, side, shoulder, previous, renderedMode, impactSquash, hitBounds);
     }
   }
 

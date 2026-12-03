@@ -8,6 +8,7 @@ mod game_detect;
 mod gamepad;
 mod growth;
 mod growth_hud_bounds;
+mod companion_drag_bounds;
 mod handover_stage;
 mod i18n;
 mod input_hook;
@@ -7653,7 +7654,7 @@ fn start_hit_test_loop(
                 if let Some((_, _, raw_w, raw_h)) = linux_window_client_rect(win) {
                     let win_log_w = ((raw_w.max(1) as f64) / sf).round() as i32;
                     let win_log_h = ((raw_h.max(1) as f64) / sf).round() as i32;
-                    let (locked_l, hover_fade_mode_l, layout_l, scale_l, is_2d_stage_l) = {
+                    let (locked_l, hover_fade_mode_l, layout_l, scale_l, is_2d_stage_l, is_buddy_l) = {
                         let s = settings.lock().unwrap();
                         let layout: &'static str = match s.keyboard_layout.as_str() {
                             "108" => "108",
@@ -7672,6 +7673,7 @@ fn start_hit_test_loop(
                             layout,
                             s.scale.clamp(0.20, 1.50),
                             use_2d,
+                            s.cat_breed == "coding-buddy",
                         )
                     };
                     let alt_override_l = input_hook::is_alt_pressed();
@@ -7774,6 +7776,11 @@ fn start_hit_test_loop(
                         right_offset_log,
                         is_2d_stage: is_2d_stage_l,
                         picker_rects,
+                        companion_rects: if is_buddy_l && peek_l == "none" && picker_rects.is_none() {
+                            companion_drag_bounds::logical_rects()
+                        } else {
+                            Vec::new()
+                        },
                         hud_rect: growth_hud_bounds::current().map(|b| (
                             b.left.floor() as i32, b.top.floor() as i32,
                             (b.right.ceil() - b.left.floor()) as i32,
@@ -7874,6 +7881,7 @@ fn start_hit_test_loop(
                 cur_scale,
                 is_2d_stage,
                 eye_gaze_is_window,
+                is_buddy,
             ) = {
                 let s = settings.lock().unwrap();
                 let layout = match s.keyboard_layout.as_str() {
@@ -7896,6 +7904,7 @@ fn start_hit_test_loop(
                     s.scale.clamp(0.20, 1.50),
                     use_2d,
                     s.eye_gaze_mode == "window",
+                    s.cat_breed == "coding-buddy",
                 )
             };
             #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
@@ -8257,6 +8266,13 @@ fn start_hit_test_loop(
             } else {
                 (false, false)
             };
+            // Body art and independently animated arms can extend outside the old cat mask.
+            let over_interactive = over_interactive || (is_buddy && !is_win7_ulw &&
+                cur_peek == "none" && inside && picker_bounds.is_none() && !is_treat && !is_fishing &&
+                companion_drag_bounds::contains_point(
+                    (cx - win_x) as f64 / sf.max(0.1),
+                    (cy - win_y) as f64 / sf.max(0.1),
+                ));
             #[cfg(target_os = "linux")]
             let _ = over_interactive;
             // While click-through is locked (and Alt is not held) or hover-peek fade is active,
@@ -10068,6 +10084,7 @@ pub fn run() {
             handover_stage::end_handover_stage,
             bubble_headroom::set_agent_bubble_headroom,
             growth_hud_bounds::set_growth_hud_bounds,
+            companion_drag_bounds::set_companion_drag_bounds,
             get_pause_hotkey_status,
             quit_app,
         ])

@@ -352,6 +352,7 @@ pub(crate) struct LinuxInputRegionSpec {
     pub is_2d_stage: bool,
     pub picker_rects: Option<[(i32, i32, i32, i32); 3]>,
     pub hud_rect: Option<(i32, i32, i32, i32)>,
+    pub companion_rects: Vec<(i32, i32, i32, i32)>,
 }
 
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
@@ -573,7 +574,7 @@ pub(crate) fn build_linux_input_region_shape(
         }
     }
 
-    if let Some((x, y, w, h)) = spec.hud_rect {
+    for (x, y, w, h) in spec.hud_rect.into_iter().chain(spec.companion_rects.iter().copied()) {
         let x0 = x.clamp(0, win_w);
         let y0 = y.clamp(0, win_h);
         let x1 = (x + w).clamp(x0, win_w);
@@ -681,6 +682,7 @@ mod tests {
             is_2d_stage: false,
             picker_rects: None,
             hud_rect: None,
+            companion_rects: Vec::new(),
         };
         let with_hud = build_linux_input_region_shape(&LinuxInputRegionSpec {
             win_log_w: 320, left_offset_log: 72, right_offset_log: 72,
@@ -699,6 +701,18 @@ mod tests {
         // Transparent top-left & top-right corners must pass straight through
         assert!(!point_in_shape(&shape, 10, 10));
         assert!(!point_in_shape(&shape, 405, 15));
+
+        let raised_hand = (48, 65, 28, 32);
+        assert!(!point_in_shape(&shape, 61, 78));
+        let companion_shape = build_linux_input_region_shape(&LinuxInputRegionSpec {
+            companion_rects: vec![raised_hand], ..base.clone()
+        });
+        assert!(point_in_shape(&companion_shape, 61, 78));
+        assert!(!point_in_shape(&companion_shape, 10, 10));
+        let locked_companion = build_linux_input_region_shape(&LinuxInputRegionSpec {
+            locked: true, companion_rects: vec![raised_hand], ..base.clone()
+        });
+        assert_eq!(locked_companion, LinuxInputRegionShape::Empty);
 
         // Dragging expands to full window; click-through lock empties region completely
         let drag_shape = build_linux_input_region_shape(&LinuxInputRegionSpec {
@@ -740,7 +754,7 @@ mod tests {
             win_log_h: 500,
             top_offset_log: 60,
             banner_open: true,
-            ..base
+            ..base.clone()
         });
         assert!(!point_in_shape(&banner_headroom, 200, 20)); // top bubble apron click-through
         assert!(point_in_shape(&banner_headroom, 10, 70)); // banner shifted down into stage

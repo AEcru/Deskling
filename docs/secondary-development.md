@@ -14,6 +14,7 @@
 - `src/companionChrome.css`：桌面提示、配置弹层和直播工具栏的共有样式。
 - `src/growthDesktop.ts`、`src/growthHudLayout.ts`、`src/growth.css`：自适应左右侧的四行两列信息竖栏与间歇展示。
 - `src/growthHudPointer.ts`、`src-tauri/src/growth_hud_bounds.rs`：侧栏原生命中区域的串行同步、校验和清理。
+- `src/companionPose.ts`、`src/companionDragPointer.ts` 和 `src-tauri/src/companion_drag_bounds.rs`：按实际绘制的手与前臂补充拖拽区域。桌面端以窗口 CSS 坐标串行同步，原生负责命中与穿透；信息栏、锁定、边缘探头、投喂和钓鱼继续走原规则。
 - `src/companionTemper.ts`：新角色三级打字情绪与降温策略；绘制仍复用既有手臂和人物图片。
 - `src/liveCompanionGrowth.ts`：原生直播窗的成长动作、能量与暂停同步，按窗口生命周期清理。
 - `locales/*.json`：现有九种语言；新增界面说明位于 `settingsUi`，成长与桌面信息位于 `growth`。
