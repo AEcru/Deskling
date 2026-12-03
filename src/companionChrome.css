@@ -1,0 +1,30 @@
+/* Shared chrome only: never changes pet, input hit testing or capture backgrounds. */
+.update-toast,.tail-picker-bar,.treat-hud-pill,.agent-bubble {
+  background:#182128;border:1px solid #4d727e;color:#edf5f7;
+  box-shadow:0 3px 12px #0003;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.update-toast {border-radius:11px;gap:7px;padding:7px 9px;max-width:calc(100vw - 12px)}
+.update-toast-text {color:#edf5f7;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.update-toast-btn {background:#80dce7;border:1px solid #80dce7;color:#102b33;border-radius:7px;line-height:1.4;font-weight:600}
+.update-toast-btn.secondary {background:#24343e;border-color:#527383;color:#c9e4eb}
+.update-toast-close {color:#d1e1e8;background:transparent;border-radius:6px}
+.tail-picker-bar {border-radius:11px}
+.tail-picker-title,.tail-picker-hint {color:#e3edf1}
+.tail-picker-done,.tail-preset-btn.active {background:#80dce7;border-color:#80dce7;color:#102b33}
+.tail-preset-btn {background:#22303a;border-color:#4d6675;color:#d7e5eb}
+.tail-preset-btn.danger {color:#ffaaa7}
+.treat-hud-pill {border-radius:10px}
+.treat-hud-pill[data-phase='licking'] {border-color:#80dce7}
+.treat-hud-bar-fill {background:#80dce7}
+.agent-bubble {border-radius:10px;color:#e6f0f4;line-height:1.5}
+.agent-bubble[data-tone='working'],.agent-bubble[data-tone='thinking'] {border-color:#80dce7}
+.agent-bubble[data-tone='done'] {border-color:#7fceb4}
+.agent-bubble[data-tone='waiting'] {border-color:#e0bd82}
+.agent-bubble[data-tone='error'] {border-color:#e89090}
+#live-toolbar {background:#182128;border:1px solid #4d727e;border-radius:10px;box-shadow:0 3px 12px #0003;color:#edf5f7;backdrop-filter:none;-webkit-backdrop-filter:none;max-width:calc(100vw - 12px)}
+#live-toolbar .live-close-btn {border-radius:6px;color:#edf5f7;background:#25333e}
+#live-toolbar .live-swatch.active {border-color:#80dce7;box-shadow:0 0 0 2px #182128,0 0 0 3px #80dce7}
+#live-toolbar button:focus-visible,.update-toast button:focus-visible,.tail-picker-bar button:focus-visible {outline:2px solid #80dce7;outline-offset:3px}
+@media(prefers-reduced-motion:reduce) {
+  .update-toast,.tail-picker-bar,.treat-hud-pill,.agent-bubble,#live-toolbar {transition:none!important;animation:none!important}
+}

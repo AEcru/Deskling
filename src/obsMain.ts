@@ -1,3 +1,5 @@
+import { supportsDeviceInteraction, supportsCatFeatures, isIllustratedCompanion } from './characterCapabilities';
+import './companionChrome.css';
 import type { PadPoint } from './trackpad';
 import {
   DEFAULT_TAIL_KEY_IDS,
@@ -22,7 +24,7 @@ import {
   type NameTagMaterial,
 } from './catNameTag';
 import { isKeyboardLayoutId, normalizeKeyboardLayout, type KeyboardLayoutId } from './keyboardLayout';
-import { onLocaleLoaded, setActiveLocale } from './i18n';
+import { applyDomTranslations, onLocaleLoaded, setActiveLocale, t } from './i18n';
 import type { CollarColorId, KuroCatEngine3D } from './catEngine3d';
 import type { GamepadInputState } from './keyboard3d';
 import {
@@ -101,6 +103,22 @@ const liveCloseBtnEl = document.getElementById('live-close-btn') as HTMLButtonEl
 const liveSwatchButtons = Array.from(
   document.querySelectorAll<HTMLButtonElement>('#live-toolbar [data-chroma]'),
 );
+function syncLiveLabels(): void {
+  if (!liveToolbarEl) return;
+  applyDomTranslations(liveToolbarEl);
+  liveToolbarEl.setAttribute('aria-label', t('settingsUi.liveTitle'));
+  liveToolbarEl.querySelector('.live-swatches')?.setAttribute('aria-label', t('settingsUi.chromaBackground'));
+  const grip = liveToolbarEl.querySelector<HTMLElement>('.live-grip');
+  if (grip) grip.title = t('settingsUi.dragWindow');
+  for (const button of liveSwatchButtons) {
+    const label = t(`menu.live_chroma_${button.dataset.chroma}`);
+    button.title = label;button.setAttribute('aria-label', label);
+  }
+  if (liveCloseBtnEl) {
+    liveCloseBtnEl.title = t('settingsUi.closeLive');
+    liveCloseBtnEl.setAttribute('aria-label', liveCloseBtnEl.title);
+  }
+}
 const agentBubbleEl = document.getElementById('agent-bubble') as HTMLDivElement | null;
 const engine = new KuroCatEngine(canvas);
 
@@ -318,7 +336,7 @@ async function persistLiveChromaColor(nextColor: LiveChromaColor): Promise<void>
 
 function setupLiveModeUI(): void {
   if (!isLiveMode) return;
-  document.title = 'KuroCat Live';
+  document.title = 'Deskling Live';
   document.body.classList.add('live-mode');
   liveToolbarEl?.classList.remove('hidden');
 
@@ -367,7 +385,7 @@ function setupLiveModeUI(): void {
 }
 
 function computeObsHeadphonesOn(activeCat: CatSkinConfig | undefined): boolean {
-  if (activeCat?.id === 'dafeiyu') return false;
+  if (!supportsDeviceInteraction(activeCat?.id)) return false;
   const hm: ObsHeadphoneMode =
     overrideHeadphones ||
     (currentSettings.headphoneMode === 'auto' || currentSettings.headphoneMode === 'on'
@@ -379,7 +397,7 @@ function computeObsHeadphonesOn(activeCat: CatSkinConfig | undefined): boolean {
 }
 
 function computeObsTabletOn(activeCat: CatSkinConfig | undefined): boolean {
-  if (activeCat?.id === 'dafeiyu') return false;
+  if (!supportsDeviceInteraction(activeCat?.id)) return false;
   const tm =
     overrideTablet ||
     (currentSettings.tabletMode === 'mouse' || currentSettings.tabletMode === 'tablet'
@@ -391,7 +409,7 @@ function computeObsTabletOn(activeCat: CatSkinConfig | undefined): boolean {
 }
 
 function computeObsGamepadOn(activeCat: CatSkinConfig | undefined): boolean {
-  if (activeCat?.id === 'dafeiyu') return false;
+  if (!supportsDeviceInteraction(activeCat?.id)) return false;
   const gm =
     overrideGamepad ||
     (currentSettings.gamepadMode === 'off' || currentSettings.gamepadMode === 'on'
@@ -405,7 +423,7 @@ function computeObsGamepadOn(activeCat: CatSkinConfig | undefined): boolean {
 function wantsObs3D(activeCat: CatSkinConfig | undefined, mode: ObsRenderMode): boolean {
   return mode === '3d' &&
     !webglBlocked &&
-    activeCat?.id !== 'dafeiyu';
+    supportsCatFeatures(activeCat?.id);
 }
 
 function syncObs3D(
@@ -436,7 +454,7 @@ function syncObs3D(
     engine3d.showKeyBubbles = showBubbles;
     engine3d.setRenderStyle('3d');
     if (activeCat && !engine3d.isHandoverActive()) engine3d.setCatSkin(activeCat);
-    engine3d.setCollar(activeCat?.id === 'dafeiyu' ? 'none' : collar);
+    engine3d.setCollar(!supportsCatFeatures(activeCat?.id) ? 'none' : collar);
     engine3d.setNameTag(nameTagCfg);
     engine3d.setHeadphones(computeObsHeadphonesOn(activeCat));
     engine3d.setTabletActive(computeObsTabletOn(activeCat));
@@ -516,6 +534,7 @@ function applyState(): void {
       ? currentSettings.language
       : resolvedObsLocale);
   setActiveLocale(overrideLang || currentSettings.language, resolvedObsLocale);
+  syncLiveLabels();
   engine3d?.syncPrivacyLabel();
   engine.syncPrivacyLabel();
   const nameTagCfg = buildNameTagConfigForCat({
@@ -538,14 +557,14 @@ function applyState(): void {
   const allowObsHandover = currentSettings.laoWuHandover !== false && !privacyActive;
 
   engine.setCatAppearance(nextObsId, activeCat);
-  if (!allowObsHandover || mode !== '3d' || nextObsId === 'dafeiyu' || webglBlocked) {
+  if (!allowObsHandover || mode !== '3d' || !supportsCatFeatures(nextObsId) || webglBlocked) {
     engine3d?.cancelHandover();
   } else if (
     obsBreedChanged &&
     active3d &&
     engine3d &&
     !engine3d.isContextLost() &&
-    prevObsId !== 'dafeiyu' &&
+    supportsCatFeatures(prevObsId ?? undefined) &&
     activeCat
   ) {
     engine3d.transitionToSkin(activeCat, prevObsSkin ?? undefined);
@@ -580,6 +599,7 @@ function handleInput(p: InputEvent): void {
   switch (p.kind) {
     case 'keyDown':
       obsAgentCompanion.notifyRealUserInput();
+      if (!privacyActive) engine.recordPhysicalCompanionInput(p.vk, p.repeat);
       if (active3d && engine3d) engine3d.onKeyDown(p.vk, p.repeat);
       else engine.onKeyDown(p.vk, p.repeat);
       break;
@@ -686,6 +706,11 @@ async function connectTauriLive(): Promise<void> {
     gamepadActive = Boolean(loadedGamepadActive);
     resolveTauriInit();
     applyState();
+
+    void import('./liveCompanionGrowth').then(({ attachLiveCompanionGrowth }) =>
+      attachLiveCompanionGrowth(engine, () => !privacyActive && !active3d &&
+        isIllustratedCompanion(overrideBreed || currentSettings.catBreed || 'black')),
+    ).catch(error => console.warn('[KuroCat Live] Companion growth bridge unavailable', error));
 
     await Promise.all([
       listen<InputEvent>('kuro-input', (ev) => {
@@ -928,6 +953,7 @@ function connectStream(): void {
 }
 
 onLocaleLoaded(() => {
+  syncLiveLabels();
   engine3d?.syncPrivacyLabel();
   engine.syncPrivacyLabel();
 });

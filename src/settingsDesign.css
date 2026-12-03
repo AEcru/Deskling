@@ -1,0 +1,198 @@
+/* Selected Graphite design. Native window and pet canvases keep their own geometry. */
+.graphite-settings {
+  --settings-bg:#15191d;--settings-surface:#20262c;--settings-field:#1b2228;
+  --settings-text:#f2f5f7;--settings-muted:#bac4ce;--settings-line:#3a444d;
+  --settings-accent:#80dce7;--settings-accent-ink:#102b33;--settings-tab:#c8f538;
+}
+.floating-side-menu.scheme-a-menu.graphite-settings {
+  background:var(--settings-bg);color:var(--settings-text);padding:12px;
+  border-color:var(--settings-line);border-radius:15px;font-size:12px;
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.graphite-settings .menu-header-row {padding:0;margin:0;border:0;display:flex;align-items:center;gap:7px;min-height:43px}
+.graphite-settings .settings-brand {display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.graphite-settings .settings-portrait {width:36px;height:36px;overflow:hidden;flex:none;position:relative}
+.graphite-settings #settings-avatar {width:36px;height:36px;object-fit:contain;flex:none}
+.graphite-settings .settings-portrait.is-buddy #settings-avatar {position:absolute;width:55px;height:auto;max-width:none;left:50%;top:-1px;transform:translateX(-50%)}
+.graphite-settings .settings-brand-text {display:flex;flex-direction:column;gap:2px;min-width:0}
+.graphite-settings .settings-brand-text>strong {font-size:16px;color:var(--settings-text);line-height:1.15}
+.graphite-settings .menu-header {padding:0;margin:0;border:0;color:var(--settings-muted)!important;font-size:10px;font-weight:500;letter-spacing:0;line-height:1.4}
+.graphite-settings .settings-language {display:flex;align-items:center;gap:3px;width:104px;max-width:104px;min-width:0;flex:none;border:1px solid var(--settings-line);border-radius:8px;padding:3px 4px}
+.graphite-settings .settings-language>.settings-icon {width:14px;height:14px}
+.graphite-settings .settings-language .select-wrap {flex:1 1 0;min-width:0;width:auto;max-width:none}
+.graphite-settings .settings-language .lang-select {height:24px;width:100%;padding:0 13px 0 1px;border:0;background:transparent;font-size:10px;color:var(--settings-text)}
+.graphite-settings .settings-language .select-chevron {right:0;width:9px}
+.graphite-settings .menu-close-btn {width:23px;height:28px;background:transparent;flex:none}
+.graphite-settings .settings-quick-tools {align-self:flex-end;gap:5px;margin:0 3px 9px;min-height:23px}
+.graphite-settings #sys-admin-banner {display:none}
+.graphite-settings .settings-quick-tools .header-icon-btn {background:var(--settings-surface);color:var(--settings-muted);width:25px;height:23px}
+.graphite-settings .settings-quick-tools .is-locked {border-color:var(--settings-accent);color:var(--settings-accent);background:var(--settings-field)}
+.graphite-settings #btn-header-admin[data-action="restart-admin"] {display:none}
+.graphite-settings .settings-quick-tools .footer-game-btn {min-height:23px;flex:0 1 auto;width:auto;max-width:none;white-space:nowrap;padding:3px 7px;font-size:10px;gap:5px;background:var(--settings-surface)}
+.graphite-settings .menu-tabs {padding:3px;border-radius:10px;border:1px solid var(--settings-line);background:var(--settings-surface);gap:3px;margin-bottom:9px;flex:none}
+.graphite-settings .menu-tab-btn {padding:8px 3px;min-height:35px;border-radius:7px;font-size:11px;color:var(--settings-muted);gap:4px;font-weight:600;box-shadow:none;background:transparent}
+.graphite-settings .menu-tab-btn>.settings-icon {width:14px;height:14px}
+.graphite-settings .menu-tab-btn>span:not(.settings-icon):not(.tab-live-dot) {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}
+.graphite-settings .menu-tab-btn.active {background:var(--settings-tab);color:#172000;box-shadow:none}
+.graphite-settings .menu-tab-btn:not(.active):hover {background:#2b353e;color:var(--settings-text)}
+.graphite-settings .settings-icon {display:inline-flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px;vertical-align:middle;color:inherit}
+.graphite-settings .settings-icon svg {width:100%;height:100%;stroke-width:1.8}
+.graphite-settings .tab-body {padding:0 3px 0 0;scrollbar-gutter:stable;overscroll-behavior:contain}
+.graphite-settings .tab-body::-webkit-scrollbar {width:3px}
+.graphite-settings .tab-body::-webkit-scrollbar-thumb {background:#51606b;border-radius:4px}
+.graphite-settings .tab-panel {gap:0}
+.graphite-settings .settings-page-intro {padding:4px 3px 7px}
+.graphite-settings .settings-page-title {margin:0;font-size:15px;line-height:1.35;color:var(--settings-text);font-weight:700;letter-spacing:0}
+.graphite-settings .settings-page-hint,.graphite-settings .settings-section-hint {font-size:11px;line-height:1.6;color:var(--settings-muted);margin:4px 0 0;white-space:normal;overflow-wrap:anywhere}
+.graphite-settings .settings-section-hint {margin:0 0 2px;font-size:10px;line-height:1.5}
+.graphite-settings .is-collapsed>.settings-section-hint {display:none}
+.graphite-settings #breed-card>.settings-section-hint {display:none}
+.graphite-settings .menu-card {padding:9px 3px;gap:6px;background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--settings-line)}
+.graphite-settings .card-head {gap:7px;min-height:24px}
+.graphite-settings .card-head:has(>.settings-icon) {justify-content:flex-start}
+.graphite-settings .card-head>.settings-icon+.card-title {flex:1}
+.graphite-settings .card-head>.settings-icon,.graphite-settings .card-title-group>.settings-icon {color:var(--settings-text)}
+.graphite-settings .card-title {font-size:13px;font-weight:650;color:var(--settings-text);letter-spacing:0;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+.graphite-settings .card-title-group {gap:7px;min-width:0;flex-wrap:wrap}
+.graphite-settings .card-title-group>.card-title {overflow:visible;white-space:normal}
+.graphite-settings .section-collapse-head,.graphite-settings .breed-collapse-head {padding:4px;margin:-4px;min-height:29px;width:calc(100% + 8px);color:var(--settings-text)}
+.graphite-settings .breed-card-head .breed-collapse-head {width:auto}
+.graphite-settings .breed-count-badge {background:var(--settings-surface);color:var(--settings-muted);border:0}
+.graphite-settings .section-summary-pill,.graphite-settings .breed-active-preview {color:var(--settings-accent);background:var(--settings-surface);border-color:var(--settings-line);font-size:10px}
+.graphite-settings .breed-chips {gap:5px;grid-auto-rows:minmax(30px,auto)}
+.graphite-settings .breed-pill {min-width:0;min-height:30px;height:auto;padding:4px 7px;border-radius:8px;border:1px solid var(--settings-line);background:var(--settings-field);color:var(--settings-text);font-size:11px;line-height:1.4;gap:6px}
+.graphite-settings .breed-pill.active {border-color:var(--settings-accent);background:#22373c;color:var(--settings-text);box-shadow:inset 0 0 0 1px var(--settings-accent)}
+.graphite-settings .breed-pill .breed-swatch {display:none}
+.graphite-settings .breed-pill-label {white-space:normal;overflow-wrap:anywhere}
+.graphite-settings .breed-pill .settings-icon {width:20px;height:20px;color:var(--breed-accent,var(--settings-accent))}
+.graphite-settings .breed-pill img {width:23px;height:25px;object-fit:cover;object-position:50% 0;flex:none}
+.graphite-settings .breed-pill .settings-portrait {width:25px;height:25px}
+.graphite-settings .breed-pill .settings-portrait img {width:25px;height:25px;object-fit:contain}
+.graphite-settings .breed-pill .settings-portrait.is-buddy img {position:absolute;left:50%;top:-1px;width:39px;height:auto;max-width:none;transform:translateX(-50%)}
+.graphite-settings .handover-switch {gap:5px;max-width:112px;white-space:normal;font-size:9px;line-height:1.3;color:var(--settings-muted)}
+.graphite-settings .handover-switch>span:first-child {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.graphite-settings .handover-switch .toggle-track {transform:scale(.85);transform-origin:right center}
+.graphite-settings .setting-row,.graphite-settings .toggle-row {gap:9px;min-height:32px}
+.graphite-settings .setting-row {flex-wrap:wrap}
+.graphite-settings .setting-label,.graphite-settings .toggle-label {font-size:12px;line-height:1.5;color:var(--settings-text);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.graphite-settings .setting-label {flex:1 1 70px}
+.graphite-settings .setting-row>.seg-control {flex:1 1 148px;max-width:100%}
+.graphite-settings .toggle-row {padding:3px 0;min-height:29px}
+.graphite-settings .toggle-row .toggle-label {flex:1;min-width:0}
+.graphite-settings .toggle-track {background:#505d68;border:1px solid #677581;box-shadow:none;flex-shrink:0}
+.graphite-settings [aria-checked="true"]>.toggle-track,.graphite-settings .toggle-switch.is-on .toggle-track,.graphite-settings .nametag-switch input:checked+.toggle-track {background:var(--settings-accent);border-color:var(--settings-accent)}
+.graphite-settings .toggle-thumb {background:#f6fbfc;box-shadow:none}
+.graphite-settings .seg-control {background:var(--settings-field);border:1px solid var(--settings-line);border-radius:8px;padding:2px;gap:2px;min-width:0}
+.graphite-settings .seg-btn,.graphite-settings .kb-pill {font-size:11px;line-height:1.4;white-space:normal;padding:6px 5px;min-height:28px;color:var(--settings-muted);border-radius:6px}
+.graphite-settings .seg-btn.active,.graphite-settings .kb-pill.active {background:var(--settings-accent);color:var(--settings-accent-ink);box-shadow:none;border-color:var(--settings-accent)}
+.graphite-settings .emotion-btn {background:var(--settings-field);border-color:var(--settings-line);color:var(--settings-text);border-radius:8px;min-height:34px}
+.graphite-settings .emotion-btn.active {border-color:var(--settings-accent);color:var(--settings-accent);background:#22373c}
+.graphite-settings .emotion-btn.is-fired,.graphite-settings .emotion-btn:active {border-color:var(--settings-accent);color:var(--settings-accent-ink);background:var(--settings-accent);box-shadow:none}
+.graphite-settings .menu-scale-label {font-size:12px;color:var(--settings-text)}
+.graphite-settings .scale-value,.graphite-settings .opacity-value,.graphite-settings .volume-value {background:var(--settings-surface);color:var(--settings-accent);font-size:12px}
+.graphite-settings .scale-value-btn {margin-left:auto;background:var(--settings-surface);color:var(--settings-accent);font-size:12px}
+.graphite-settings .scale-value-btn:hover {background:var(--settings-accent);color:var(--settings-accent-ink);box-shadow:none}
+.graphite-settings #btn-volume-mute {color:var(--settings-accent);background:var(--settings-field);border-color:var(--settings-line)}
+.graphite-settings #companion-card .seg-btn {font-size:10px;padding:5px 4px}
+.graphite-settings .fishing-cta-btn:not(.is-active),.graphite-settings .treat-feed-btn:not(:disabled) {background:var(--settings-accent);border-color:var(--settings-accent);color:var(--settings-accent-ink);box-shadow:none}
+.graphite-settings .treat-exchange-btn:not(:disabled),.graphite-settings .tail-pick-trigger {background:var(--settings-field);color:var(--settings-accent);border-color:var(--settings-accent);box-shadow:none}
+.graphite-settings .treat-flavor-card[data-treatflavor].active {background:#22373c;border-color:var(--settings-accent);box-shadow:inset 0 0 0 1px var(--settings-accent)}
+.graphite-settings .collar-swatch.active,.graphite-settings .tag-mat-swatch.active {box-shadow:0 0 0 2px var(--settings-accent)}
+.graphite-settings .tail-mode-badge {color:var(--settings-accent)}
+.graphite-settings .fishing-progress-fill {background:var(--settings-accent);box-shadow:none}
+.graphite-settings .fishing-casts-badge,.graphite-settings .treat-fed-badge {color:var(--settings-accent);background:var(--settings-field);border-color:var(--settings-line)}
+.graphite-settings .scale-ticks {color:var(--settings-muted);font-size:10px;line-height:1.3}
+.graphite-settings input[type="range"] {accent-color:var(--settings-accent)}
+.graphite-settings input[type="range"]::-webkit-slider-thumb {background:var(--settings-text);border-color:var(--settings-accent);box-shadow:none}
+.graphite-settings .scale-slider {background:linear-gradient(to right,var(--settings-accent) var(--pct,50%),#48535e var(--pct,50%))}
+.graphite-settings .settings-range-row {display:grid;grid-template-columns:64px minmax(0,1fr) 30px;align-items:center;gap:6px}
+.graphite-settings .settings-range-row>.card-head {flex-wrap:wrap;gap:3px;min-width:0}
+.graphite-settings .settings-range-row .card-title {font-size:11px;flex:1;min-width:0}
+.graphite-settings .settings-range-row .settings-icon {width:14px;height:14px}
+.graphite-settings .settings-range-row .scale-value-btn {margin:0;padding:0 3px;min-height:16px;font-size:10px}
+.graphite-settings .settings-range-row .scale-slider-wrap {min-width:0;gap:3px}
+.graphite-settings .settings-range-row .scale-ticks {font-size:9px}
+.graphite-settings #sliders-card>.settings-section-hint {order:2;margin:0}
+.graphite-settings #sliders-card>.card-divider {display:none}
+.graphite-settings .lang-select,.graphite-settings .nametag-input {background:var(--settings-field);color:var(--settings-text);border:1px solid var(--settings-line);border-radius:7px;font-size:11px;min-height:29px}
+.graphite-settings .lang-select {max-width:100%;color-scheme:dark}
+.graphite-settings .lang-select option {background:var(--settings-field);color:var(--settings-text)}
+.graphite-settings .setting-row>.select-wrap {min-width:0;max-width:100%;flex:1 1 140px}
+.graphite-settings .nametag-input:focus {border-color:var(--settings-accent);box-shadow:none}
+.graphite-settings .hotkey-record-btn,.graphite-settings .hotkey-clear-btn,.graphite-settings .sub-action-btn {color:var(--settings-text);background:var(--settings-field);border:1px solid var(--settings-line);border-radius:7px;min-height:30px;font-size:11px}
+.graphite-settings .hotkey-record-btn {color:var(--settings-accent);white-space:normal;overflow-wrap:anywhere}
+.graphite-settings .menu-hint,.graphite-settings .companion-title-hint,.graphite-settings .live-guide-hint,.graphite-settings .obs-guide-hint,.graphite-settings .mcp-hint {color:var(--settings-muted);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.graphite-settings pre,.graphite-settings code,.graphite-settings .mcp-url,.graphite-settings .obs-url {max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--settings-field);color:#cbdce6}
+.graphite-settings .settings-advanced {padding:15px 3px 0}
+.graphite-settings .settings-advanced-title {display:list-item;font-size:13px;color:var(--settings-text);font-weight:650;cursor:pointer;padding:4px 0}
+.graphite-settings .settings-advanced-title>.settings-icon {margin-right:7px}
+.graphite-settings .settings-advanced>.menu-card {padding-left:0;padding-right:0}
+.graphite-settings .settings-source {font-size:10px;line-height:1.6;color:var(--settings-muted);margin:16px 3px 8px}
+.graphite-settings .tab-footer {border-top:1px solid var(--settings-line);gap:6px;padding:10px 0 0;margin:8px 0 0;flex-wrap:nowrap;background:var(--settings-bg)}
+.graphite-settings .footer-btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;border-radius:8px;border-color:var(--settings-line);background:var(--settings-surface);color:var(--settings-text);font-size:11px;white-space:normal}
+.graphite-settings .footer-game-btn {color:var(--settings-muted);background:var(--settings-field);border-color:var(--settings-line)}
+.graphite-settings .footer-update-btn {flex:1 1 0;min-width:0}
+.graphite-settings .footer-btn.danger {color:#ff9c98;border-color:#805356;flex:0 0 auto;min-width:72px;white-space:nowrap}
+.graphite-settings .pet-status-banner {background:var(--settings-surface);border-color:var(--settings-line);color:var(--settings-text)}
+.graphite-settings .pet-status-action-btn {background:var(--settings-accent);color:var(--settings-accent-ink)}
+.graphite-settings button:hover:not(:disabled),.graphite-settings summary:hover {filter:brightness(1.12)}
+.graphite-settings :is(button,input,select,summary):focus-visible {outline:2px solid var(--settings-accent);outline-offset:3px}
+.graphite-settings button:disabled {opacity:.5;cursor:default}
+.settings-sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.graphite-settings .hidden,.graphite-settings [hidden] {display:none!important}
+.graphite-settings .growth-card {padding:3px 0 0;gap:0}
+.graphite-settings .growth-reminder {padding:12px 12px 9px;background:#203139;border:1px solid #34515c;border-radius:10px;margin:2px 0 7px}
+.graphite-settings .growth-reminder-head {display:flex;align-items:flex-start;gap:9px;margin-bottom:9px}
+.graphite-settings .growth-reminder-head>.settings-icon {color:var(--settings-accent);width:25px;height:25px;margin-top:2px}
+.graphite-settings .growth-reminder-head h2 {font-size:15px;line-height:1.35;margin:0;color:var(--settings-text)}
+.graphite-settings .growth-reminder-head p {font-size:11px;line-height:1.6;margin:3px 0 0;color:var(--settings-muted)}
+.graphite-settings .growth-deadline {font:600 11px/1.6 ui-monospace,monospace;color:var(--settings-accent);margin:3px 0 0;overflow-wrap:anywhere}
+.graphite-settings .growth-reminder:not(.has-countdown) .growth-deadline,.graphite-settings .growth-reminder.has-countdown .growth-reminder-head p {display:none}
+.graphite-settings .growth-countdown-form {grid-template-columns:minmax(0,1.55fr) minmax(76px,1fr);gap:8px}
+.graphite-settings .growth-countdown-form>label {flex-direction:row;align-items:center;gap:5px}
+.graphite-settings .growth-countdown-form>label>span {flex:0 1 44px;font-size:10px;line-height:1.3}
+.graphite-settings .growth-countdown-form>label>input {flex:1;min-width:0;padding-left:4px;padding-right:4px}
+.graphite-settings .growth-countdown-form label {font-size:11px;color:var(--settings-muted);gap:5px}
+.graphite-settings .growth-countdown-form input {min-height:33px;background:var(--settings-field);border:1px solid #69818e;color:var(--settings-text);font-size:13px;padding:5px 7px;user-select:text;-webkit-user-select:text}
+.graphite-settings .growth-countdown-form>.growth-primary {grid-column:auto;min-height:33px;align-self:end;font-size:12px}
+.graphite-settings .growth-name-edit {grid-column:1/-1;min-width:0}
+.graphite-settings .growth-name-edit summary {font-size:10px;color:var(--settings-muted);cursor:pointer}
+.graphite-settings .growth-name-edit input {margin-top:6px}
+.graphite-settings .growth-actions {gap:8px;margin-top:8px}
+.graphite-settings .growth-actions button {padding:3px 0;border:0;border-radius:0;background:transparent;font-size:10px;color:var(--settings-muted);min-height:23px}
+.graphite-settings .growth-actions button:first-child {color:var(--settings-accent)}
+.graphite-settings .growth-stats {gap:0;padding:9px 0 12px}
+.graphite-settings .growth-stats>div {display:grid;grid-template-columns:17px minmax(0,1fr);grid-template-rows:minmax(17px,1fr) auto;align-items:center;padding:0 6px;gap:5px 4px;border:0;border-right:1px solid var(--settings-line);border-radius:0;background:transparent}
+.graphite-settings .growth-stats strong {grid-column:1/-1}
+.graphite-settings .growth-stats>div:last-child {border:0}
+.graphite-settings .growth-stats span:not(.settings-icon) {min-width:0;overflow-wrap:anywhere;font-size:10px;line-height:1.5;color:var(--settings-muted)}
+.graphite-settings .growth-stats .settings-icon {width:17px;height:17px;color:var(--settings-text)}
+.graphite-settings .growth-stats strong {font-size:22px;line-height:1.15;color:var(--settings-accent);font-variant-numeric:tabular-nums}
+.graphite-settings .growth-energy {display:flex;flex-direction:row;align-items:center;gap:8px;border-top:1px solid var(--settings-line);padding:8px 3px}
+.graphite-settings .growth-energy>.settings-icon {color:var(--settings-accent);width:21px;height:21px}
+.graphite-settings .growth-energy-copy {display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;font-size:11px;overflow-wrap:anywhere}
+.graphite-settings .growth-energy-copy strong {color:var(--settings-text);font-size:12px}
+.graphite-settings .growth-energy-copy small {color:var(--settings-muted);font-size:10px;line-height:1.5}
+.graphite-settings .growth-energy button {flex:none;max-width:88px;padding:6px 7px;border:1px solid var(--settings-accent);color:var(--settings-accent);background:transparent;white-space:normal;font-size:10px}
+.graphite-settings .growth-toggle {padding:8px 3px;margin:0;border-top:1px solid var(--settings-line);gap:10px;cursor:pointer}
+.graphite-settings .growth-toggle-copy {min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.graphite-settings .growth-toggle-copy strong {font-size:12px;color:var(--settings-text);font-weight:600}
+.graphite-settings .growth-toggle-copy small {font-size:10px;line-height:1.6;color:var(--settings-muted)}
+.graphite-settings .growth-toggle input {appearance:none;-webkit-appearance:none;margin:0;width:32px;height:19px;flex:none;background:#566570;border:1px solid #748692;border-radius:12px;position:relative;cursor:pointer}
+.graphite-settings .growth-toggle input::after {content:'';position:absolute;left:2px;top:2px;width:13px;height:13px;background:#fff;border-radius:50%;transition:transform .15s}
+.graphite-settings .growth-toggle input:checked {background:var(--settings-accent);border-color:var(--settings-accent)}
+.graphite-settings .growth-toggle input:checked::after {transform:translateX(13px);background:var(--settings-accent-ink)}
+.graphite-settings .growth-toggle:has(input:disabled) {opacity:.6;cursor:default}
+.graphite-settings .growth-previews,.graphite-settings .growth-help {padding:10px 3px;border-top:1px solid var(--settings-line)}
+.graphite-settings .growth-previews summary,.graphite-settings .growth-help summary {font-size:12px;line-height:1.5;color:var(--settings-text)}
+.graphite-settings .growth-help p,.graphite-settings .growth-intro {font-size:11px;line-height:1.65;color:var(--settings-muted)}
+.graphite-settings .growth-progress-head {margin:10px 0 7px;font-size:10px;color:var(--settings-muted)}
+.graphite-settings .growth-preview-buttons button {font-size:10px;padding:6px 8px;background:var(--settings-surface);border-color:var(--settings-line);color:var(--settings-text)}
+.graphite-settings .growth-status {padding:0 3px 9px;color:var(--settings-muted);font-size:11px;min-height:0}
+.graphite-settings .growth-status:empty {display:none}
+@media(max-height:450px) {
+  .graphite-settings .settings-quick-tools {margin-bottom:4px}
+  .graphite-settings .menu-tabs {margin-bottom:4px}
+  .graphite-settings .tab-footer {margin-top:4px;padding-top:6px}
+}
+@media(prefers-reduced-motion:reduce) {.graphite-settings * {transition:none!important;animation:none!important}}

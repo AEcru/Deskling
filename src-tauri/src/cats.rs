@@ -3,6 +3,14 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+pub fn supports_cat_features(id: &str) -> bool {
+    !matches!(id, "dafeiyu" | "coding-buddy")
+}
+
+pub fn supports_treats(id: &str) -> bool {
+    id != "dafeiyu"
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CatSpot {
@@ -542,6 +550,17 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             arm_crease_color: None,
             accent_color: Some("#5cc8ff".to_string()),
             accent_side_color: Some("#2563eb".to_string()),
+            ..Default::default()
+        },
+        CatSkinConfig {
+            id: "coding-buddy".to_string(),
+            name: "编程小伙伴".to_string(),
+            emoji: Some("👓".to_string()),
+            builtin: true,
+            fur_color: "#17273d".to_string(),
+            eye_color_top: "#87522e".to_string(),
+            accent_color: Some("#73dbe7".to_string()),
+            accent_side_color: Some("#429da9".to_string()),
             ..Default::default()
         },
     ]

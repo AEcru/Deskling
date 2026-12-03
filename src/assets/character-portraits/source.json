@@ -1,0 +1,54 @@
+{
+  "generator": "Built-in ImageGen",
+  "purpose": "Character picker portraits, not replacement pet renderers",
+  "promptTemplate": "Create ONE polished desktop companion character portrait asset: a front-facing friendly chibi {name} cat head, {coat}. Soft high-quality 3D cartoon rendering with subtle fur, round expressive face, tiny nose, symmetrical relaxed ears. Closely cropped head and ears ONLY, no neck/body/paws, no accessories, no keyboard, no props, no text, no border, no circle or tile background. Real transparent background with clean alpha, no glow or drop shadow. Center the head consistently with a generous transparent margin about 12 percent around ear tips. This is a tiny 28px character picker portrait for an open-source graphite/cyan desktop pet application, so prioritize clear coat identity and crisp silhouette over microdetail. Match a cohesive appealing family-friendly 3D desktop mascot art direction. Do not generate an interface or a sprite sheet.",
+  "coats": {
+    "black": "near-black fur, warm amber eyes",
+    "ragdoll": "fluffy cream, warm mocha ears and mask, blue eyes",
+    "orange-tabby": "orange tabby, cream muzzle, amber eyes",
+    "calico": "white, orange and black patches",
+    "tuxedo": "black and white, white muzzle and central blaze, green eyes",
+    "siamese": "short cream, dark brown ears and mask, blue eyes"
+  },
+  "outputs": {
+    "black": "black.webp",
+    "ragdoll": "ragdoll.webp",
+    "orange-tabby": "orange-tabby.webp",
+    "calico": "calico.webp",
+    "tuxedo": "tuxedo.webp",
+    "siamese": "siamese.webp"
+  },
+  "processing": "Deterministic Lanczos downsample into transparent 160px WebP. Original ImageGen subjects preserved.",
+  "generationInputs": [
+    {
+      "id": "black",
+      "name": "black",
+      "coat": "solid near-black fur, bright warm amber eyes"
+    },
+    {
+      "id": "ragdoll",
+      "name": "ragdoll",
+      "coat": "fluffy cream coat, warm mocha ears and face mask, blue eyes"
+    },
+    {
+      "id": "orange-tabby",
+      "name": "orange",
+      "coat": "orange tabby fur, cream muzzle, amber eyes"
+    },
+    {
+      "id": "calico",
+      "name": "calico",
+      "coat": "white fur with orange and black calico patches, warm eyes"
+    },
+    {
+      "id": "tuxedo",
+      "name": "tuxedo",
+      "coat": "black and white tuxedo coat with distinct white muzzle and central white blaze, green eyes"
+    },
+    {
+      "id": "siamese",
+      "name": "siamese",
+      "coat": "short cream coat, dark brown ears and face mask, blue eyes"
+    }
+  ]
+}

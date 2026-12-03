@@ -1,3 +1,5 @@
+> Historical KuroCat documentation. For Deskling setup and features, see [English](../../README.md) or [简体中文](../../README.zh-CN.md).
+
 <div align="center">
   <img src="../kurocat-icon.png" alt="KuroCat" width="64" height="64" />
   <h1>KuroCat — 開源 3D 桌面打字小黑貓 &amp; AI 伴侶</h1>

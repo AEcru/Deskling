@@ -351,6 +351,7 @@ pub(crate) struct LinuxInputRegionSpec {
     pub right_offset_log: i32,
     pub is_2d_stage: bool,
     pub picker_rects: Option<[(i32, i32, i32, i32); 3]>,
+    pub hud_rect: Option<(i32, i32, i32, i32)>,
 }
 
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
@@ -572,6 +573,14 @@ pub(crate) fn build_linux_input_region_shape(
         }
     }
 
+    if let Some((x, y, w, h)) = spec.hud_rect {
+        let x0 = x.clamp(0, win_w);
+        let y0 = y.clamp(0, win_h);
+        let x1 = (x + w).clamp(x0, win_w);
+        let y1 = (y + h).clamp(y0, win_h);
+        if x1 > x0 && y1 > y0 { rects.push((x0, y0, x1 - x0, y1 - y0)); }
+    }
+
     if rects.is_empty() {
         LinuxInputRegionShape::FullWindow
     } else {
@@ -671,7 +680,17 @@ mod tests {
             right_offset_log: 0,
             is_2d_stage: false,
             picker_rects: None,
+            hud_rect: None,
         };
+        let with_hud = build_linux_input_region_shape(&LinuxInputRegionSpec {
+            win_log_w: 320, left_offset_log: 72, right_offset_log: 72,
+            hud_rect: Some((250, 20, 66, 76)), ..base.clone()
+        });
+        assert!(matches!(with_hud, LinuxInputRegionShape::Rects(ref rects) if rects.contains(&(250, 20, 66, 76))));
+        let locked_hud = build_linux_input_region_shape(&LinuxInputRegionSpec {
+            locked: true, hud_rect: Some((250, 20, 66, 76)), ..base.clone()
+        });
+        assert!(matches!(locked_hud, LinuxInputRegionShape::Empty));
         let shape = build_linux_input_region_shape(&base);
         // Cat center, tail, and keyboard must ALWAYS be clickable
         assert!(point_in_shape(&shape, 200, 215)); // cat head/body center

@@ -6,6 +6,8 @@ mod companion_hooks;
 mod config;
 mod game_detect;
 mod gamepad;
+mod growth;
+mod growth_hud_bounds;
 mod handover_stage;
 mod i18n;
 mod input_hook;
@@ -1156,7 +1158,7 @@ pub fn sync_live_capture_window(app: &AppHandle, enabled: bool, layout: &str) {
             "live",
             tauri::WebviewUrl::App("obs.html?live=1".into()),
         )
-        .title("KuroCat Live")
+        .title("Deskling Live")
         .inner_size(lw, lh)
         .min_inner_size(240.0, 170.0)
         .decorations(false)
@@ -1817,8 +1819,8 @@ fn should_cancel_handover_stage_on_settings_change(
     if *prev == next_ignoring_breed
         && next.lao_wu_handover
         && next.render_mode != "2d"
-        && next.cat_breed != "dafeiyu"
-        && prev.cat_breed != "dafeiyu"
+        && cats::supports_cat_features(&next.cat_breed)
+        && cats::supports_cat_features(&prev.cat_breed)
     {
         return false;
     }
@@ -2555,7 +2557,7 @@ async fn open_context_menu_with_anchor(
                 "menu",
                 tauri::WebviewUrl::App("menu.html".into()),
             )
-            .title("KuroCat Menu")
+            .title("Deskling Menu")
             .inner_size(lw, lh)
             .decorations(false)
             .resizable(false)
@@ -2843,7 +2845,7 @@ pub(crate) fn trigger_treat_feed_internal(app: &AppHandle, flavor: Option<String
     let state = app.state::<AppState>();
     let resolved_flavor = {
         let mut s = state.settings.lock().unwrap();
-        if s.cat_breed == "dafeiyu" {
+        if !cats::supports_treats(&s.cat_breed) {
             state.treat_active.store(false, Ordering::Relaxed);
             return;
         }
@@ -7663,7 +7665,7 @@ fn start_hit_test_loop(
                             "locked" => "locked",
                             _ => "off",
                         };
-                        let use_2d = s.render_mode == "2d" || s.cat_breed == "dafeiyu";
+                        let use_2d = s.render_mode == "2d" || !cats::supports_cat_features(&s.cat_breed);
                         (
                             s.click_through_locked,
                             hf_mode,
@@ -7772,6 +7774,11 @@ fn start_hit_test_loop(
                         right_offset_log,
                         is_2d_stage: is_2d_stage_l,
                         picker_rects,
+                        hud_rect: growth_hud_bounds::current().map(|b| (
+                            b.left.floor() as i32, b.top.floor() as i32,
+                            (b.right.ceil() - b.left.floor()) as i32,
+                            (b.bottom.ceil() - b.top.floor()) as i32,
+                        )),
                     };
                     if last_linux_region_spec.as_ref() != Some(&spec) {
                         let shape = linux_webview::build_linux_input_region_shape(&spec);
@@ -7879,7 +7886,7 @@ fn start_hit_test_loop(
                     "locked" => "locked",
                     _ => "off",
                 };
-                let use_2d = is_win7_ulw || s.render_mode == "2d" || s.cat_breed == "dafeiyu";
+                let use_2d = is_win7_ulw || s.render_mode == "2d" || !cats::supports_cat_features(&s.cat_breed);
                 (
                     s.click_through_locked,
                     hf_mode,
@@ -8254,7 +8261,10 @@ fn start_hit_test_loop(
             let _ = over_interactive;
             // While click-through is locked (and Alt is not held) or hover-peek fade is active,
             // suppress petting hover so users aren't misled by squinting eyes during pass-through.
-            let over_cat = if effective_locked || hover_fade_active {
+            let over_growth_hud = !is_win7_ulw && growth_hud_bounds::contains_point(
+                (cx - win_x) as f64 / sf.max(0.1), (cy - win_y) as f64 / sf.max(0.1),
+            );
+            let over_cat = if effective_locked || hover_fade_active || over_growth_hud {
                 false
             } else {
                 raw_over_cat
@@ -8287,6 +8297,7 @@ fn start_hit_test_loop(
                     || input_hook::win_hook_left_button_down();
                 if is_drag
                     || is_win7_ulw
+                    || over_growth_hud
                     || effective_locked
                     || hover_fade_active
                     || is_menu
@@ -8364,6 +8375,7 @@ fn start_hit_test_loop(
                 || win_drag_armed
                 || over_banner
                 || over_tail_picker
+                || (over_growth_hud && !effective_locked && !hover_fade_active)
                 || is_treat
                 || is_fishing
             {
@@ -8431,6 +8443,7 @@ fn start_hit_test_loop(
             if !mac_idle_skip_poll {
                 let lbtn = input_hook::macos_hook::is_left_mouse_down();
                 if is_drag
+                    || over_growth_hud
                     || effective_locked
                     || hover_fade_active
                     || is_menu
@@ -9816,6 +9829,7 @@ pub fn run() {
             trackpad::watch(handle.clone());
             input_hook::set_expression_hotkeys_enabled(s.expression_hotkeys);
             input_hook::set_pause_hotkey(&s.pause_hotkey);
+            growth::start(handle.clone());
             input_hook::start_global_hooks(handle.clone());
             privacy::start_password_privacy_watcher(
                 handle.clone(),
@@ -9989,6 +10003,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            growth::get_growth_state,
+            growth::growth_command,
             obs::load_local_whale_avatar,
             get_settings,
             trackpad_unavailable,
@@ -10051,6 +10067,7 @@ pub fn run() {
             handover_stage::begin_handover_stage,
             handover_stage::end_handover_stage,
             bubble_headroom::set_agent_bubble_headroom,
+            growth_hud_bounds::set_growth_hud_bounds,
             get_pause_hotkey_status,
             quit_app,
         ])
@@ -10059,6 +10076,7 @@ pub fn run() {
     match run_result {
         Ok(app) => {
             app.run(|_app_handle, _event| {
+                if matches!(&_event, tauri::RunEvent::Exit) { growth::flush(); }
                 #[cfg(target_os = "macos")]
                 if let tauri::RunEvent::Reopen { .. } = _event {
                     wake_and_recover_pet_window(_app_handle);

@@ -1,0 +1,149 @@
+import { growthClient } from './growthClient';
+import { getActiveLocale, onLocaleChange, onLocaleLoaded, t } from './i18n';
+import { growthCountdownLabel } from './growthCopy';
+import { remainingTime, type CompanionCue, type GrowthSnapshot } from './growthTypes';
+import { settingsIcon, type SettingsIcon } from './settingsIcons';
+import { GROWTH_HUD_SIZE, GrowthHudCycle, placeGrowthHud, type GrowthHudStage, type GrowthHudBounds } from './growthHudLayout';
+import './growth.css';
+
+export class GrowthDesktop {
+  private snapshot: GrowthSnapshot | null = null;
+  private readonly blocked = new Set<string>();
+  private readonly hud = document.createElement('aside');
+  private readonly values: HTMLElement[] = [];
+  private readonly rows: HTMLElement[] = [];
+  private readonly cycle = new GrowthHudCycle();
+  private placementReady = false;
+  private demand = 0;
+  private wantsPlacement = false;
+  private energy = false;
+  private lastSerial = 0;
+  private disposed = false;
+  private pointerInside = false;
+  private focusInside = false;
+  private lastBoundsKey = '';
+  private readonly cleanups: (() => void)[] = [];
+  private readonly timer: number;
+  private readonly onVisibility = () => this.paint();
+
+  constructor(private readonly options: {
+    onCue: (cue: CompanionCue) => void;
+    onEnergy: (low: boolean) => void;
+    onLayoutChange: () => void;
+    isSuppressed: () => boolean;
+    onInteractiveRect?: (bounds: GrowthHudBounds | null) => void;
+  }) {
+    this.hud.className = 'growth-hud';this.hud.hidden = true;
+    this.options.onInteractiveRect?.(null);
+    this.hud.style.setProperty('--growth-hud-width', `${GROWTH_HUD_SIZE.width}px`);
+    this.hud.style.setProperty('--growth-hud-height', `${GROWTH_HUD_SIZE.height}px`);
+    const icons: SettingsIcon[] = ['alarm', 'keyboard', 'seedling', 'battery'];
+    for (const name of icons) {
+      const row = document.createElement('div');row.className = 'growth-hud-row';
+      const value = document.createElement('span');value.className = 'growth-hud-value';
+      row.append(settingsIcon(name), value);this.hud.append(row);
+      row.tabIndex = 0;row.setAttribute('role', 'group');
+      this.rows.push(row);this.values.push(value);
+    }
+    document.body.appendChild(this.hud);
+    this.hud.addEventListener('pointerenter', () => { this.pointerInside = true;this.paint(); });
+    this.hud.addEventListener('pointerleave', () => { this.pointerInside = false;this.paint(); });
+    this.hud.addEventListener('focusin', () => { this.focusInside = true;this.paint(); });
+    this.hud.addEventListener('focusout', event => {
+      const next = (event as FocusEvent).relatedTarget as Node | null;
+      this.focusInside = Boolean(next?.nodeType && this.hud.contains(next));this.paint();
+    });
+    for (const name of ['pointerdown', 'mousedown', 'contextmenu']) {
+      this.hud.addEventListener(name, event => { event.stopPropagation();if (name === 'contextmenu') event.preventDefault(); });
+    }
+    this.cleanups.push(growthClient.subscribe((state, error) => { this.snapshot = error ? null : state;this.paint(); }));
+    this.cleanups.push(growthClient.onEffect(event => {
+      if (event.serial <= this.lastSerial) return;
+      this.lastSerial = event.serial;
+      if (!this.blocked.size && !document.hidden) this.options.onCue(event.cue);
+    }));
+    this.cleanups.push(onLocaleChange(() => this.paint(true)), onLocaleLoaded(() => this.paint(true)));
+    this.timer = window.setInterval(() => this.paint(), 1000);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    window.addEventListener('pagehide', () => this.dispose(), { once: true });
+  }
+
+  get energyLow(): boolean { return this.energy; }
+  get horizontalDemand(): number { return this.demand; }
+
+  setBlocked(reason: string, active: boolean): void {
+    if (this.blocked.has(reason) === active) return;
+    if (active) this.blocked.add(reason);else this.blocked.delete(reason);
+    this.paint();
+  }
+
+  refreshPlacement(stage: GrowthHudStage | null, viewport: { width: number; height: number }): void {
+    const placement = stage ? placeGrowthHud(stage, viewport) : null;
+    this.placementReady = Boolean(placement);
+    if (placement) {
+      this.hud.style.left = `${placement.left}px`;this.hud.style.top = `${placement.top}px`;
+      this.hud.dataset.side = placement.side;
+    }
+    this.paint();
+  }
+
+  private paint(refreshTooltip = false): void {
+    if (this.disposed) return;
+    const s = this.snapshot, now = Date.now();
+    if (s) {
+      const low = s.energyUntil <= now;
+      if (low !== this.energy) { this.energy = low;this.options.onEnergy(low); }
+    }
+    const enabled = Boolean(s?.hudVisible && !this.blocked.size && !document.hidden && !this.options.isSuppressed());
+    if (!enabled) { this.placementReady = false;this.pointerInside = false;this.focusInside = false; }
+    const phase = this.cycle.update(enabled, this.placementReady, now, this.pointerInside || this.focusInside);
+    if (!phase.requestSpace) this.placementReady = false;
+    // Keep the narrow apron stable between appearances, avoiding repeated window movement.
+    const demand = enabled ? 2 * (GROWTH_HUD_SIZE.width + GROWTH_HUD_SIZE.gap) : 0;
+    if (demand !== this.demand || phase.requestSpace !== this.wantsPlacement) {
+      this.demand = demand;this.wantsPlacement = phase.requestSpace;this.options.onLayoutChange();
+    }
+    this.hud.hidden = !phase.visible || !s;
+    this.syncInteractiveBounds();
+    if (!s || this.hud.hidden) return;
+    const count = (value: number) => value.toLocaleString(getActiveLocale());
+    const compact = (value: number) => value < 1_000_000 ? count(value)
+      : new Intl.NumberFormat(getActiveLocale(), { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+    const countdown = !s.countdownAt ? '—' : remainingTime(s.countdownAt, now);
+    const energy = remainingTime(s.energyUntil, now).slice(0, 5);
+    const items = [
+      { label: t('growth.hudCountdown', { label: growthCountdownLabel(s.countdownLabel) }), value: countdown, tip: t('growth.hudCountdownTip'),
+        description: !s.countdownAt ? t('growth.hudNotSet') : s.countdownAt <= now ? t('growth.finished') : countdown },
+      { label: t('growth.total'), value: compact(s.totalKeys), description: count(s.totalKeys), tip: t('growth.hudKeysTip') },
+      { label: t('growth.points'), value: compact(s.points), description: count(s.points), tip: t('growth.hudPointsTip') },
+      { label: t('growth.hudEnergy'), value: energy, description: this.energy ? t('growth.hudLowEnergy') : remainingTime(s.energyUntil, now), tip: t('growth.hudEnergyTip') },
+    ];
+    for (const [index, item] of items.entries()) {
+      this.values[index].textContent = item.value;
+      const title = `${item.label}: ${item.description}\n${item.tip}`;
+      if (refreshTooltip || !this.pointerInside && !this.focusInside || !this.rows[index].title) {
+        if (this.rows[index].title !== title) this.rows[index].title = title;
+      }
+      this.rows[index].setAttribute('aria-label', `${item.label}: ${item.description}. ${item.tip}`);
+    }
+    this.hud.setAttribute('aria-label', items.map(item => `${item.label}: ${item.description}`).join('; '));
+  }
+
+  private syncInteractiveBounds(): void {
+    if (!this.options.onInteractiveRect) return;
+    const r = !this.hud.hidden ? this.hud.getBoundingClientRect() : null;
+    const bounds = r && r.width > 0 && r.height > 0 ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+    const key = JSON.stringify(bounds);
+    if (key !== this.lastBoundsKey) { this.lastBoundsKey = key;this.options.onInteractiveRect(bounds); }
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;clearInterval(this.timer);
+    this.options.onInteractiveRect?.(null);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    for (const cleanup of this.cleanups.splice(0)) cleanup();
+    if (this.demand) { this.demand = 0;this.options.onLayoutChange(); }
+    this.hud.remove();
+  }
+}

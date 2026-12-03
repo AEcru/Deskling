@@ -4,6 +4,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Emitter};
 
+// Deskling ships source without its own update manifest or signed installers.
+// Keep the inherited updater dormant until there is a Deskling release feed.
+const AUTOMATIC_UPDATES: bool = false;
+pub const DESKLING_RELEASES_PAGE: &str = "https://github.com/AEcru/Deskling/releases";
+
 const OFFICIAL_API_LATEST: &str = "https://kurocat.org/releases/latest.json";
 const QIANYI_API_LATEST: &str = "https://qianyi.one/kurocat/releases/latest.json";
 const REPO_API_LATEST: &str = "https://api.github.com/repos/qianyiai/KuroCat/releases/latest";
@@ -27,6 +32,9 @@ fn first_run_marker_path() -> PathBuf {
 /// Record a one-shot, zero-ID first-run activation flag for brand-new installations.
 /// Existing installations already have `settings.json`, so `is_fresh_install` is false.
 pub fn init_first_run_flag(is_fresh_install: bool) {
+    if !AUTOMATIC_UPDATES {
+        return;
+    }
     let marker = first_run_marker_path();
     if is_fresh_install {
         if let Some(parent) = marker.parent() {
@@ -809,6 +817,20 @@ fn fetch_latest_release_json() -> Result<String, String> {
 }
 
 pub fn check_latest_update() -> Result<UpdateInfo, String> {
+    if !AUTOMATIC_UPDATES {
+        return Ok(UpdateInfo {
+            current_version: CURRENT_VERSION.into(),
+            latest_version: CURRENT_VERSION.into(),
+            has_update: false,
+            release_url: DESKLING_RELEASES_PAGE.into(),
+            asset_name: None,
+            download_url: None,
+            asset_sha256: None,
+            asset_size: None,
+            install_kind: "manual".into(),
+            notes_summary: String::new(),
+        });
+    }
     let raw_json = fetch_latest_release_json()?;
     let rel: GhRelease = serde_json::from_str(&raw_json)
         .map_err(|e| format!("解析最新版本信息失败: {}", e))?;
@@ -1236,6 +1258,9 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
 }
 
 pub fn perform_update_install(app: &AppHandle, info: UpdateInfo) -> Result<(), String> {
+    if !AUTOMATIC_UPDATES {
+        return Err("Automatic update installation is disabled in Deskling.".into());
+    }
     if !info.has_update {
         emit_progress(
             app,
@@ -1306,6 +1331,9 @@ fn sleep_interval_with_wake_detect(target_secs: u64) {
 }
 
 pub fn start_background_update_checker(app: AppHandle) {
+    if !AUTOMATIC_UPDATES {
+        return;
+    }
     std::thread::spawn(move || {
         // Gentle initial delay after launch so startup stays instant & quiet
         std::thread::sleep(std::time::Duration::from_secs(BG_UPDATE_INITIAL_DELAY_SECS));
@@ -1558,10 +1586,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires live internet access to GitHub API"]
-    fn live_check_latest_update_uses_native_http() {
-        let info = check_latest_update().expect("native WinHTTP release check should succeed");
-        assert!(!info.latest_version.is_empty());
-        assert!(info.download_url.is_some());
+    fn source_release_has_no_installable_update() {
+        let info = check_latest_update().expect("Deskling source builds use a manual release page");
+        assert_eq!(info.latest_version, CURRENT_VERSION);
+        assert_eq!(info.release_url, DESKLING_RELEASES_PAGE);
+        assert!(!info.has_update);
+        assert!(info.download_url.is_none());
     }
 }

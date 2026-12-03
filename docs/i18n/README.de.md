@@ -1,3 +1,5 @@
+> Historical KuroCat documentation. For Deskling setup and features, see [English](../../README.md) or [简体中文](../../README.zh-CN.md).
+
 <div align="center">
   <img src="../kurocat-icon.png" alt="KuroCat" width="64" height="64" />
   <h1>KuroCat — Open-Source 3D Desktop-Tipp-Katze &amp; KI-Begleiter</h1>

@@ -1,0 +1,22 @@
+{
+  "source": "../captures/rage-take-03",
+  "kind": "Actual native window capture",
+  "crop": [
+    0,
+    0,
+    420,
+    388
+  ],
+  "reason": "Upper-body action detail. The original full frames retain an overlapping settings window at the bottom.",
+  "durationsMs": [
+    363,
+    358,
+    341,
+    190,
+    436,
+    436
+  ],
+  "interpolated": false,
+  "syntheticKeyInput": false,
+  "note": "Low-frame-rate sampling for illustration, not a performance benchmark."
+}

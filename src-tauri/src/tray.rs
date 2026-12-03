@@ -238,7 +238,7 @@ pub fn sync_checkmarks(s: &AppSettings) {
         .ok()
         .and_then(|guard| guard.clone());
     if let Some(h) = handles {
-        let _ = h.feed_treat.set_enabled(s.cat_breed != "dafeiyu");
+        let _ = h.feed_treat.set_enabled(crate::cats::supports_treats(&s.cat_breed));
         let _ = h.click_through.set_checked(s.click_through_locked);
         let _ = h.hover_fade_off.set_checked(s.hover_fade_mode == "off");
         let _ = h.hover_fade_ctrl.set_checked(s.hover_fade_mode == "ctrl");
@@ -340,7 +340,7 @@ fn build_tray_menu(
         app,
         "feed_treat",
         t(lang, "tray.feed_treat"),
-        initial.cat_breed != "dafeiyu",
+        crate::cats::supports_treats(&initial.cat_breed),
         None::<&str>,
     )?;
     let toggle_show = MenuItem::with_id(app, "toggle_show", t(lang, "tray.toggle_show"), true, None::<&str>)?;
@@ -1108,7 +1108,7 @@ pub fn refresh_tray_menu(app: &AppHandle) {
     let settings = state.settings.lock().unwrap().clone();
     let paused = state.paused_guard.load(std::sync::atomic::Ordering::SeqCst);
     let tip = if paused {
-        format!("KuroCat ({})", t(&settings.language, "tray.pause_guard"))
+        format!("Deskling ({})", t(&settings.language, "tray.pause_guard"))
     } else {
         default_tray_tooltip(&settings.language)
     };
@@ -1148,7 +1148,7 @@ pub fn set_pause_guard(app: &AppHandle, paused: bool) -> bool {
     };
     if let Some(tray) = app.tray_by_id("kuro-tray") {
         let tip = if paused {
-            format!("KuroCat ({})", t(&lang, "tray.pause_guard"))
+            format!("Deskling ({})", t(&lang, "tray.pause_guard"))
         } else {
             default_tray_tooltip(&lang)
         };
@@ -1735,50 +1735,7 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                     crate::input_hook::macos_hook::open_macos_privacy_pane("accessibility");
                 }
                 "check_update" => {
-                    let app_clone = app.clone();
-                    let lang = state.settings.lock().unwrap().language.clone();
-                    set_pet_visible(app, true);
-                    let _ = app_clone.emit(
-                        "kuro-update-status",
-                        crate::updater::UpdateProgressEvent {
-                            stage: "checking".to_string(),
-                            message: t(&lang, "toast.checking"),
-                            info: None,
-                        },
-                    );
-                    std::thread::spawn(move || match crate::updater::check_latest_update() {
-                        Ok(info) => {
-                            let (stage, msg) = if info.has_update {
-                                (
-                                    "available",
-                                    tf(&lang, "toast.available", &[("ver", info.latest_version.clone())]),
-                                )
-                            } else {
-                                (
-                                    "up_to_date",
-                                    tf(&lang, "toast.up_to_date", &[("ver", info.current_version.clone())]),
-                                )
-                            };
-                            let _ = app_clone.emit(
-                                "kuro-update-status",
-                                crate::updater::UpdateProgressEvent {
-                                    stage: stage.to_string(),
-                                    message: msg,
-                                    info: Some(info),
-                                },
-                            );
-                        }
-                        Err(err) => {
-                            let _ = app_clone.emit(
-                                "kuro-update-status",
-                                crate::updater::UpdateProgressEvent {
-                                    stage: "error".to_string(),
-                                    message: err,
-                                    info: None,
-                                },
-                            );
-                        }
-                    });
+                    crate::updater::open_url_in_browser(crate::updater::DESKLING_RELEASES_PAGE);
                 }
                 "reset_pos" => reset_window_position(app),
                 "quit" => {

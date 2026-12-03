@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/tabler/tabler-icons",
+  "commit": "61253b1946364dd4bb187b423eb43ff5b52ed8fd",
+  "license": "MIT",
+  "icons": [
+    "shirt",
+    "hand-finger",
+    "adjustments-horizontal",
+    "world",
+    "alarm",
+    "keyboard",
+    "stack-2",
+    "seedling",
+    "battery-charging",
+    "chart-bar",
+    "device-desktop",
+    "player-play",
+    "mouse",
+    "rocket",
+    "fish",
+    "cookie",
+    "mood-smile",
+    "devices",
+    "shield-lock",
+    "video",
+    "plug-connected",
+    "refresh",
+    "logout",
+    "cat"
+  ]
+}

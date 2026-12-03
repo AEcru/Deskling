@@ -1389,6 +1389,13 @@ pub fn start_global_hooks(app: AppHandle) {
                             }
                             if !repeat {
                                 KEY_EVENTS_RECEIVED.fetch_add(1, Ordering::Relaxed);
+                                if !CTRL_HELD.load(Ordering::Relaxed)
+                                    && !ALT_HELD.load(Ordering::Relaxed)
+                                    && !dedup.logical_pressed[0x5B]
+                                    && !dedup.logical_pressed[0x5C]
+                                {
+                                    crate::growth::record_key(vk);
+                                }
                             }
                             emit_input(&app, InputEvent::KeyDown { vk, scan, repeat });
                         }

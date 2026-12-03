@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 fn tray_tooltip(lang: &str, paused: bool) -> String {
     if paused {
-        format!("KuroCat ({})", t(lang, "tray.pause_guard"))
+        format!("Deskling ({})", t(lang, "tray.pause_guard"))
     } else {
         t(lang, "tray.tooltip")
     }
@@ -524,64 +524,7 @@ pub fn handle_tray_action(app: &AppHandle, id: &str) {
             let _ = crate::config::create_desktop_shortcut();
         }
         "check_update" => {
-            let app_clone = app.clone();
-            let lang = app
-                .state::<AppState>()
-                .settings
-                .lock()
-                .unwrap()
-                .language
-                .clone();
-            crate::app::set_pet_visible(app, true);
-            let _ = app_clone.emit(
-                "kuro-update-status",
-                crate::updater::UpdateProgressEvent {
-                    stage: "checking".to_string(),
-                    message: t(&lang, "toast.checking"),
-                    info: None,
-                },
-            );
-            std::thread::spawn(move || match crate::updater::check_latest_update() {
-                Ok(info) => {
-                    let (stage, msg) = if info.has_update {
-                        (
-                            "available",
-                            tf(
-                                &lang,
-                                "toast.available",
-                                &[("ver", info.latest_version.clone())],
-                            ),
-                        )
-                    } else {
-                        (
-                            "up_to_date",
-                            tf(
-                                &lang,
-                                "toast.up_to_date",
-                                &[("ver", info.current_version.clone())],
-                            ),
-                        )
-                    };
-                    let _ = app_clone.emit(
-                        "kuro-update-status",
-                        crate::updater::UpdateProgressEvent {
-                            stage: stage.to_string(),
-                            message: msg,
-                            info: Some(info),
-                        },
-                    );
-                }
-                Err(err) => {
-                    let _ = app_clone.emit(
-                        "kuro-update-status",
-                        crate::updater::UpdateProgressEvent {
-                            stage: "error".to_string(),
-                            message: err,
-                            info: None,
-                        },
-                    );
-                }
-            });
+            crate::updater::open_url_in_browser(crate::updater::DESKLING_RELEASES_PAGE);
         }
         "quit" => {
             crate::app::quit_app(app);

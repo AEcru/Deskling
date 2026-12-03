@@ -1,4 +1,10 @@
+import { mountGrowthPanel } from './growthPanel';
+import { growthClient } from './growthClient';
+import { supportsDeviceInteraction, supportsCatFeatures, supportsTreats, isIllustratedCompanion } from './characterCapabilities';
 import './style.css';
+import { mountSettingsDesign, syncSettingsDesign } from './settingsDesign';
+import { settingsIcon } from './settingsIcons';
+import { characterPortrait } from './characterPortraits';
 import { syncDeskOptions } from './deskOptions';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
@@ -479,20 +485,7 @@ function renderPauseHotkeyUI(): void {
 
 function formatBreedPillLabel(cat: CatSkinConfig): string {
   const displayName = localizeBreedName(cat.id, cat.name, cat.builtin);
-  if (cat.emoji) {
-    return displayName.startsWith(cat.emoji) ? displayName : `${cat.emoji} ${displayName}`;
-  }
-  return `🐱 ${displayName}`;
-}
-
-function formatHeaderCatName(cat: CatSkinConfig): string {
-  const emoji = cat.emoji || '🐱';
-  const displayName = localizeBreedName(cat.id, cat.name, cat.builtin);
-  const bareName =
-    cat.emoji && displayName.startsWith(cat.emoji)
-      ? displayName.slice(cat.emoji.length).trimStart()
-      : displayName;
-  return `${emoji} KuroCat · ${bareName}`;
+  return cat.emoji && displayName.startsWith(cat.emoji) ? displayName.slice(cat.emoji.length).trimStart() : displayName;
 }
 
 function switchTab(nextTab: MenuTabId): void {
@@ -619,10 +612,14 @@ function renderBreedPills(): void {
     const label = formatBreedPillLabel(cat);
     btn.title = label;
 
-    const swatch = document.createElement('span');
-    swatch.className = 'breed-swatch';
-    swatch.style.background = cat.furColor || cat.accentColor || '#c8f538';
-    btn.appendChild(swatch);
+    const portraitSrc = characterPortrait(cat);
+    if (portraitSrc) {
+      const wrap = document.createElement('span');wrap.className = 'settings-portrait';
+      wrap.classList.toggle('is-buddy', cat.id === 'coding-buddy');
+      const portrait = document.createElement('img');portrait.src = portraitSrc;portrait.alt = '';
+      portrait.width = 25;portrait.height = 25;portrait.loading = 'lazy';portrait.decoding = 'async';
+      wrap.append(portrait);btn.appendChild(wrap);
+    } else btn.appendChild(settingsIcon(cat.id === 'dafeiyu' ? 'fish' : 'cat'));
 
     const text = document.createElement('span');
     text.className = 'breed-pill-label';
@@ -639,8 +636,10 @@ function renderBreedPills(): void {
 
     const accent = cat.accentColor || (cat.id === 'ragdoll' ? '#7ac7ff' : '#c8f538');
     btn.style.setProperty('--pill-accent', accent);
+    btn.style.setProperty('--breed-accent', accent);
     const isActive = cat.id === settings.catBreed;
     btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
     if (isActive) activeBtn = btn;
     breedPillsEl.appendChild(btn);
   }
@@ -802,7 +801,7 @@ function syncCustomBilingualLabels(): void {
       ? t('menu.dafeiyu_fishing_note_crown')
       : t('menu.dafeiyu_fishing_note');
   }
-  if (fishingCardTitleEl) fishingCardTitleEl.textContent = t('menu.section_fishing');
+  if (fishingCardTitleEl) fishingCardTitleEl.textContent = t('menu.section_fishing').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
   const typingToggleLabel = t('menu.fishing_typing_toggle', { keys: KEYS_PER_FISHING_CAST });
   if (fishTypingToggleLabelEl) {
     fishTypingToggleLabelEl.textContent = typingToggleLabel;
@@ -817,7 +816,7 @@ function syncCustomBilingualLabels(): void {
   if (fishPlayLabelEl) fishPlayLabelEl.textContent = t('menu.fishing_play_mode');
   if (btnFishPlayCompanionEl) btnFishPlayCompanionEl.textContent = t('menu.fishing_play_companion');
   if (btnFishPlayManualEl) btnFishPlayManualEl.textContent = t('menu.fishing_play_manual');
-  if (treatCardTitleEl) treatCardTitleEl.textContent = t('menu.section_treat_feed');
+  if (treatCardTitleEl) treatCardTitleEl.textContent = t('menu.section_treat_feed').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
   if (treatLabelLobsterEl) {
     const lobsterLabel = t('menu.treat_flavor_lobster');
     treatLabelLobsterEl.textContent = lobsterLabel;
@@ -987,11 +986,11 @@ function syncInteractCollapseUI(): void {
           : 'menu.kb_65_short';
   if (styleSummaryPillEl) {
     const modeLabel =
-      settings.catBreed === 'dafeiyu' || settings.renderMode === '2d'
+      !supportsCatFeatures(settings.catBreed) || settings.renderMode === '2d'
         ? t('menu.render_2d_short')
         : t('menu.render_3d_short');
     const extras: string[] = [];
-    if (settings.catBreed !== 'dafeiyu') {
+    if (supportsCatFeatures(settings.catBreed)) {
       if (settings.headphoneMode === 'on') extras.push('🎧');
       if (fishingState.crownUnlocked && fishingState.wearCrown) extras.push('👑');
     }
@@ -1367,7 +1366,7 @@ function syncUI(): void {
     btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
   });
 
-  const isDafeiyu = settings.catBreed === 'dafeiyu';
+  const noCatFeatures = !supportsCatFeatures(settings.catBreed);
   const curBreedId = (settings.catBreed || 'black').trim();
   const activeTagEntry: CatNameTagEntry = resolveCatNameTagEntry(
     curBreedId,
@@ -1378,16 +1377,16 @@ function syncUI(): void {
   const breedSwitched = lastSyncedTagBreed !== curBreedId;
   lastSyncedTagBreed = curBreedId;
 
-  document.getElementById('render-mode-row')?.classList.toggle('hidden', isDafeiyu);
-  document.getElementById('treat-card')?.classList.toggle('hidden', isDafeiyu);
+  document.getElementById('render-mode-row')?.classList.toggle('hidden', noCatFeatures);
+  document.getElementById('treat-card')?.classList.toggle('hidden', !supportsTreats(settings.catBreed));
   const collarRowEl = document.getElementById('collar-row');
   if (collarRowEl) {
-    collarRowEl.classList.toggle('hidden', isDafeiyu);
+    collarRowEl.classList.toggle('hidden', noCatFeatures);
   }
   if (nameTagSwitch) nameTagSwitch.checked = !activeTagEntry.hidden;
   if (nameTagInputEl?.parentElement) nameTagInputEl.parentElement.hidden = !!activeTagEntry.hidden;
   if (nameTagRowEl) {
-    nameTagRowEl.classList.toggle('hidden', isDafeiyu);
+    nameTagRowEl.classList.toggle('hidden', noCatFeatures);
   }
   if (
     nameTagInputEl &&
@@ -1402,7 +1401,7 @@ function syncUI(): void {
   if (nameTagMatRowEl) {
     nameTagMatRowEl.classList.toggle(
       'hidden',
-      isDafeiyu || !!activeTagEntry.hidden || activeTagEntry.name.length === 0 || collarColor === 'none',
+      noCatFeatures || !!activeTagEntry.hidden || activeTagEntry.name.length === 0 || collarColor === 'none',
     );
   }
   document.querySelectorAll<HTMLButtonElement>('[data-tagmat]').forEach((btn) => {
@@ -1420,7 +1419,7 @@ function syncUI(): void {
   });
   const headphoneRowEl = document.getElementById('headphone-row');
   if (headphoneRowEl) {
-    headphoneRowEl.classList.toggle('hidden', isDafeiyu);
+    headphoneRowEl.classList.toggle('hidden', !supportsDeviceInteraction(settings.catBreed));
   }
 
   const tabletMode =
@@ -1432,7 +1431,7 @@ function syncUI(): void {
   });
   const tabletRowEl = document.getElementById('tablet-row');
   if (tabletRowEl) {
-    tabletRowEl.classList.toggle('hidden', isDafeiyu);
+    tabletRowEl.classList.toggle('hidden', !supportsDeviceInteraction(settings.catBreed));
   }
 
   const gamepadMode =
@@ -1454,20 +1453,19 @@ function syncUI(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-hoverfade]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.hoverfade === hoverFadeMode);
   });
-  document.getElementById('eye-gaze-row')?.classList.toggle('hidden', isDafeiyu);
-  document.getElementById('eye-gaze-divider')?.classList.toggle('hidden', isDafeiyu);
+  document.getElementById('eye-gaze-row')?.classList.toggle('hidden', !supportsDeviceInteraction(settings.catBreed));
+  document.getElementById('eye-gaze-divider')?.classList.toggle('hidden', !supportsDeviceInteraction(settings.catBreed));
   const gamepadRowEl = document.getElementById('gamepad-row');
   if (gamepadRowEl) {
-    gamepadRowEl.classList.toggle('hidden', isDafeiyu);
+    gamepadRowEl.classList.toggle('hidden', !supportsDeviceInteraction(settings.catBreed));
   }
 
   syncFishingUI();
-
-  const headerEl = document.getElementById('menu-header');
-  if (headerEl && activeCat) {
-    headerEl.textContent = formatHeaderCatName(activeCat);
-    headerEl.style.color = activeCat.accentColor || '#c8f538';
+  for (const id of ['peripherals-card']) {
+    document.getElementById(id)?.classList.toggle('hidden', isIllustratedCompanion(settings.catBreed));
   }
+
+  syncSettingsDesign(activeCat);
 
   if (!updateBusy) {
     renderFooterUpdateState();
@@ -1656,6 +1654,8 @@ async function triggerManualUpdateCheck(): Promise<void> {
 }
 
 async function bootstrap(): Promise<void> {
+  mountSettingsDesign();
+  mountGrowthPanel();
   if (!isWindowsPlatform()) {
     const shortcutBtn = document.getElementById('btn-desktop-shortcut');
     if (shortcutBtn) shortcutBtn.classList.add('hidden');
@@ -1794,7 +1794,7 @@ async function bootstrap(): Promise<void> {
       const tagMatAttr = target.dataset.tagmat;
       if (isNameTagMaterial(tagMatAttr)) {
         const curId = (settings.catBreed || 'black').trim();
-        if (curId !== 'dafeiyu') {
+        if (supportsCatFeatures(curId)) {
           const activeCat = catList.find((c) => c.id === curId) ?? catList[0];
           const curEntry = resolveCatNameTagEntry(
             curId,
@@ -2067,7 +2067,7 @@ async function bootstrap(): Promise<void> {
           closeMenu();
           break;
         case 'check-update':
-          void triggerManualUpdateCheck();
+          void invoke('open_release_page', { url: 'https://github.com/AEcru/Deskling/releases' });
           break;
         case 'quit':
           void invoke('quit_app');
@@ -2119,7 +2119,7 @@ async function bootstrap(): Promise<void> {
     const flush = () => {
       nameTagDebounceTimer = null;
       const curId = (settings.catBreed || 'black').trim();
-      if (curId === 'dafeiyu') return;
+      if (!supportsCatFeatures(curId)) return;
       const activeCat = catList.find((c) => c.id === curId) ?? catList[0];
       const curEntry = resolveCatNameTagEntry(
         curId,
@@ -2218,7 +2218,7 @@ async function bootstrap(): Promise<void> {
         nameTagInputEl.value = '';
       }
       const curId = (settings.catBreed || 'black').trim();
-      if (curId === 'dafeiyu') return;
+      if (!supportsCatFeatures(curId)) return;
       const activeCat = catList.find((c) => c.id === curId) ?? catList[0];
       const curEntry = resolveCatNameTagEntry(
         curId,
@@ -2726,6 +2726,7 @@ async function bootstrap(): Promise<void> {
   });
 
   await listen('kuro-menu-opened', async () => {
+    void growthClient.refresh().catch(() => {});
     try {
       const [
         latestSettings,

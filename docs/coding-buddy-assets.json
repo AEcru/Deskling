@@ -1,0 +1,19 @@
+{
+  "characterId": "coding-buddy",
+  "displayName": "编程小伙伴",
+  "generationMode": "built-in image_gen",
+  "transparentBackground": true,
+  "reference": "src/assets/coding-buddy.png",
+  "assets": [
+    {
+      "path": "src/assets/coding-buddy-body.png",
+      "role": "Body layer, without forearms, hands or keyboard",
+      "prompt": "Edit target: the attached approved transparent 3D-style chibi boy desktop companion. Produce the SAME character, same head/body scale, same frontal pose, exact same hair, round glasses, face, navy hoodie, dark trousers and seated crossed legs and shoes. Preserve original entire canvas composition, placement and aspect ratio, with exactly the same head and body positions. This is an animation base layer. REMOVE the mechanical keyboard completely and reconstruct the hidden hoodie lap, dark pants and crossed legs behind it. REMOVE both hands and the LOWER forearms and cuffs, leaving neat short upper sleeve ends on the left and right side of the hoodie around the upper-arm/elbow level; two independently animated forearms will be drawn over this later. Keep shoulders and upper-arm silhouette naturally attached to torso, do not create floating fragments. Fill the removed arm regions with the natural underlying hoodie torso or true background transparency as appropriate. No hands, no fingers, no detached limbs, no keyboard, no mouse, no desk, no props anywhere. The boy still sits naturally cross-legged and smiles gently. Single centered complete boy body as one transparent PNG layer, generous transparent margin, transparent background, clean alpha. High fidelity edit: change only keyboard removal and forearm/hand removal; preserve identity, lighting, original matte 3D collectible rendering and color palette. No text, no labels, no grid, no multiple views."
+    },
+    {
+      "path": "src/assets/coding-buddy-hand.png",
+      "role": "Independent wrist and hand; mirrored at runtime for the other side",
+      "prompt": "Use the supplied approved chibi boy image as identity and material reference. Create ONE isolated 3D-style chibi hand and short wrist with a navy ribbed hoodie cuff, for a 2D articulated desktop character. It must match exactly the warm peach skin, soft realistic rounded 3D fingers, dark navy ribbed cuff and lighting of the reference boy's hands. Only ONE hand asset, no body, no face, no keyboard, no props. View the BACK of the hand from a slightly elevated frontal angle as if it is resting over a keyboard or mouse, with palm facing down away from camera; wrist/cuff at the TOP of the image, four gently curved relaxed fingers pointing DOWN, thumb at the LEFT side. All five anatomically correct fingers, distinct smooth rounded fingertips. Fingers slightly curled in a natural typing/gripping-ready pose rather than a fist or spread flat hand. A small amount of sleeve attached above the wrist; this will connect to a procedurally animated sleeve. Centered with a tight usable bounding box and small even transparent margins; genuinely transparent background. Same premium soft 3D collectible rendering and scale of detail as supplied character. Do not include another hand or another pose, no text, no labels, no shadow plane."
+    }
+  ]
+}
