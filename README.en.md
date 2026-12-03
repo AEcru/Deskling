@@ -19,20 +19,16 @@ Deskling is built on [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat). Th
 
 ## Live demo
 
-<p align="center">
-  <a href="docs/media/showcase/deskling-demo-original.mp4"><img src="docs/media/showcase/deskling-demo.gif" width="420" alt="Actual Deskling recording: typing, smoke, keyboard strikes, idle reactions, and the companion side panel"></a>
-</p>
-<p align="center">
-  <sub>Actual runtime recording · About 37 seconds · Looping GIF from the original video</sub><br>
-  <a href="docs/media/showcase/deskling-demo-original.mp4">Watch the original MP4</a> · <a href="docs/media/showcase/deskling-demo.gif">Open the GIF</a>
-</p>
-
-<details>
-<summary>See the high-resolution character and side panel</summary>
-
-![Coding Buddy at the keyboard with a four-row side panel for time, keys, growth points, and energy](docs/media/showcase/deskling-hero.png)
-
-</details>
+<table>
+  <tr>
+    <td align="center" valign="middle" width="50%">
+      <a href="docs/media/showcase/deskling-demo-original.mp4"><img src="docs/media/showcase/deskling-demo.gif" width="316" alt="Actual Deskling typing, smoke, keyboard strikes and idle reactions"></a>
+    </td>
+    <td align="center" valign="middle" width="50%">
+      <a href="docs/media/showcase/deskling-hero.png"><img src="docs/media/showcase/deskling-hero.png" width="316" alt="High-resolution Coding Buddy and companion side panel"></a>
+    </td>
+  </tr>
+</table>
 
 ## On your desktop
 
@@ -40,8 +36,6 @@ Deskling is built on [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat). Th
 | :---: | :---: | :---: |
 | <img src="docs/media/showcase/coding-buddy-rage-transparent.gif" width="260" alt="Runtime capture with transparency: Coding Buddy emits smoke and strikes the keyboard"> | <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" width="240" alt="Coding Buddy goes fishing from a boat in a straw hat"> | <img src="docs/design/graphite/qa/interaction-after.png" width="150" alt="Actual Interaction settings for reminders, energy, and key counts"> |
 | Normal typing gives way to smoke and a keyboard strike. Pauses cool the companion down. | Open fishing under **Interaction** to bring the boat and fishing rod onto your desktop. | Set an end-of-work time, name a reminder, or start a 25-minute focus session. |
-
-The opening animation comes from a user-provided runtime recording, originally 316 × 240. The GIF is converted directly from the full recording, preserving its original frame size, background, and 20 fps playback. The high-resolution character illustration, action close-up, fishing scene, and settings screenshots retain their individual source notes. [View the originals and processing records](docs/media/README.md)
 
 ## What Deskling adds
 

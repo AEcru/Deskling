@@ -17,9 +17,16 @@
   "durationMilliseconds": 36750,
   "loop": 0,
   "conversion": "Direct full-length MP4 to GIF with FFmpeg. Original frame size, background and frame rate retained.",
-  "encoding": "palettegen reserve_transparent=0; paletteuse dither=bayer bayer_scale=3; gifflags offsetting; loop 0",
+  "encoding": "palettegen stats_mode=single reserve_transparent=0; paletteuse new=1 dither=sierra2_4a; gifflags offsetting; global_palette 0; loop 0",
   "notes": [
     "No screenshot sequence, cropping, background removal, interpolation, or speed-up.",
-    "GIF has no audio. The original MP4 is preserved byte for byte with its audio track."
-  ]
+    "GIF has no audio. The original MP4 is preserved byte for byte with its audio track.",
+    "The README shows the animation at its native width. GIF palette quantization remains lossy; see the source MP4 for the original colors."
+  ],
+  "readmeDisplayWidth": 316,
+  "colorQualityVerification": {
+    "method": "RGB SSIM against source video; both inputs aligned by frame index at 20 fps with AVTB timebase",
+    "previousGlobalBayerPalette": 0.9474,
+    "adaptivePerFramePalette": 0.997781
+  }
 }

@@ -19,20 +19,16 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 
 ## 实机演示
 
-<p align="center">
-  <a href="docs/media/showcase/deskling-demo-original.mp4"><img src="docs/media/showcase/deskling-demo.gif" width="420" alt="Deskling 真实运行：跟随键盘打字、冒烟、砸键盘、待机及贴身信息栏"></a>
-</p>
-<p align="center">
-  <sub>真实运行录屏 · 约 37 秒 · 原画循环 GIF</sub><br>
-  <a href="docs/media/showcase/deskling-demo-original.mp4">查看原始 MP4</a> · <a href="docs/media/showcase/deskling-demo.gif">打开 GIF</a>
-</p>
-
-<details>
-<summary>查看高清角色与侧栏细节</summary>
-
-![编程小伙伴一手握鼠标、一手打字，右侧是倒计时、累计按键、成长点和能量](docs/media/showcase/deskling-hero.png)
-
-</details>
+<table>
+  <tr>
+    <td align="center" valign="middle" width="50%">
+      <a href="docs/media/showcase/deskling-demo-original.mp4"><img src="docs/media/showcase/deskling-demo.gif" width="316" alt="Deskling 实际运行：打字、冒烟、砸键盘与待机互动"></a>
+    </td>
+    <td align="center" valign="middle" width="50%">
+      <a href="docs/media/showcase/deskling-hero.png"><img src="docs/media/showcase/deskling-hero.png" width="316" alt="编程小伙伴与贴身信息栏的高清细节"></a>
+    </td>
+  </tr>
+</table>
 
 ## 在桌面上怎么玩
 
@@ -40,8 +36,6 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 | :---: | :---: | :---: |
 | <img src="docs/media/showcase/coding-buddy-rage-transparent.gif" width="260" alt="真实动作：编程小伙伴冒烟、抬手、砸键盘，透明背景"> | <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" width="240" alt="编程小伙伴戴着草帽坐在船上钓鱼"> | <img src="docs/design/graphite/qa/interaction-after.png" width="150" alt="实际互动设置页面：下班提醒、伙伴能量和按键统计"> |
 | 正常敲键 → 冒烟 → 砸键盘。停下后会逐渐冷却。 | 在「互动」打开钓鱼，进入桌面上的船和鱼竿场景。 | 设定下班时间、自定义名称或开始 25 分钟专注。 |
-
-首屏 GIF 由用户提供的约 37 秒实际录屏直接转换，保留 316 × 240 原始画幅、20 帧/秒和完整动作流程。高清角色图来自用户提供的透明展示图。下方情绪动图、钓鱼素材与设置页保留各自来源说明。[查看原图、处理记录和更多界面截图](docs/media/README.md)
 
 ## Deskling 新增和改进了什么
 

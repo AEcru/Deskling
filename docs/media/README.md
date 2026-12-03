@@ -24,7 +24,7 @@
 
 [原蓝幕 GIF](showcase/coding-buddy-rage-detail.gif) 保留用于采集对照。[透明版处理记录](showcase/coding-buddy-rage-transparent.json)记录色键与逐帧时长。
 
-首页演示直接将完整 MP4 转成 GIF，保留原始画面及播放速度，未使用截图拼接、裁切或扣底。GIF 不带声音，原 MP4 保留音轨。处理参数见 [演示记录](showcase/deskling-demo.json)。首屏徽章及导航图标为项目内静态 SVG，见 [readme/](readme/)，不依赖远程徽章服务。
+首页演示直接将完整 MP4 转成 GIF，保留原始画面及播放速度，未使用截图拼接、裁切或扣底。 GIF 按原生 316 像素宽显示，使用逐帧调色板及误差扩散改善色彩；GIF 仍有颜色量化损失，原始色彩以 MP4 为准。GIF 不带声音，原 MP4 保留音轨。处理参数见 [演示记录](showcase/deskling-demo.json)。首屏徽章及导航图标为项目内静态 SVG，见 [readme/](readme/)，不依赖远程徽章服务。
 
 ## 玩家截图与透明底展示图
 
