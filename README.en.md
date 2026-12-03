@@ -1,12 +1,38 @@
-# Deskling
+Deskling is built on [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat). Thank you to the upstream contributors for the pet engine, keyboard and mouse feedback, and native window integrations. The upstream Git history, copyright notice, and MIT license are preserved.
 
-**An open-source desktop companion that types along with you.** Coding Buddy reaches for the mouse, heats up during a typing burst, and keeps your focus timer in sight.
+<p align="center">
+  <img src="src/assets/coding-buddy.png" width="72" alt="Deskling Coding Buddy">
+</p>
+<h1 align="center">Deskling</h1>
+<p align="center">
+  <strong>A little company for every keystroke.</strong><br>
+  <sub>Open-source desktop companion · Keyboard &amp; mouse reactions · Three emotion levels · Work &amp; focus reminders</sub>
+</p>
+<p align="center">
+  <a href="LICENSE"><img src="docs/media/readme/license.svg" height="30" alt="MIT license"></a>
+  <a href="docs/secondary-development.md"><img src="docs/media/readme/windows.svg" height="30" alt="Windows validated"></a>
+  <a href="docs/secondary-development.md"><img src="docs/media/readme/stack.svg" height="30" alt="Built with Tauri 2, Rust and TypeScript"></a>
+  <a href="#on-your-desktop"><img src="docs/media/readme/languages.svg" height="30" alt="9 UI languages"></a>
+</p>
+<p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
+<p align="center"><img src="docs/media/readme/play.svg" width="16" height="16" alt=""> <a href="#live-demo">Live demo</a> &nbsp; · &nbsp; <img src="docs/media/readme/terminal.svg" width="16" height="16" alt=""> <a href="#run-from-source">Run from source</a> &nbsp; · &nbsp; <a href="#create-your-own-character">Create a character</a> &nbsp; · &nbsp; <a href="docs/media/README.md">Media library</a></p>
 
-Deskling is an independent project built on [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat). Thanks to the upstream contributors for the pet engine, keyboard and mouse feedback, and native window integrations. The upstream Git history, copyright notice, and MIT license are included.
+## Live demo
 
-[简体中文](README.md) · **English** · [Create your own character](#create-your-own-character) · [Media library](docs/media/README.md) · [Releases](https://github.com/AEcru/Deskling/releases)
+<p align="center">
+  <a href="docs/media/showcase/deskling-demo-original.mp4"><img src="docs/media/showcase/deskling-demo.gif" width="420" alt="Actual Deskling recording: typing, smoke, keyboard strikes, idle reactions, and the companion side panel"></a>
+</p>
+<p align="center">
+  <sub>Actual runtime recording · About 37 seconds · Looping GIF from the original video</sub><br>
+  <a href="docs/media/showcase/deskling-demo-original.mp4">Watch the original MP4</a> · <a href="docs/media/showcase/deskling-demo.gif">Open the GIF</a>
+</p>
+
+<details>
+<summary>See the high-resolution character and side panel</summary>
 
 ![Coding Buddy at the keyboard with a four-row side panel for time, keys, growth points, and energy](docs/media/showcase/deskling-hero.png)
+
+</details>
 
 ## On your desktop
 
@@ -15,7 +41,7 @@ Deskling is an independent project built on [qianyiai/KuroCat](https://github.co
 | <img src="docs/media/showcase/coding-buddy-rage-transparent.gif" width="260" alt="Runtime capture with transparency: Coding Buddy emits smoke and strikes the keyboard"> | <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" width="240" alt="Coding Buddy goes fishing from a boat in a straw hat"> | <img src="docs/design/graphite/qa/interaction-after.png" width="150" alt="Actual Interaction settings for reminders, energy, and key counts"> |
 | Normal typing gives way to smoke and a keyboard strike. Pauses cool the companion down. | Open fishing under **Interaction** to bring the boat and fishing rod onto your desktop. | Set an end-of-work time, name a reminder, or start a 25-minute focus session. |
 
-The hero comes from the user-provided transparent illustration. The action GIF uses actual frames at their original timing. The fishing illustration uses a transparent cutout, and the settings image is a Windows capture. [Browse originals, processing notes, and more screenshots](docs/media/README.md)
+The opening animation comes from a user-provided runtime recording, originally 316 × 240. The GIF is converted directly from the full recording, preserving its original frame size, background, and 20 fps playback. The high-resolution character illustration, action close-up, fishing scene, and settings screenshots retain their individual source notes. [View the originals and processing records](docs/media/README.md)
 
 ## What Deskling adds
 

@@ -6,12 +6,14 @@
 
 | 内容 | 文件 | 适用说明 |
 | --- | --- | --- |
+| 首页完整演示 | [deskling-demo.gif](showcase/deskling-demo.gif) | 约 37 秒完整视频直接转 GIF，原画幅、原背景、20 帧/秒；打字、冒烟、砸键盘、待机和侧栏变化 |
+| 原始演示视频 | [deskling-demo-original.mp4](showcase/deskling-demo-original.mp4) | 用户提供的原 MP4，316 × 240，36.8 秒，保留音轨及原文件字节 |
 | 外观设置 | [appearance-after.png](../design/graphite/qa/appearance-after.png) | 角色头像、大小、透明度和耳机；真实 Windows 窗口 |
 | 互动设置 | [interaction-after.png](../design/graphite/qa/interaction-after.png) | 提醒、按键、成长点、能量与信息栏 |
 | 系统设置 | [system-after.png](../design/graphite/qa/system-after.png) | 显示、性能、启动及高级连接入口 |
 | 高级连接与来源说明 | [system-connections.png](../design/graphite/qa/system-connections.png) | AI、OBS、独立直播窗及上游署名 |
 | 完整人物互动瞬间 | [coding-buddy-live.png](showcase/coding-buddy-live.png) | 真实直播窗口，蓝幕背景，伸懒腰瞬间 |
-| README 主图 | [deskling-hero.png](showcase/deskling-hero.png) | 用户选定的透明展示图，保留附件原文件 |
+| 高清角色图 | [deskling-hero.png](showcase/deskling-hero.png) | 用户选定的透明展示图，保留附件原文件 |
 | 暴躁动作透明 GIF | [coding-buddy-rage-transparent.gif](showcase/coding-buddy-rage-transparent.gif) | 真实冒烟、抬手、落手动作；原帧序和逐帧时长保留 |
 | 暴躁动作分帧 | [coding-buddy-rage-frames.png](showcase/coding-buddy-rage-frames.png) | 适合文章说明动作过程 |
 | 信息栏与悬停说明 | [desktop-column-after.png](../design/graphite/qa/desktop-column-after.png)、[desktop-tooltip.png](../design/graphite/qa/desktop-tooltip.png) | 四行两列及按键统计说明 |
@@ -21,6 +23,8 @@
 原生菜单截图为 298 × 608 逻辑像素，直播窗口为 420 × 440。它们是实际运行采集，不是高清概念渲染。GIF 保留原采样节奏、无补帧，不用于评价动画帧率。裁切与时间信息见 [动作元数据](showcase/coding-buddy-rage-detail.json)。
 
 [原蓝幕 GIF](showcase/coding-buddy-rage-detail.gif) 保留用于采集对照。[透明版处理记录](showcase/coding-buddy-rage-transparent.json)记录色键与逐帧时长。
+
+首页演示直接将完整 MP4 转成 GIF，保留原始画面及播放速度，未使用截图拼接、裁切或扣底。GIF 不带声音，原 MP4 保留音轨。处理参数见 [演示记录](showcase/deskling-demo.json)。首屏徽章及导航图标为项目内静态 SVG，见 [readme/](readme/)，不依赖远程徽章服务。
 
 ## 玩家截图与透明底展示图
 

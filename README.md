@@ -1,12 +1,38 @@
-# Deskling
+Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次开发。感谢原项目提供桌宠引擎、键鼠反馈与原生窗口能力；保留上游 Git 历史、版权声明及 MIT 许可。
 
-**跟着你敲键盘的开源桌面伙伴。** 从打字、抓鼠标到头顶冒烟，也陪你记下班时间和专注时段。
+<p align="center">
+  <img src="src/assets/coding-buddy.png" width="72" alt="Deskling Coding Buddy">
+</p>
+<h1 align="center">Deskling</h1>
+<p align="center">
+  <strong>敲键盘时，有个小伙伴陪着你。</strong><br>
+  <sub>开源桌面伙伴 · 键鼠互动 · 三级情绪 · 下班与专注提醒</sub>
+</p>
+<p align="center">
+  <a href="LICENSE"><img src="docs/media/readme/license.svg" height="30" alt="MIT license"></a>
+  <a href="docs/secondary-development.md"><img src="docs/media/readme/windows.svg" height="30" alt="Windows validated"></a>
+  <a href="docs/secondary-development.md"><img src="docs/media/readme/stack.svg" height="30" alt="Built with Tauri 2, Rust and TypeScript"></a>
+  <a href="#deskling-新增和改进了什么"><img src="docs/media/readme/languages.svg" height="30" alt="9 UI languages"></a>
+</p>
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
+<p align="center"><img src="docs/media/readme/play.svg" width="16" height="16" alt=""> <a href="#实机演示">实机演示</a> &nbsp; · &nbsp; <img src="docs/media/readme/terminal.svg" width="16" height="16" alt=""> <a href="#从源码运行">源码运行</a> &nbsp; · &nbsp; <a href="#创建你自己的角色">创建自己的角色</a> &nbsp; · &nbsp; <a href="docs/media/README.md">素材库</a></p>
 
-Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次开发。感谢原项目提供桌宠引擎、键鼠反馈和原生窗口能力。Deskling 保留上游 Git 历史、版权声明与 MIT 许可。
+## 实机演示
 
-**简体中文** · [English](README.en.md) · [创建自己的角色](#创建你自己的角色) · [素材库](docs/media/README.md) · [发布页](https://github.com/AEcru/Deskling/releases)
+<p align="center">
+  <a href="docs/media/showcase/deskling-demo-original.mp4"><img src="docs/media/showcase/deskling-demo.gif" width="420" alt="Deskling 真实运行：跟随键盘打字、冒烟、砸键盘、待机及贴身信息栏"></a>
+</p>
+<p align="center">
+  <sub>真实运行录屏 · 约 37 秒 · 原画循环 GIF</sub><br>
+  <a href="docs/media/showcase/deskling-demo-original.mp4">查看原始 MP4</a> · <a href="docs/media/showcase/deskling-demo.gif">打开 GIF</a>
+</p>
+
+<details>
+<summary>查看高清角色与侧栏细节</summary>
 
 ![编程小伙伴一手握鼠标、一手打字，右侧是倒计时、累计按键、成长点和能量](docs/media/showcase/deskling-hero.png)
+
+</details>
 
 ## 在桌面上怎么玩
 
@@ -15,7 +41,7 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 | <img src="docs/media/showcase/coding-buddy-rage-transparent.gif" width="260" alt="真实动作：编程小伙伴冒烟、抬手、砸键盘，透明背景"> | <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" width="240" alt="编程小伙伴戴着草帽坐在船上钓鱼"> | <img src="docs/design/graphite/qa/interaction-after.png" width="150" alt="实际互动设置页面：下班提醒、伙伴能量和按键统计"> |
 | 正常敲键 → 冒烟 → 砸键盘。停下后会逐渐冷却。 | 在「互动」打开钓鱼，进入桌面上的船和鱼竿场景。 | 设定下班时间、自定义名称或开始 25 分钟专注。 |
 
-首页主图来自用户提供的透明展示图。情绪动图来自真实运行采集，保留原始动作帧和播放间隔。钓鱼图来自透明底展示素材，设置页来自 Windows 实际窗口。[查看原图、处理记录和更多界面截图](docs/media/README.md)
+首屏 GIF 由用户提供的约 37 秒实际录屏直接转换，保留 316 × 240 原始画幅、20 帧/秒和完整动作流程。高清角色图来自用户提供的透明展示图。下方情绪动图、钓鱼素材与设置页保留各自来源说明。[查看原图、处理记录和更多界面截图](docs/media/README.md)
 
 ## Deskling 新增和改进了什么
 
