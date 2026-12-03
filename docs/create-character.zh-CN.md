@@ -1,6 +1,6 @@
 # 创建你自己的 Deskling 角色
 
-[English](create-character.md) · [Deskling 中文 README](../README.zh-CN.md)
+[English](create-character.md) · [Deskling 中文 README](../README.md)
 
 这里复用了**编程小伙伴**从参考图、生图分层到桌面和直播窗口可用的过程。准备角色设定与参考图，然后把下方提示词交给能访问 Deskling 源码的 AI 编码助手。
 
@@ -86,4 +86,4 @@
 4. 把角色移到两侧屏幕边缘，观察信息栏避让、工具提示和键盘是否被遮挡。打开原生直播窗再看角色、幕布和动作。
 5. 保存干净的实际截图，记录测试平台与未验证项，确认公开素材有可公开的来源。
 
-[真实砸键盘特写](media/showcase/coding-buddy-rage-detail.gif) · [项目验收记录](../design-qa.md)
+[真实砸键盘特写](media/showcase/coding-buddy-rage-transparent.gif) · [项目验收记录](../design-qa.md)

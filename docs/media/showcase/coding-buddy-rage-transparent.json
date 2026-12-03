@@ -1,0 +1,13 @@
+{
+  "source": "coding-buddy-rage-detail.gif",
+  "output": "coding-buddy-rage-transparent.gif",
+  "method": "FFmpeg RGB color key with blue spill reduction and a transparency-aware GIF palette",
+  "backgroundKey": "#0147FF",
+  "similarity": 0.11,
+  "blend": 0.06,
+  "frameSize": [420, 388],
+  "frameCount": 6,
+  "frameDurationsMs": [360, 350, 340, 190, 430, 430],
+  "timing": "The six original GIF frame durations were copied into the keyed result without interpolation.",
+  "loop": 0
+}

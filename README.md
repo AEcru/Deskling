@@ -1,49 +1,70 @@
 # Deskling
 
-**Deskling is an independent open-source desktop companion built on [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat).** Thank you to the KuroCat contributors for the desktop pet engine, keyboard and mouse rendering, and native integrations that made this project possible. The upstream history and MIT notice are included.
+**跟着你敲键盘的开源桌面伙伴。** 从打字、抓鼠标到头顶冒烟，也陪你记下班时间和专注时段。
 
-[简体中文](README.zh-CN.md) · [Create a character](docs/create-character.md) · [Media library](docs/media/README.md) · [Releases](https://github.com/AEcru/Deskling/releases)
+Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次开发。感谢原项目提供桌宠引擎、键鼠反馈和原生窗口能力。Deskling 保留上游 Git 历史、版权声明与 MIT 许可。
 
-**A little companion that types with you, lets off steam, and keeps an eye on the time.**
+**简体中文** · [English](README.en.md) · [创建自己的角色](#创建你自己的角色) · [素材库](docs/media/README.md) · [发布页](https://github.com/AEcru/Deskling/releases)
 
-<p align="center">
-  <img src="docs/media/showcase/coding-buddy-status-cutout.png" alt="Coding Buddy typing with a four-row status panel" width="475" />
-</p>
+![编程小伙伴一手握鼠标、一手打字，右侧是倒计时、累计按键、成长点和能量](docs/media/showcase/deskling-hero.png)
 
-## What Deskling adds
+## 在桌面上怎么玩
 
-| Feature | What changed in Deskling |
+| 持续打字，人物会升温 | 休息一会儿，和伙伴钓鱼 | 在设置页管理提醒 |
+| :---: | :---: | :---: |
+| <img src="docs/media/showcase/coding-buddy-rage-transparent.gif" width="260" alt="真实动作：编程小伙伴冒烟、抬手、砸键盘，透明背景"> | <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" width="240" alt="编程小伙伴戴着草帽坐在船上钓鱼"> | <img src="docs/design/graphite/qa/interaction-after.png" width="150" alt="实际互动设置页面：下班提醒、伙伴能量和按键统计"> |
+| 正常敲键 → 冒烟 → 砸键盘。停下后会逐渐冷却。 | 在「互动」打开钓鱼，进入桌面上的船和鱼竿场景。 | 设定下班时间、自定义名称或开始 25 分钟专注。 |
+
+首页主图来自用户提供的透明展示图。情绪动图来自真实运行采集，保留原始动作帧和播放间隔。钓鱼图来自透明底展示素材，设置页来自 Windows 实际窗口。[查看原图、处理记录和更多界面截图](docs/media/README.md)
+
+## Deskling 新增和改进了什么
+
+| 功能 | 实现与体验 |
 | --- | --- |
-| **Coding Buddy** | An illustrated, glasses-wearing companion built from layered transparent artwork. Independently animated arms reach for the same keyboard and mouse used by the original characters. |
-| **Drag by the hands or sleeves** | Coding Buddy’s interactive area follows the drawn hands and forearms, including when they reach beyond the body. The status panel, keyboard clicks, and click-through lock keep their own behavior. |
-| **Three typing moods** | Normal typing progresses to visible head smoke and then to raised-hand keyboard strikes as sustained input heats up. Pauses cool the companion down. Strike targets follow the rendered keyboard. |
-| **Companion reactions** | Enter stamps a confirmation, Backspace wipes it away, and Space causes a bounce. Longer breaks, milestones, a snack, and reminders have their own reactions. Preview buttons play the actions without adding keystrokes or spending points. |
-| **Growth and energy** | Session and lifetime totals count eligible key presses. Typing earns growth points, milestones add bonuses, and points can top up energy. The feature stores aggregate counts, and energy affects reactions while typing remains available. |
-| **End-of-work and focus reminders** | Set a time and optional name or start a 25-minute focus countdown. Reminder time and companion energy are shown separately. |
-| **A compact side panel** | Four rows show time, lifetime keys, points, and energy. The panel appears at intervals, prefers the character’s right side, switches left when needed, and stays visible while you read a row’s tooltip. |
-| **Redesigned settings** | Appearance, Interaction, and System use clear descriptions, illustrated character portraits, consistent graphite and cyan controls, and expandable advanced settings. New interface text is available in nine languages. |
-| **Native live capture** | The capture window follows the new character’s growth previews and energy, with a localized toolbar and blue, green, or magenta backgrounds. HTTP OBS retains its input stream and supports typing reactions. Growth preview and energy sync apply to the native capture window. |
-| **Make your own companion** | The character guide supplies a copyable AI prompt, an asset brief, the code integration points, and a visual acceptance checklist. It follows the actual Coding Buddy implementation. |
+| **编程小伙伴** | 透明身体、分离手部和独立前臂组成一个立体风格的 2D 角色。双手跟随实际键位与鼠标目标，袖口和手部也有独立的拖动命中。 |
+| **三级情绪和动作彩蛋** | 输入速度带来正常打字、持续冒烟、抬手砸键盘三档反馈。回车盖章、退格擦拭、空格跳跃，以及待机、里程碑、零食、提醒均有对应动作。可以从「互动 → 预览伙伴动作」直接试。 |
+| **成长点与伙伴能量** | 统计本次和累计有效按键，获得成长点并解锁里程碑奖励。成长点可以补充能量。成长功能保存汇总次数，不保存输入内容，预览动作不增加计数或消耗成长点。 |
+| **工作节奏** | 支持自定义下班提醒和 25 分钟专注。贴身信息栏间歇显示倒计时、累计按键、成长点与伙伴能量。优先贴右，空间不足时贴左，悬停行图标可以看说明。 |
+| **角色选择与设置** | 重做外观、互动、系统三页，增加独立猫咪头像、易读说明和高级连接分组，界面现有九种语言可切换。 |
+| **原生直播窗** | 编程小伙伴的情绪、成长动作预览和能量同步到原生直播窗，提供蓝、绿、品红幕布及本地化工具栏。HTTP OBS 源可接收打字反馈。 |
+| **角色创作流程** | 开放编程小伙伴的图层规格、素材来源、接入点和测试步骤，下面的提示词可用于制作独立角色。 |
 
-## Three ways to spend time with Deskling
+原猫咪与绘制模式、全局键鼠反馈、隐私保护、钓鱼与投喂机制、本地 MCP 和任务状态联动由 KuroCat 提供。Deskling 在这些能力上增加了人物、成长、提醒、侧栏、设置改版和直播动作同步。[查看上游项目](https://github.com/qianyiai/KuroCat)
 
-<p align="center">
-  <img src="docs/media/showcase/coding-buddy-rage-detail.gif" alt="Actual close-up of Coding Buddy emitting smoke and striking the keyboard" width="285" />
-  <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" alt="Coding Buddy wears a straw hat and fishes from a boat" width="240" />
-  <img src="docs/design/graphite/qa/interaction-after.png" alt="Actual Interaction settings for reminders, progress, and the side panel" width="165" />
-</p>
+## 创建你自己的角色
 
-From left to right, the images show typing moods, fishing, and Interaction settings. The hero and fishing illustrations are ImageGen cutouts based on user screenshots. The GIF and settings panel are Windows development captures. Browse the original screenshots and the full [Appearance](docs/design/graphite/qa/appearance-after.png), [System](docs/design/graphite/qa/system-after.png), and [live window](docs/design/graphite/qa/live-green.png) captures in the [media library](docs/media/README.md).
+把下方方括号替换成你的设定，附上有权使用的参考图，把整块复制给能访问 Deskling 源码的 AI 编码助手。
 
-## What comes from KuroCat
+```text
+在 Deskling 中新增一个可选的插画角色，以「编程小伙伴」为实现参考。
 
-The upstream project provides the original cats and rendering modes, global keyboard and mouse feedback, drag and click-through behavior, privacy controls, fishing and treat mechanics, the OBS source, and local MCP and task-status integrations. Deskling builds its companion, growth system, reminders, capture synchronization, and settings design on those foundations.
+角色 ID（唯一，全小写，可用短横线）：[例如 sleepy-artist]
+中文名 / 英文名：[填写]
+外观与姿态：[脸、发型、衣服、主色、表情、坐姿]
+参考图与公开使用许可：[附图并注明来源和使用条件]
+互动需求：[键鼠、拖拽、拖拽表情、情绪分级、待机、直播等]
+目标平台与测试环境：[例如 Windows，100% 和 150% 缩放]
 
-## Run from source
+先读 docs/create-character.zh-CN.md 和 docs/coding-buddy-assets.json。
+做同一构图和光线的真实透明 PNG：角色定稿、无键盘/鼠标/手/下前臂的身体层、
+俯视手背且袖口朝上的独立手部，以及角色列表头像。非对称造型分别提供左右手。
+记录原图、尺寸和实际生成提示词，检查浅色与深色背景上的透明边缘。
 
-This is a source publication. Windows is the verified desktop environment for the changes described here. macOS, Linux, and Android inherit upstream code and have not undergone the same Deskling validation.
+用新 ID 注册角色，保留编程小伙伴和旧角色。按角色配置图片、眼睛、肩膀、手腕
+和身体边界。复用实时键盘、鼠标与程序化手臂，校准按键落点、抓鼠标及手臂拖拽
+范围。复用正常打字、冒烟、砸键盘和冷却，尊重隐私、暂停、穿透锁及设备规则。
+预览动作与按键统计、成长点消费分开。同步设置头像、各语言名称、HUD 和原生直播。
 
-Install Git, Node.js with npm, and Rust. On Windows, use the MSVC Rust toolchain, Visual Studio C++ Build Tools, and the WebView2 Runtime. See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for setup.
+运行 npm run build 和相关原生构建。用实际窗口验证角色切换、键鼠接触、从手臂
+拖动、情绪升级与冷却、HUD 避让及直播预览。保存一张干净的实际截图，列明素材、
+改动文件、验证过程和仍待复验的行为。
+```
+
+编程小伙伴的真实范例包含定稿、身体层和独立手部三张透明图。新增人物还需要按造型校准肩膀和按键落点。[打开完整角色指南](docs/create-character.zh-CN.md) · [查看本例素材与实际生图提示词](docs/coding-buddy-assets.json)
+
+## 从源码运行
+
+Windows 已完成本地构建和界面验收。macOS、Linux 与 Android 继承原有实现，Deskling 的新增体验尚未做同范围验证。Windows 需要 Node.js、Rust MSVC 工具链、Visual Studio C++ Build Tools 和 WebView2 Runtime。[Tauri 开发环境](https://v2.tauri.app/zh-cn/start/prerequisites/)
 
 ```sh
 git clone https://github.com/AEcru/Deskling.git
@@ -52,15 +73,12 @@ npm ci
 npm run tauri:dev
 ```
 
-Right-click the pet to open settings. Under **Appearance**, choose **Coding Buddy**. Under **Interaction → Companion action previews**, try the typing overload or keyboard strike preview. Use the globe control to switch interface languages.
+右键桌宠打开设置，在「外观」选择「编程小伙伴」。顶部语言菜单可以切换界面语言，文档语言由本页开头的 English 链接切换。
 
-`npm run build` checks TypeScript and builds the web assets. `npm run tauri:build` builds the locally configured desktop bundle. This source version links to Deskling Releases and keeps automatic downloading and installation off. Existing KuroCat-format local settings are reused. Close the upstream app before running Deskling if both are using the same profile.
+`npm run build` 检查 TypeScript 并构建前端，`npm run tauri:build` 生成本地桌面包。当前以源码发布，自动下载安装已关闭。若与 KuroCat 共用本地配置目录，运行前先退出另一款应用。
 
-## Contribute and learn more
+## 文档与来源
 
-- [Character creation guide and copyable AI prompt](docs/create-character.md)
-- [Technical notes and attribution](docs/secondary-development.md)
-- [Visual QA and verification scope](design-qa.md)
-- [Media library and source files](docs/media/README.md)
+[技术说明](docs/secondary-development.md) · [验收记录](design-qa.md) · [原图与录屏](docs/media/README.md) · [MIT 许可](LICENSE)
 
-Deskling retains the original [MIT license and copyright notice](LICENSE). Third-party asset notices cover the [Tabler icons](src/assets/settings-icons/LICENSE) and [BigFish artwork](src/assets/dafeiyu/LICENSE-MIT.txt). The [Coding Buddy asset record](docs/coding-buddy-assets.json) and [portrait asset record](src/assets/character-portraits/source.json) document the generated artwork.
+上游版权声明保留在项目许可证。第三方图标和美术分别保留来源与许可。[Tabler Icons](src/assets/settings-icons/LICENSE) · [大肥鱼](src/assets/dafeiyu/LICENSE-MIT.txt) · [生成头像记录](src/assets/character-portraits/source.json)

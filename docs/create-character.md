@@ -1,6 +1,6 @@
 # Create an illustrated Deskling character
 
-[简体中文](create-character.zh-CN.md) · [Deskling README](../README.md)
+[简体中文](create-character.zh-CN.md) · [Deskling README](../README.en.md)
 
 This guide follows **Coding Buddy**, from the first concept to a character that types, handles the mouse, reacts, and appears in the desktop and native capture windows. You can copy the prompt below into a coding assistant with access to the Deskling checkout and your images.
 
@@ -96,4 +96,4 @@ report what was observed, what remains unverified, and every file changed.
 4. Move the pet near opposite screen edges. Check scale, HUD gap, tooltips, and whether the keyboard stays unobscured. Open native capture and verify the character, controls, and preview effects.
 5. Record observed results, a clean screenshot, and platform limitations. Keep media with third-party or private material outside public documentation unless redistribution is authorized.
 
-[Coding Buddy’s actual keyboard-strike close-up](media/showcase/coding-buddy-rage-detail.gif) · [Deskling verification record](../design-qa.md)
+[Coding Buddy’s actual keyboard-strike close-up](media/showcase/coding-buddy-rage-transparent.gif) · [Deskling verification record](../design-qa.md)

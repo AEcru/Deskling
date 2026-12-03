@@ -11,13 +11,16 @@
 | 系统设置 | [system-after.png](../design/graphite/qa/system-after.png) | 显示、性能、启动及高级连接入口 |
 | 高级连接与来源说明 | [system-connections.png](../design/graphite/qa/system-connections.png) | AI、OBS、独立直播窗及上游署名 |
 | 完整人物互动瞬间 | [coding-buddy-live.png](showcase/coding-buddy-live.png) | 真实直播窗口，蓝幕背景，伸懒腰瞬间 |
-| 暴躁动作特写 GIF | [coding-buddy-rage-detail.gif](showcase/coding-buddy-rage-detail.gif) | 真实冒烟、抬手、落手动作；截取窗口上部 |
+| README 主图 | [deskling-hero.png](showcase/deskling-hero.png) | 用户选定的透明展示图，保留附件原文件 |
+| 暴躁动作透明 GIF | [coding-buddy-rage-transparent.gif](showcase/coding-buddy-rage-transparent.gif) | 真实冒烟、抬手、落手动作；原帧序和逐帧时长保留 |
 | 暴躁动作分帧 | [coding-buddy-rage-frames.png](showcase/coding-buddy-rage-frames.png) | 适合文章说明动作过程 |
 | 信息栏与悬停说明 | [desktop-column-after.png](../design/graphite/qa/desktop-column-after.png)、[desktop-tooltip.png](../design/graphite/qa/desktop-tooltip.png) | 四行两列及按键统计说明 |
 | 左侧信息栏状态 | [desktop-left-after.png](../design/graphite/qa/desktop-left-after.png) | 实际观察到的左侧布局；不单独作为跨屏测试结论 |
 | 英文与德语界面 | [外观德语](../design/graphite/qa/appearance-de-after.png)、[互动德语](../design/graphite/qa/interaction-de-after.png)、[系统德语](../design/graphite/qa/system-de-after.png) | 英文截图同目录，属于较早验收版本；德语截图含长文案复验 |
 
 原生菜单截图为 298 × 608 逻辑像素，直播窗口为 420 × 440。它们是实际运行采集，不是高清概念渲染。GIF 保留原采样节奏、无补帧，不用于评价动画帧率。裁切与时间信息见 [动作元数据](showcase/coding-buddy-rage-detail.json)。
+
+[原蓝幕 GIF](showcase/coding-buddy-rage-detail.gif) 保留用于采集对照。[透明版处理记录](showcase/coding-buddy-rage-transparent.json)记录色键与逐帧时长。
 
 ## 玩家截图与透明底展示图
 
