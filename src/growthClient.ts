@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
+import { dailyNeedsScheduling, initialDailyReminder, nextDailyDeadline } from './dailyReminder';
 import type { GrowthAction, GrowthEffect, GrowthSnapshot } from './growthTypes';
 
 type StateListener = (state: GrowthSnapshot | null, unavailable: boolean) => void;
@@ -12,6 +13,25 @@ class GrowthClient {
   private readonly effects = new Set<(effect: GrowthEffect) => void>();
   private unlisten: UnlistenFn[] = [];
   private disposed = false;
+  private dailySyncing = false;
+  private dailyTimer: ReturnType<typeof setInterval> | null = null;
+
+  private async syncDailyReminder(): Promise<void> {
+    const state = this.current;
+    // A still-running older native binary does not yet support this contract.
+    if (!state || state.dailyReminder === undefined || this.dailySyncing || this.disposed) return;
+    const daily = state.dailyReminder ?? initialDailyReminder(state);
+    if (state.dailyReminder && !dailyNeedsScheduling(daily)) return;
+    this.dailySyncing = true;
+    try {
+      const deadline = nextDailyDeadline(daily.minute);
+      await this.command(state.dailyReminder
+        ? { action: 'sync-daily-reminder', expected_deadline: daily.deadline, deadline }
+        : { action: 'set-daily-reminder', enabled: daily.enabled, minute: daily.minute, label: daily.label, deadline, only_if_missing: true });
+    } catch (error) { console.warn('[growth] Daily reminder scheduling failed; will retry', error); }
+    finally { this.dailySyncing = false; }
+  }
+
   private register(unlisten: UnlistenFn): boolean {
     if (this.disposed) { unlisten();return false; }
     this.unlisten.push(unlisten);return true;
@@ -37,6 +57,7 @@ class GrowthClient {
     if (this.current && next.revision < this.current.revision) return;
     this.current = next; this.unavailable = false;
     for (const listener of this.subscribers) listener(next, false);
+    void this.syncDailyReminder();
   }
 
   private start(): Promise<void> {
@@ -49,6 +70,9 @@ class GrowthClient {
             for (const listener of this.effects) listener(ev.payload);
           }))) return;
           await this.refresh();
+          if (!this.disposed && !this.dailyTimer) {
+            this.dailyTimer = setInterval(() => { void this.syncDailyReminder(); }, 30_000);
+          }
         } catch (error) {
           console.warn('[growth] Local progression unavailable', error);
           for (const unlisten of this.unlisten.splice(0)) unlisten();
@@ -79,6 +103,7 @@ class GrowthClient {
 
   dispose(): void {
     this.disposed = true;
+    if (this.dailyTimer) clearInterval(this.dailyTimer);
     for (const unlisten of this.unlisten.splice(0)) unlisten();
     this.subscribers.clear(); this.effects.clear();
   }

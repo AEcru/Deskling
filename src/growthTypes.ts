@@ -1,6 +1,14 @@
 export type CompanionCue = 'enter' | 'erase' | 'space' | 'idle3' | 'idle6' | 'idle10'
   | 'milestone' | 'feed' | 'countdown' | 'overload' | 'rage';
 
+export interface DailyReminder {
+  enabled: boolean;
+  minute: number;
+  label: string;
+  deadline: number;
+  firedAt: number;
+}
+
 export interface GrowthSnapshot {
   revision: number;
   totalKeys: number;
@@ -14,6 +22,8 @@ export interface GrowthSnapshot {
   countdownAt: number;
   countdownFiredAt: number;
   countdownLabel: string;
+  dailyReminder: DailyReminder | null;
+  focusPending: boolean;
   milestoneEvery: number;
   milestoneBonus: number;
   feedCost: number;
@@ -24,6 +34,8 @@ export interface GrowthEffect { cue: CompanionCue; serial: number }
 export type GrowthAction = { action: 'feed' } | { action: 'set-counting'; enabled: boolean }
   | { action: 'set-hud'; visible: boolean }
   | { action: 'set-countdown'; deadline: number; label: string }
+  | { action: 'set-daily-reminder'; enabled: boolean; minute: number; label: string; deadline: number; only_if_missing?: boolean }
+  | { action: 'sync-daily-reminder'; expected_deadline: number; deadline: number }
   | { action: 'clear-countdown' } | { action: 'preview'; cue: CompanionCue };
 
 export function remainingTime(deadline: number, now = Date.now()): string {

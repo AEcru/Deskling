@@ -16,6 +16,21 @@ static STARTED: AtomicBool = AtomicBool::new(false);
 static FILE_NONCE: AtomicU64 = AtomicU64::new(0);
 static EFFECT_NONCE: AtomicU64 = AtomicU64::new(0);
 
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DailyReminder {
+    enabled: bool,
+    minute: u16,
+    label: String,
+    deadline: u64,
+    fired_at: u64,
+}
+impl Default for DailyReminder {
+    fn default() -> Self {
+        Self { enabled: true, minute: 18 * 60, label: "growth.workday".into(), deadline: 0, fired_at: 0 }
+    }
+}
+
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Snapshot {
@@ -31,6 +46,7 @@ pub struct Snapshot {
     countdown_at: u64,
     countdown_fired_at: u64,
     countdown_label: String,
+    daily_reminder: Option<DailyReminder>,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -41,7 +57,7 @@ struct Stored {
 }
 impl Default for Stored {
     fn default() -> Self {
-        Self { snapshot: Snapshot { counting_enabled: true, hud_visible: true, ..Default::default() }, requests: vec![] }
+        Self { snapshot: Snapshot { counting_enabled: true, hud_visible: true, daily_reminder: Some(DailyReminder::default()), ..Default::default() }, requests: vec![] }
     }
 }
 
@@ -54,10 +70,21 @@ pub struct View {
     milestone_bonus: u64,
     feed_cost: u64,
     energy_duration_ms: u64,
+    focus_pending: bool,
 }
 impl From<&Stored> for View {
     fn from(s: &Stored) -> Self {
-        Self { snapshot: s.snapshot.clone(), milestone_every: MILESTONE,
+        let mut snapshot = s.snapshot.clone();
+        if let Some(daily) = &s.snapshot.daily_reminder {
+            let focus_pending = snapshot.countdown_at > 0 && snapshot.countdown_fired_at != snapshot.countdown_at;
+            if daily.enabled && daily.deadline > 0 && (!focus_pending || daily.deadline < snapshot.countdown_at) {
+                snapshot.countdown_at = daily.deadline;
+                snapshot.countdown_fired_at = daily.fired_at;
+                snapshot.countdown_label = daily.label.clone();
+            }
+        }
+        let focus_pending = s.snapshot.countdown_at > 0 && s.snapshot.countdown_fired_at != s.snapshot.countdown_at;
+        Self { snapshot, focus_pending, milestone_every: MILESTONE,
             milestone_bonus: MILESTONE_BONUS, feed_cost: FEED_COST, energy_duration_ms: ENERGY_MS }
     }
 }
@@ -160,6 +187,8 @@ pub enum Action {
     SetHud { visible: bool },
     SetCountdown { deadline: u64, label: String },
     ClearCountdown,
+    SetDailyReminder { enabled: bool, minute: u16, label: String, deadline: u64, #[serde(default)] only_if_missing: bool },
+    SyncDailyReminder { expected_deadline: u64, deadline: u64 },
     Preview { cue: Cue },
 }
 
@@ -190,6 +219,25 @@ fn complete_countdown(s: &mut Snapshot, now: u64) -> bool {
     s.countdown_fired_at = s.countdown_at;
     s.revision = s.revision.saturating_add(1);
     true
+}
+
+// Mark completion even after a long sleep, but do not replay yesterday's notification.
+fn complete_daily(s: &mut Snapshot, now: u64) -> (bool, bool) {
+    let Some(daily) = s.daily_reminder.as_mut() else { return (false, false); };
+    if !daily.enabled || daily.deadline == 0 || now < daily.deadline || daily.fired_at == daily.deadline {
+        return (false, false);
+    }
+    daily.fired_at = daily.deadline;
+    let notify = now - daily.deadline <= 5 * 60 * 1_000;
+    s.revision = s.revision.saturating_add(1);
+    (true, notify)
+}
+
+fn validate_deadline(deadline: u64, now: u64) -> Result<(), String> {
+    if deadline <= now || deadline - now > 2 * 24 * 60 * 60 * 1_000 {
+        return Err("每日提醒时间无效，请重新保存。".into());
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -229,6 +277,38 @@ pub fn growth_command(app: AppHandle, request: Request) -> Result<View, String> 
             next.snapshot.countdown_fired_at = 0;
             None
         },
+        Action::SetDailyReminder { enabled, minute, label, deadline, only_if_missing } => {
+            if only_if_missing && next.snapshot.daily_reminder.is_some() { return Ok(View::from(&*data)); }
+            if minute >= 24 * 60 { return Err("每日提醒时间无效。".into()); }
+            let clean = label.trim();
+            if clean.is_empty() || clean.chars().count() > 24 || clean.chars().any(char::is_control) {
+                return Err("提醒名称需要 1–24 个字符。".into());
+            }
+            if enabled { validate_deadline(deadline, now_ms())?; }
+            // Older versions used the shared countdown for both work and focus.
+            if next.snapshot.daily_reminder.is_none() && next.snapshot.countdown_label != "growth.focusName" {
+                next.snapshot.countdown_at = 0;
+                next.snapshot.countdown_fired_at = 0;
+            }
+            next.snapshot.daily_reminder = Some(DailyReminder {
+                enabled, minute, label: clean.into(), deadline: if enabled { deadline } else { 0 }, fired_at: 0,
+            });
+            None
+        },
+        Action::SyncDailyReminder { expected_deadline, deadline } => {
+            validate_deadline(deadline, now_ms())?;
+            let Some(daily) = next.snapshot.daily_reminder.as_mut() else { return Ok(View::from(&*data)); };
+            // Other windows or a user edit may already have replaced this schedule.
+            if !daily.enabled || daily.deadline != expected_deadline || daily.deadline == deadline {
+                return Ok(View::from(&*data));
+            }
+            if daily.deadline > 0 && daily.deadline <= now_ms() && daily.fired_at != daily.deadline {
+                return Ok(View::from(&*data)); // Let the worker persist completion before rearming.
+            }
+            daily.deadline = deadline;
+            daily.fired_at = 0;
+            None
+        },
         Action::ClearCountdown => { next.snapshot.countdown_at = 0; next.snapshot.countdown_fired_at = 0; None },
         Action::Preview { cue } => {
             drop(data); effect(&app, cue); return get_growth_state();
@@ -261,7 +341,8 @@ pub fn start(app: AppHandle) {
             let now = now_ms();
             let mut completed = data.snapshot.clone();
             let countdown = complete_countdown(&mut completed, now);
-            if countdown {
+            let (daily_changed, daily_notify) = complete_daily(&mut completed, now);
+            if countdown || daily_changed {
                 // Persist the completion marker before emitting, so restarting cannot duplicate it.
                 let mut next = data.clone();
                 next.snapshot = completed;
@@ -289,7 +370,7 @@ pub fn start(app: AppHandle) {
                 last_emitted_revision = revision;
             }
             if notify_milestone { effect(&app, Cue::Milestone); }
-            if countdown { effect(&app, Cue::Countdown); }
+            if countdown || daily_notify { effect(&app, Cue::Countdown); }
         }
     });
     if let Err(e) = started {
@@ -381,4 +462,43 @@ mod tests {
         let loaded: Stored = serde_json::from_slice(&serde_json::to_vec(&stored).unwrap()).unwrap();
         assert!(loaded.requests.contains(&"safe-request-1".to_string()));
     }
+    #[test]
+    fn daily_settings_default_on_and_preserve_an_explicit_off_across_storage() {
+        let mut stored = Stored::default();
+        let daily = stored.snapshot.daily_reminder.as_mut().unwrap();
+        assert!(daily.enabled);
+        assert_eq!(daily.minute, 18 * 60);
+        daily.enabled = false;
+        daily.minute = 18 * 60 + 30;
+        let restored: Stored = serde_json::from_slice(&serde_json::to_vec(&stored).unwrap()).unwrap();
+        let daily = restored.snapshot.daily_reminder.unwrap();
+        assert!(!daily.enabled);
+        assert_eq!(daily.minute, 1110);
+        let legacy: Stored = serde_json::from_str("{\"snapshot\":{\"countdownAt\":1234}}").unwrap();
+        assert!(legacy.snapshot.daily_reminder.is_none());
+    }
+
+    #[test]
+    fn daily_reminder_is_once_and_skips_stale_notifications_after_sleep() {
+        let mut s = Snapshot { daily_reminder: Some(DailyReminder { deadline: 10_000, ..Default::default() }), ..Default::default() };
+        assert_eq!(complete_daily(&mut s, 9_999), (false, false));
+        assert_eq!(complete_daily(&mut s, 10_000), (true, true));
+        let mut restored: Snapshot = serde_json::from_slice(&serde_json::to_vec(&s).unwrap()).unwrap();
+        assert_eq!(complete_daily(&mut restored, 10_001), (false, false));
+        restored.daily_reminder.as_mut().unwrap().deadline = 20_000;
+        assert_eq!(complete_daily(&mut restored, 20_000 + 6 * 60_000), (true, false));
+    }
+
+    #[test]
+    fn focus_projection_does_not_overwrite_the_daily_settings() {
+        let stored = Stored { snapshot: Snapshot {
+            countdown_at: 100, countdown_label: "growth.focusName".into(),
+            daily_reminder: Some(DailyReminder { deadline: 200, minute: 1110, ..Default::default() }), ..Default::default()
+        }, ..Default::default() };
+        let view = View::from(&stored);
+        assert_eq!(view.snapshot.countdown_at, 100);
+        assert!(view.focus_pending);
+        assert_eq!(view.snapshot.daily_reminder.unwrap().minute, 1110);
+    }
+
 }

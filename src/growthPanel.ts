@@ -1,6 +1,7 @@
 import { getActiveLocale, onLocaleChange, onLocaleLoaded, t } from './i18n';
 import { growthClient } from './growthClient';
-import { growthCountdownLabel } from './growthCopy';
+import { dailyReminderCopy, growthCountdownLabel } from './growthCopy';
+import { initialDailyReminder, nextDailyDeadline } from './dailyReminder';
 import { settingsIcon } from './settingsIcons';
 import { remainingTime, type CompanionCue, type GrowthAction, type GrowthSnapshot } from './growthTypes';
 import './growth.css';
@@ -12,11 +13,12 @@ export function mountGrowthPanel(): void {
   card.id = 'growth-card'; card.className = 'menu-card growth-card';
   card.innerHTML = `
     <section class="growth-reminder">
-      <div class="growth-reminder-head"><span data-icon="alarm"></span><div><h2 data-ui="reminderTitle"></h2><p data-ui="reminderHint"></p><div class="growth-deadline" data-value="countdown"></div></div></div>
+      <div class="growth-reminder-head"><span data-icon="alarm"></span><div><h2 data-ui="reminderTitle"></h2><p data-daily="hint"></p><div class="growth-deadline" data-value="countdown"></div></div></div>
+      <label class="growth-toggle"><span class="growth-toggle-copy" data-daily="enabled"></span><input type="checkbox" role="switch" data-setting="daily" checked></label>
       <form class="growth-countdown-form">
         <label><span data-copy="time"></span><input name="time" type="time" value="18:00" required></label>
-        <button type="submit" class="growth-primary" data-ui="reminderStart"></button>
-        <details class="growth-name-edit"><summary data-ui="reminderOptions"></summary><label><span data-copy="label"></span><input name="label" maxlength="24" required autocomplete="off"></label><div class="growth-actions"><button type="button" data-action="focus" data-copy="focus"></button><button type="button" data-action="clear" data-copy="clear"></button></div></details>
+        <button type="submit" class="growth-primary" data-daily="save"></button>
+        <details class="growth-name-edit"><summary data-ui="reminderOptions"></summary><label><span data-copy="label"></span><input name="label" maxlength="24" required autocomplete="off"></label><div class="growth-actions"><button type="button" data-action="focus" data-copy="focus"></button><button type="button" data-action="clear" data-daily="cancelFocus"></button></div></details>
       </form>
     </section>
     <div class="growth-stats">
@@ -50,7 +52,8 @@ export function mountGrowthPanel(): void {
     previewButtons.appendChild(button);
   }
   let state: GrowthSnapshot | null = null, unavailable = false, busy = false, initialized = false;
-  let labelEdited = false, initialLabel = '';
+  let labelEdited = false, timeEdited = false, initialLabel = '';
+  time.addEventListener('input', () => { timeEdited = true; });
   label.addEventListener('input', () => { labelEdited = true; });
   let lastMessage: 'saved' | 'error' | '' = '';
   const paint = () => {
@@ -58,6 +61,8 @@ export function mountGrowthPanel(): void {
       element.textContent = t(`growth.${element.dataset.copy}`);
     }
     for (const element of card.querySelectorAll<HTMLElement>('[data-ui]')) element.textContent = t(`settingsUi.${element.dataset.ui}`);
+    const dailyCopy = dailyReminderCopy();
+    for (const element of card.querySelectorAll<HTMLElement>('[data-daily]')) element.textContent = dailyCopy[element.dataset.daily as keyof typeof dailyCopy];
     label.setAttribute('aria-label', t('growth.label'));
     card.setAttribute('aria-busy', String(busy || !state && !unavailable));
     card.classList.toggle('growth-loading', !state && !unavailable);
@@ -69,15 +74,11 @@ export function mountGrowthPanel(): void {
     if (!state) return;
     const s = state;
     find('.growth-reminder').classList.toggle('has-countdown', Boolean(s.countdownAt));
-    if (!initialized) {
-      initialLabel = s.countdownLabel;
-      if (s.countdownAt > Date.now()) {
-        const date = new Date(s.countdownAt);
-        time.value = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-      }
-      initialized = true;
-    }
-    if (!labelEdited) label.value = growthCountdownLabel(initialLabel);
+    const daily = s.dailyReminder ?? initialDailyReminder(s);
+    find<HTMLInputElement>('[data-setting="daily"]').checked = daily.enabled;
+    if (!initialized || !timeEdited) time.value = `${String(Math.floor(daily.minute / 60)).padStart(2, '0')}:${String(daily.minute % 60).padStart(2, '0')}`;
+    if (!labelEdited) { initialLabel = daily.label; label.value = growthCountdownLabel(initialLabel); }
+    initialized = true;
     for (const [field, value] of Object.entries({ session: s.sessionKeys, total: s.totalKeys, points: s.points })) {
       find(`[data-value="${field}"]`).textContent = value.toLocaleString(getActiveLocale());
     }
@@ -96,7 +97,7 @@ export function mountGrowthPanel(): void {
     find<HTMLInputElement>('[data-setting="hud"]').checked = s.hudVisible;
     find('[data-value="countdown"]').textContent = !s.countdownAt ? t('growth.none')
       : `${growthCountdownLabel(s.countdownLabel)} · ${s.countdownAt <= Date.now() ? t('growth.finished') : remainingTime(s.countdownAt)}`;
-    find<HTMLButtonElement>('[data-action="clear"]').disabled = busy || unavailable || !s.countdownAt;
+    find<HTMLButtonElement>('[data-action="clear"]').disabled = busy || unavailable || !s.focusPending;
   };
   const run = async (action: GrowthAction) => {
     if (busy || !state || unavailable) return;
@@ -121,19 +122,23 @@ export function mountGrowthPanel(): void {
     if (input.dataset.setting === 'counting') void run({ action: 'set-counting', enabled: input.checked });
     if (input.dataset.setting === 'hud') void run({ action: 'set-hud', visible: input.checked });
   });
+  const saveDaily = (enabled: boolean) => {
+    if (!state) return;
+    const previous = state.dailyReminder ?? initialDailyReminder(state);
+    if (enabled && (!time.reportValidity() || !label.reportValidity())) return;
+    const [hours, minutes] = time.value.split(':').map(Number);
+    const minute = enabled ? hours * 60 + minutes : previous.minute;
+    if (!Number.isInteger(minute) || minute < 0 || minute >= 1440) return;
+    const name = enabled && labelEdited ? label.value.trim() : previous.label;
+    void run({ action: 'set-daily-reminder', enabled, minute, label: name || 'growth.workday',
+      deadline: enabled ? nextDailyDeadline(minute) : 0 });
+  };
+  find<HTMLInputElement>('[data-setting="daily"]').addEventListener('change', ev => {
+    saveDaily((ev.target as HTMLInputElement).checked);
+  });
   find<HTMLFormElement>('form').addEventListener('submit', ev => {
     ev.preventDefault();
-    label.value = label.value.trim();
-    if (!label.value) {
-      find<HTMLDetailsElement>('.growth-name-edit').open = true;
-      label.focus();label.reportValidity();return;
-    }
-    if (!label.reportValidity() || !time.reportValidity()) return;
-    const [hours, minutes] = time.value.split(':').map(Number);
-    if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return;
-    const target = new Date();target.setHours(hours, minutes, 0, 0);
-    if (target.getTime() <= Date.now()) target.setDate(target.getDate() + 1);
-    void run({ action: 'set-countdown', deadline: target.getTime(), label: labelEdited ? label.value.trim() : initialLabel || 'growth.workday' });
+    saveDaily(find<HTMLInputElement>('[data-setting="daily"]').checked);
   });
   const unsub = growthClient.subscribe((next, error) => { state = next;unavailable = error;paint(); });
   const locale1 = onLocaleChange(paint), locale2 = onLocaleLoaded(paint);
