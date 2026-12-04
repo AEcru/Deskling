@@ -1598,7 +1598,7 @@ fn get_mcp_config() -> String {
 fn get_agent_hooks_config(state: State<'_, AppState>) -> String {
     let (port, lang) = {
         let s = state.settings.lock().unwrap();
-        (if s.mcp_port == 0 { 27420 } else { s.mcp_port }, s.language.clone())
+        (if s.mcp_port == 0 { config::default_mcp_port() } else { s.mcp_port }, s.language.clone())
     };
     let exe = std::env::current_exe()
         .map(|p| p.to_string_lossy().to_string())
@@ -1842,10 +1842,10 @@ async fn update_settings(app: AppHandle, mut patch: AppSettings) -> Result<AppSe
             "black".to_string()
         };
         if patch.mcp_port == 0 {
-            patch.mcp_port = 27420;
+            patch.mcp_port = config::default_mcp_port();
         }
         if patch.obs_port == 0 {
-            patch.obs_port = 27421;
+            patch.obs_port = config::default_obs_port();
         }
         if !patch.obs_enabled {
             patch.obs_hide_pet = false;
@@ -7673,7 +7673,7 @@ fn start_hit_test_loop(
                             layout,
                             s.scale.clamp(0.20, 1.50),
                             use_2d,
-                            s.cat_breed == "coding-buddy",
+                            cats::is_illustrated_companion(&s.cat_breed),
                         )
                     };
                     let alt_override_l = input_hook::is_alt_pressed();
@@ -7904,7 +7904,7 @@ fn start_hit_test_loop(
                     s.scale.clamp(0.20, 1.50),
                     use_2d,
                     s.eye_gaze_mode == "window",
-                    s.cat_breed == "coding-buddy",
+                    cats::is_illustrated_companion(&s.cat_breed),
                 )
             };
             #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
@@ -8812,7 +8812,7 @@ fn win_elevated_webview2_user_data_folder(
     exe_dir: &std::path::Path,
 ) -> std::path::PathBuf {
     local_app_data
-        .map(|base| base.join("com.kurocat.pet").join("EBWebView-Admin"))
+        .map(|base| base.join("io.github.aecru.deskling").join("EBWebView-Admin"))
         .unwrap_or_else(|| exe_dir.join("WebView2Data-Admin"))
 }
 
@@ -8842,7 +8842,7 @@ fn win_configure_local_webview2_runtime() {
     {
         let udf = std::env::var_os("LOCALAPPDATA")
             .map(std::path::PathBuf::from)
-            .map(|base| base.join("KuroCat").join("EBWebView-Win7"))
+            .map(|base| base.join("Deskling").join("EBWebView-Win7"))
             .unwrap_or_else(|| dir.join("WebView2Data"));
         let _ = std::fs::create_dir_all(&udf);
         std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", &udf);
@@ -8949,9 +8949,9 @@ static WINDOWS_SINGLE_INSTANCE_MUTEX: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
 
 #[cfg(windows)]
-const WIN_SINGLE_INSTANCE_MUTEX_NAME: &str = "Local\\KuroCat.SingleInstance.Mutex";
+const WIN_SINGLE_INSTANCE_MUTEX_NAME: &str = "Local\\Deskling.SingleInstance.Mutex";
 #[cfg(windows)]
-const WIN_SINGLE_INSTANCE_WAKE_EVENT: &str = "Local\\KuroCat.ShowExisting.Event";
+const WIN_SINGLE_INSTANCE_WAKE_EVENT: &str = "Local\\Deskling.ShowExisting.Event";
 
 #[cfg(windows)]
 fn win_try_acquire_named_mutex(name: &str) -> Result<usize, bool> {
@@ -9870,13 +9870,15 @@ pub fn run() {
             #[cfg(windows)]
             win_start_single_instance_wake_listener(handle.clone());
             updater::start_background_update_checker(handle.clone());
+            // Windows Deskling is installed alongside KuroCat, which owns its legacy hooks.
+            #[cfg(not(windows))]
             std::thread::spawn(|| {
                 companion_hooks::repair_legacy_companion_hooks_on_startup();
             });
 
             let http_handle = handle.clone();
             let agent_handle = handle.clone();
-            let mcp_port = if s.mcp_port == 0 { 27420 } else { s.mcp_port };
+            let mcp_port = if s.mcp_port == 0 { config::default_mcp_port() } else { s.mcp_port };
             if s.mcp_enabled {
                 let _ = mcp::ensure_dsh_bridge_plugin(mcp_port);
             }
@@ -11484,7 +11486,7 @@ mod side_menu_layout_tests {
         let isolated = super::win_elevated_webview2_user_data_folder(Some(local), exe_dir);
         assert_eq!(
             isolated,
-            std::path::PathBuf::from(r"C:\Users\alice\AppData\Local\com.kurocat.pet\EBWebView-Admin")
+            std::path::PathBuf::from(r"C:\Users\alice\AppData\Local\io.github.aecru.deskling\EBWebView-Admin")
         );
         let fallback = super::win_elevated_webview2_user_data_folder(None, exe_dir);
         assert_eq!(

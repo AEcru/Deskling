@@ -228,13 +228,13 @@ let settings: AppSettings = {
   soundVolume: 1,
   soundMuted: false,
   expressionHotkeys: true,
-  pauseHotkey: 'Alt+Shift+P',
+  pauseHotkey: isWindowsPlatform() ? 'Ctrl+Alt+Shift+P' : 'Alt+Shift+P',
   autostart: false,
   autostartAdmin: false,
   catBreed: 'black',
   laoWuHandover: true,
   mcpEnabled: true,
-  mcpPort: 27420,
+  mcpPort: isWindowsPlatform() ? 27430 : 27420,
   keyboardLayout: isMacPlatform() ? 'macbook' : '65',
   trackpadEnabled: false,
   whiteKeyboard: false,
@@ -4811,7 +4811,7 @@ async function bootstrap(): Promise<void> {
         void createDesktopShortcut();
         break;
       case 'check-update':
-        void invoke('open_release_page', { url: 'https://github.com/AEcru/Deskling/releases' });
+        void triggerManualUpdateCheck();
         break;
       case 'open-tail-picker':
         void openTailPicker();

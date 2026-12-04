@@ -25,7 +25,7 @@ import { catAudio, sampleTailYowlMouth } from './audio';
 import { t } from './i18n';
 import { resolveCustomSkin, type CatSkinConfig, type ResolvedSkin } from './catSkins';
 import { DaFeiYuRenderer, type DaFeiYuLayout } from './dafeiyuRenderer';
-import { CODING_BUDDY_ID, supportsCatFeatures, supportsTreats } from './characterCapabilities';
+import { CODING_BUDDY_ID, COCOA_PUPPY_ID, REAL_TABBY_ID, isIllustratedCompanion, supportsCatFeatures, supportsTreats } from './characterCapabilities';
 import { IllustratedCompanionRenderer, type CompanionFrame } from './illustratedCompanion';
 import { GAMEPAD_BTN, type GamepadInputState } from './gamepadTypes';
 import type { PetInteractionEvent, PetTapZone } from './petInteraction';
@@ -44,7 +44,7 @@ import { drawGoldenCrown2D } from './fishing2dCrown';
 
 export const LOGICAL_W = 420;
 export const LOGICAL_H = 440;
-export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu' | typeof CODING_BUDDY_ID;
+export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu' | typeof CODING_BUDDY_ID | typeof REAL_TABBY_ID | typeof COCOA_PUPPY_ID;
 
 export interface Fishing2DPose {
   headTilt?: number;
@@ -617,8 +617,9 @@ export class KuroCatEngine {
   }
 
   private getTreatMouth2D(): { x: number; y: number } {
-    if (this.catBreed === CODING_BUDDY_ID) {
-      return this.companion.project(0.516, 0.414, this.buildCompanionFrame(performance.now()));
+    if (isIllustratedCompanion(this.catBreed)) {
+      const mouth = this.companion.character.mouth;
+      return this.companion.project(mouth.x, mouth.y, this.buildCompanionFrame(performance.now()));
     }
     if (this.catBreed === 'dafeiyu') {
       return { x: this.catCenterX, y: this.catTopY + this.catHeight * 0.44 };
@@ -1319,13 +1320,14 @@ export class KuroCatEngine {
     body: { x: number; y: number; rx: number; ry: number };
     tailPts: Vec2[];
   } {
-    if (this.catBreed === CODING_BUDDY_ID) {
-      const b = IllustratedCompanionRenderer.bounds(this.logicalW, this.logicalH);
+    if (isIllustratedCompanion(this.catBreed)) {
+      const b = IllustratedCompanionRenderer.bounds(this.logicalW, this.logicalH, this.catBreed);
+      const skin = this.companion.character;
       return {
-        nose: { x: b.x + b.w * 0.51, y: b.y + b.h * 0.40, rx: 10, ry: 8 },
-        chin: { x: b.x + b.w * 0.52, y: b.y + b.h * 0.47, rx: 24, ry: 12 },
-        head: { x: b.x + b.w * 0.51, y: b.y + b.h * 0.28, rx: b.w * 0.35, ry: b.h * 0.25 },
-        body: { x: b.x + b.w * 0.5, y: b.y + b.h * 0.64, rx: b.w * 0.34, ry: b.h * 0.16 },
+        nose: { x: b.x + b.w * skin.nose.x, y: b.y + b.h * skin.nose.y, rx: 10, ry: 8 },
+        chin: { x: b.x + b.w * skin.chin.x, y: b.y + b.h * skin.chin.y, rx: 24, ry: 12 },
+        head: { x: b.x + b.w * skin.head.x, y: b.y + b.h * skin.head.y, rx: b.w * skin.head.rx, ry: b.h * skin.head.ry },
+        body: { x: b.x + b.w * skin.bodyZone.x, y: b.y + b.h * skin.bodyZone.y, rx: b.w * skin.bodyZone.rx, ry: b.h * skin.bodyZone.ry },
         tailPts: [],
       };
     }
@@ -1797,12 +1799,12 @@ export class KuroCatEngine {
   }
 
   public recordPhysicalCompanionInput(vk: number | null, repeat = false): void {
-    if (this.catBreed !== CODING_BUDDY_ID || this.privacyMode) return;
+    if (!isIllustratedCompanion(this.catBreed) || this.privacyMode) return;
     this.showcase.recordInput(vk, repeat);
   }
 
   public playCompanionCue(cue: CompanionCue): void {
-    if (this.catBreed !== CODING_BUDDY_ID || this.privacyMode || this.treatActive || this.fishing2dHook) return;
+    if (!isIllustratedCompanion(this.catBreed) || this.privacyMode || this.treatActive || this.fishing2dHook) return;
     if (!this.showcase.play(cue, performance.now(), true)) return;
     if (cue === 'idle10') this.triggerSleepDemo();
     else if (cue === 'idle6') this.triggerStretchDemo();
@@ -1855,8 +1857,8 @@ export class KuroCatEngine {
     breedId: string,
     skin?: CatSkinConfig | null,
   ): { breed: CatBreed; customSkin: ResolvedSkin | null; species: 'cat' | 'other' } {
-    if (breedId === CODING_BUDDY_ID) {
-      return { breed: CODING_BUDDY_ID, customSkin: skin ? resolveCustomSkin(skin) : null, species: 'other' };
+    if (isIllustratedCompanion(breedId)) {
+      return { breed: breedId as CatBreed, customSkin: skin ? resolveCustomSkin(skin) : null, species: 'other' };
     }
     if (breedId === 'dafeiyu') {
       return { breed: 'dafeiyu', customSkin: null, species: 'other' };
@@ -1872,13 +1874,14 @@ export class KuroCatEngine {
   }
 
   public setCatAppearance(breedId: string, skin?: CatSkinConfig | null): void {
-    if (this.catBreed === CODING_BUDDY_ID && breedId !== CODING_BUDDY_ID) this.companion.release();
+    if (isIllustratedCompanion(this.catBreed) && this.catBreed !== breedId) this.companion.release();
     if (breedId !== 'dafeiyu' && this.catBreed === 'dafeiyu') {
       this.dafeiyu.releaseSprites();
     }
     const resolved = this.resolveAppearance(breedId, skin);
-    this.showcase.setSuspended('character', resolved.breed !== CODING_BUDDY_ID);
+    this.showcase.setSuspended('character', !isIllustratedCompanion(resolved.breed));
     this.catBreed = resolved.breed;
+    if (isIllustratedCompanion(resolved.breed)) this.companion.setCharacter(resolved.breed);
     this.customSkin = resolved.customSkin;
     if (!supportsTreats(resolved.breed)) {
       catAudio.setPurrIntensity(0);
@@ -3420,7 +3423,7 @@ export class KuroCatEngine {
       this.mouseLeftDown || this.mouseRightDown || now - this.lastMouseMoveAt < 320;
     const rawKeyPt = this.getKeyWorldCenter(spec);
     this.nameTag2d.onTypingImpulse(rawKeyPt.x < this.kbCenterX ? -1 : 1);
-    const useTail = this.catBreed !== CODING_BUDDY_ID && this.shouldUseTailForKey(spec, rawKeyPt, activelyMousing, prevAnyKeyAt, now);
+    const useTail = !isIllustratedCompanion(this.catBreed) && this.shouldUseTailForKey(spec, rawKeyPt, activelyMousing, prevAnyKeyAt, now);
 
     if (this.catBreed === 'dafeiyu') {
       const dafeiyuLayout = this.buildDaFeiYuLayout();
@@ -4050,7 +4053,7 @@ export class KuroCatEngine {
   private update(dt: number, now: number): void {
     this.elapsed += dt;
     this.showcase.setSuspended('exclusive', Boolean(this.fishing2dHook) || this.treatActive || this.isDragging || this.peekAmount > 0.1);
-    if (this.catBreed === CODING_BUDDY_ID) {
+    if (isIllustratedCompanion(this.catBreed)) {
       const cue = this.showcase.advance(now, this.heldKeys.size === 0 && this.typingEnergy < 0.1
         && !this.mouseLeftDown && !this.mouseRightDown && !this.mouseMiddleDown
         && this.pad.points.length === 0);
@@ -4256,7 +4259,7 @@ export class KuroCatEngine {
     // Interactive "喂猫条" (Churu squeeze-tube treat) 2D state machine
     this.updateTreatState2D(dt, now);
 
-    const sleepAfterMs = this.catBreed === CODING_BUDDY_ID ? 600_000 : this.embedded ? 20_000 : 28_000;
+    const sleepAfterMs = isIllustratedCompanion(this.catBreed) ? 600_000 : this.embedded ? 20_000 : 28_000;
     const idleMs = now - this.lastInputAt;
     const blockingSleep =
       scruffWanted ||
@@ -5383,7 +5386,7 @@ export class KuroCatEngine {
     const breath = Math.sin(this.breathPhase) * (1.0 + this.sleepAmount * 0.65);
     const purrShift = this.squintAmount > 0.4 ? Math.sin(this.elapsed * 22) * 0.45 * this.squintAmount : 0;
 
-    if (this.catBreed === CODING_BUDDY_ID) {
+    if (isIllustratedCompanion(this.catBreed)) {
       const frame = this.buildCompanionFrame(performance.now());
       const peek = Math.max(0, Math.min(1, this.peekAmount));
       const sampleBounds = this.onCompanionDragBounds && frame.now - this.lastCompanionBoundsAt >= 40;

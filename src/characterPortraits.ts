@@ -6,11 +6,13 @@ import calico from './assets/character-portraits/calico.webp';
 import tuxedo from './assets/character-portraits/tuxedo.webp';
 import siamese from './assets/character-portraits/siamese.webp';
 import buddy from './assets/coding-buddy.png';
+import realTabby from './assets/real-tabby/portrait.png';
+import cocoaPuppy from './assets/cocoa-puppy/portrait.png';
 import dafeiyu from './assets/dafeiyu/notail_idle.webp';
 
 const portraits: Readonly<Record<string, string>> = {
   black, ragdoll, 'orange-tabby': orange, calico, tuxedo, siamese,
-  'coding-buddy': buddy, dafeiyu,
+  'coding-buddy': buddy, 'real-tabby': realTabby, 'cocoa-puppy': cocoaPuppy, dafeiyu,
 };
 
 /** Custom skins can replace builtin IDs; their original icon remains the fallback. */

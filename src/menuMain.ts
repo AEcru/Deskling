@@ -195,6 +195,8 @@ function saveInteractCollapsed(state: Record<InteractSectionId, boolean>): void 
   }
 }
 
+const defaultObsPort = isWindowsPlatform() ? 27431 : 27421;
+
 let settings: AppSettings = {
   x: null,
   y: null,
@@ -210,13 +212,13 @@ let settings: AppSettings = {
   soundVolume: 1,
   soundMuted: false,
   expressionHotkeys: true,
-  pauseHotkey: 'Alt+Shift+P',
+  pauseHotkey: isWindowsPlatform() ? 'Ctrl+Alt+Shift+P' : 'Alt+Shift+P',
   autostart: true,
   autostartAdmin: false,
   catBreed: 'black',
   laoWuHandover: true,
   mcpEnabled: true,
-  mcpPort: 27420,
+  mcpPort: isWindowsPlatform() ? 27430 : 27420,
   keyboardLayout: isMacPlatform() ? 'macbook' : '65',
   trackpadEnabled: false,
   whiteKeyboard: false,
@@ -225,7 +227,7 @@ let settings: AppSettings = {
   tailKeyMode: 'smart',
   tailKeyIds: [...DEFAULT_TAIL_KEY_IDS],
   obsEnabled: false,
-  obsPort: 27421,
+  obsPort: defaultObsPort,
   obsHidePet: false,
   obsEyeAnchor: 'center',
   liveCaptureEnabled: false,
@@ -1245,7 +1247,7 @@ function syncUI(): void {
     obsCardBodyEl.classList.toggle('hidden', !settings.obsEnabled);
   }
   if (obsPortPillEl) {
-    obsPortPillEl.textContent = `:${settings.obsPort || 27421}`;
+    obsPortPillEl.textContent = `:${settings.obsPort || defaultObsPort}`;
     obsPortPillEl.classList.toggle('hidden', !settings.obsEnabled);
   }
   if (liveCardBodyEl) {
@@ -2067,7 +2069,7 @@ async function bootstrap(): Promise<void> {
           closeMenu();
           break;
         case 'check-update':
-          void invoke('open_release_page', { url: 'https://github.com/AEcru/Deskling/releases' });
+          void triggerManualUpdateCheck();
           break;
         case 'quit':
           void invoke('quit_app');

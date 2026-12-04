@@ -188,7 +188,7 @@
     "created_hint": "Создано ✓",
     "desktop_shortcut": "Создать ярлык на рабочем столе",
     "reset_pos": "Вернуть в правый нижний угол",
-    "check_update": "Релизы v{ver}",
+    "check_update": "Проверить обновления v{ver}",
     "update_ready": "Обновить v{ver}",
     "checking_short": "Проверка...",
     "quit": "Выход",
@@ -267,6 +267,8 @@
     "keys_hidden_dafeiyu": "🔒 Ничего не вижу · клавиши скрыты"
   },
   "breeds": {
+    "real-tabby": "Реалистичный табби",
+    "cocoa-puppy": "Щенок Какао",
     "coding-buddy": "Друг-программист",
     "black": "Чёрный кот",
     "ragdoll": "Рэгдолл",
@@ -371,7 +373,7 @@
     "mac_diag": "Диагностика ввода и разрешений",
     "mac_open_listen": "Открыть «Мониторинг ввода»",
     "mac_open_ax": "Открыть «Универсальный доступ»",
-    "check_update": "Релизы v{ver}",
+    "check_update": "Проверить обновления v{ver}",
     "interact_menu": "Компаньон",
     "system_menu": "Настройки",
     "quit": "Выйти из Deskling",

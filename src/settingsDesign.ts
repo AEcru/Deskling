@@ -1,3 +1,4 @@
+import { isIllustratedCompanion } from './characterCapabilities';
 import { localizeBreedName, t } from './i18n';
 import type { CatSkinConfig } from './catSkins';
 import { characterPortrait } from './characterPortraits';
@@ -126,7 +127,7 @@ export function syncSettingsDesign(cat: CatSkinConfig | undefined): void {
   for (const control of document.querySelectorAll<HTMLElement>('.graphite-settings [data-i18n-title][aria-label]')) {
     if (control.title) control.setAttribute('aria-label', control.title);
   }
-  document.querySelector('#growth-card [data-cue="rage"]')?.classList.toggle('hidden', cat.id !== 'coding-buddy');
+  document.querySelector('#growth-card [data-cue="rage"]')?.classList.toggle('hidden', !isIllustratedCompanion(cat.id));
   const avatar = document.getElementById('settings-avatar') as HTMLImageElement | null;
   const title = document.getElementById('menu-header');
   if (avatar) {

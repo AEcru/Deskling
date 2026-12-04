@@ -1735,7 +1735,7 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                     crate::input_hook::macos_hook::open_macos_privacy_pane("accessibility");
                 }
                 "check_update" => {
-                    crate::updater::open_url_in_browser(crate::updater::DESKLING_RELEASES_PAGE);
+                    crate::updater::request_update_check(app.clone());
                 }
                 "reset_pos" => reset_window_position(app),
                 "quit" => {

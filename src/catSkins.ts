@@ -390,6 +390,14 @@ export const DEFAULT_BUILTIN_CATS: CatSkinConfig[] = [
     accentSideColor: '#2563eb',
   },
   {
+    id: 'real-tabby', name: '写实狸花', emoji: '🐾', builtin: true,
+    furColor: '#806447', eyeColorTop: '#c4a447', accentColor: '#c9a66b', accentSideColor: '#8b683e',
+  },
+  {
+    id: 'cocoa-puppy', name: '可可小狗', emoji: '🐶', builtin: true,
+    furColor: '#6b3a20', eyeColorTop: '#5b3a20', accentColor: '#f6f1e7', accentSideColor: '#9a6a43',
+  },
+  {
     id: 'coding-buddy',
     name: '编程小伙伴',
     emoji: '👓',

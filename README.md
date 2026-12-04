@@ -95,7 +95,7 @@ npm run tauri:dev
 
 右键桌宠打开设置，在「外观」选择「编程小伙伴」。顶部语言菜单可以切换界面语言，文档语言由本页开头的 English 链接切换。
 
-`npm run build` 检查 TypeScript 并构建前端，`npm run tauri:build` 生成本地桌面包。当前以源码发布，自动下载安装已关闭。若与 KuroCat 共用本地配置目录，运行前先退出另一款应用。
+`npm run build` 检查 TypeScript 并构建前端，`npm run tauri:build` 生成本地桌面包。Windows x64 安装包见 [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest)。5.1.10 起会检查本仓库新版本，点击更新后下载并校验 SHA-256，再运行安装程序。Windows 版使用独立数据目录 `%APPDATA%/Deskling`，支持与 KuroCat 并存。5.1.9 需手动安装一次新版以启用更新。
 
 ## 文档与来源
 

@@ -1000,7 +1000,7 @@ pub fn parse_hook_payload_with_session(
 /// `session/event` (thinking, tool calls, live todo tasks & step progress, approvals, turn ends)
 /// automatically in real time — identical to `dsh-pet` / `dsh-dafeiyu`, with zero token cost.
 pub fn ensure_dsh_bridge_plugin(port: u16) -> Option<std::path::PathBuf> {
-    let actual_port = if port == 0 { 27420 } else { port };
+    let actual_port = if port == 0 { crate::config::default_mcp_port() } else { port };
     let plugin_dir = crate::config::app_data_dir().join("dsh-plugin");
     std::fs::create_dir_all(&plugin_dir).ok()?;
 
@@ -1439,7 +1439,7 @@ export function apply(ctx, config = {{}}) {{
 /// directory so OpenCode can track every tool call, session status, and permission prompt with zero
 /// token cost (simply copy into `~/.config/opencode/plugins/kurocat.js`).
 pub fn ensure_opencode_bridge_plugin(port: u16) -> Option<std::path::PathBuf> {
-    let actual_port = if port == 0 { 27420 } else { port };
+    let actual_port = if port == 0 { crate::config::default_mcp_port() } else { port };
     let plugin_dir = crate::config::app_data_dir().join("opencode-plugin");
     std::fs::create_dir_all(&plugin_dir).ok()?;
     let plugin_path = plugin_dir.join("kurocat.js");
@@ -1699,7 +1699,7 @@ fn build_ustar_gzip_tgz(entries: &[(&str, &[u8])]) -> Vec<u8> {
 }
 
 fn post_loopback_json(port: u16, path: &str, payload: &Value) -> bool {
-    let actual_port = if port == 0 { 27420 } else { port };
+    let actual_port = if port == 0 { crate::config::default_mcp_port() } else { port };
     let addr = SocketAddr::from(([127, 0, 0, 1], actual_port));
     let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(200)) else {
         return false;
@@ -2564,7 +2564,7 @@ pub fn start_http_mcp_server<F, G>(
     F: Fn() + Send + Sync + 'static,
     G: Fn(AgentCompanionEvent) + Send + Sync + 'static,
 {
-    let actual_port = if port == 0 { 27420 } else { port };
+    let actual_port = if port == 0 { crate::config::default_mcp_port() } else { port };
     let on_change = Arc::new(on_change);
     let on_agent_event = Arc::new(on_agent_event);
     std::thread::spawn(move || {

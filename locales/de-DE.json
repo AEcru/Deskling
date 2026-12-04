@@ -188,7 +188,7 @@
     "created_hint": "Erstellt ✓",
     "desktop_shortcut": "Desktop-Verknüpfung erstellen",
     "reset_pos": "Nach unten rechts zurücksetzen",
-    "check_update": "Releases v{ver}",
+    "check_update": "Updates prüfen v{ver}",
     "update_ready": "Update v{ver}",
     "checking_short": "Prüfe...",
     "quit": "Beenden",
@@ -267,6 +267,8 @@
     "keys_hidden_dafeiyu": "🔒 Nichts gesehen · Tasten verborgen"
   },
   "breeds": {
+    "real-tabby": "Realistische Tigerkatze",
+    "cocoa-puppy": "Kakao-Welpe",
     "coding-buddy": "Coding-Begleiter",
     "black": "Schwarze Katze",
     "ragdoll": "Ragdoll",
@@ -371,7 +373,7 @@
     "mac_diag": "Eingabe- & Berechtigungsdiagnose",
     "mac_open_listen": "Eingabeüberwachung öffnen",
     "mac_open_ax": "Bedienungshilfen öffnen",
-    "check_update": "Releases v{ver}",
+    "check_update": "Updates prüfen v{ver}",
     "interact_menu": "Begleiter",
     "system_menu": "Einstellungen",
     "quit": "Deskling beenden",

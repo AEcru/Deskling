@@ -188,7 +188,7 @@
     "created_hint": "Creado ✓",
     "desktop_shortcut": "Crear acceso directo en escritorio",
     "reset_pos": "Restablecer abajo a la derecha",
-    "check_update": "Versiones v{ver}",
+    "check_update": "Buscar actualizaciones v{ver}",
     "update_ready": "Actualizar v{ver}",
     "checking_short": "Comprobando...",
     "quit": "Salir",
@@ -267,6 +267,8 @@
     "keys_hidden_dafeiyu": "🔒 No miro · teclas ocultas"
   },
   "breeds": {
+    "real-tabby": "Atigrado realista",
+    "cocoa-puppy": "Cachorro Cacao",
     "coding-buddy": "Compañero de código",
     "black": "Gato Negro",
     "ragdoll": "Ragdoll",
@@ -371,7 +373,7 @@
     "mac_diag": "Diagnóstico de entrada y permisos",
     "mac_open_listen": "Abrir ajustes de Monitoreo de entrada",
     "mac_open_ax": "Abrir ajustes de Accesibilidad",
-    "check_update": "Versiones v{ver}",
+    "check_update": "Buscar actualizaciones v{ver}",
     "interact_menu": "Compañía",
     "system_menu": "Preferencias",
     "quit": "Salir de Deskling",

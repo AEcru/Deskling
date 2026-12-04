@@ -99,7 +99,7 @@ npm run tauri:dev
 
 Right-click the pet, then pick **Coding Buddy** under **Appearance**. The globe in the settings header changes the interface language. The language links at the top of this document switch the README.
 
-`npm run build` checks and builds the frontend, and `npm run tauri:build` creates a local desktop package. This is a source release with automatic updates disabled. If both applications use the same local profile, quit KuroCat before launching Deskling.
+`npm run build` checks and builds the frontend, and `npm run tauri:build` creates a local desktop package. Windows x64 installers are available on [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest). Starting with 5.1.10, the app checks this repository for updates. Click Update to download, verify SHA-256, and launch the installer. Windows uses its own `%APPDATA%/Deskling` profile and can run alongside KuroCat. Version 5.1.9 requires one manual upgrade to enable this flow.
 
 ## Documentation and credits
 

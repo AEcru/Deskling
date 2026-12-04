@@ -188,7 +188,7 @@
     "created_hint": "已建立 ✓",
     "desktop_shortcut": "建立桌面圖示",
     "reset_pos": "重設位置到右下角",
-    "check_update": "發佈頁 v{ver}",
+    "check_update": "檢查更新 v{ver}",
     "update_ready": "升級 v{ver}",
     "checking_short": "偵測中...",
     "quit": "結束",
@@ -267,6 +267,8 @@
     "keys_hidden_dafeiyu": "🔒 非禮勿視 · 已隱藏按鍵"
   },
   "breeds": {
+    "real-tabby": "寫實狸花",
+    "cocoa-puppy": "可可小狗",
     "coding-buddy": "程式小夥伴",
     "black": "經典小黑貓",
     "ragdoll": "暖奶茶布偶貓",
@@ -371,7 +373,7 @@
     "mac_diag": "檢視鍵盤監聽與權限診斷",
     "mac_open_listen": "開啟「輸入監控」隱私設定",
     "mac_open_ax": "開啟「輔助使用」隱私設定",
-    "check_update": "發佈頁 v{ver}",
+    "check_update": "檢查更新 v{ver}",
     "interact_menu": "陪伴與互動",
     "system_menu": "偏好與系統",
     "quit": "結束 Deskling",

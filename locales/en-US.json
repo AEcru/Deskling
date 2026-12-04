@@ -188,7 +188,7 @@
     "created_hint": "Created ✓",
     "desktop_shortcut": "Create Desktop Shortcut",
     "reset_pos": "Reset to Bottom-Right",
-    "check_update": "Releases v{ver}",
+    "check_update": "Check updates v{ver}",
     "update_ready": "Update v{ver}",
     "checking_short": "Checking...",
     "quit": "Quit",
@@ -267,6 +267,8 @@
     "keys_hidden_dafeiyu": "🔒 See no evil · keys hidden"
   },
   "breeds": {
+    "real-tabby": "Real Tabby",
+    "cocoa-puppy": "Cocoa Puppy",
     "coding-buddy": "Coding Buddy",
     "black": "Black Cat",
     "ragdoll": "Ragdoll",
@@ -371,7 +373,7 @@
     "mac_diag": "Input & Permission Diagnostics",
     "mac_open_listen": "Open Input Monitoring Settings",
     "mac_open_ax": "Open Accessibility Settings",
-    "check_update": "Releases v{ver}",
+    "check_update": "Check updates v{ver}",
     "interact_menu": "Companion",
     "system_menu": "Preferences",
     "quit": "Quit Deskling",

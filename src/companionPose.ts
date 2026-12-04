@@ -1,3 +1,6 @@
+import { paintFurArm } from './companionFurArm';
+import type { SpriteCrop } from './illustratedCharacters';
+
 export interface CompanionPoint { x: number; y: number }
 
 export interface CompanionBounds { left: number; top: number; right: number; bottom: number }
@@ -52,6 +55,14 @@ export interface CompanionPose {
   peek: number;
 }
 
+export interface CompanionArmAppearance {
+  fur: HTMLImageElement | null;
+  furCrop?: SpriteCrop;
+  handCrop?: SpriteCrop;
+  width: number;
+  height: number;
+}
+
 /** An articulated sleeve connects the upper-arm cuff to the independently moving hand. */
 export function drawCompanionArm(
   ctx: CanvasRenderingContext2D,
@@ -62,12 +73,13 @@ export function drawCompanionArm(
   mode: string,
   squash = 0,
   hitBounds?: CompanionBounds[],
+  appearance?: CompanionArmAppearance,
 ): void {
   const sign = side === 'left' ? -1 : 1;
   const raised = ['privacy', 'stretch', 'groom'].includes(mode);
   const rotation = raised ? Math.PI + sign * 0.14 : sign * (mode === 'keyboard-rage' ? 0.16 : 0.06);
-  const handH = 37;
-  const handW = 40;
+  const handH = appearance?.height ?? 37;
+  const handW = appearance?.width ?? 40;
   const wrist = {
     x: target.x + Math.sin(rotation) * handH * 0.62,
     y: target.y - Math.cos(rotation) * handH * 0.62,
@@ -101,6 +113,9 @@ export function drawCompanionArm(
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+  if (appearance) {
+    paintFurArm(ctx, appearance.fur, appearance.furCrop, shoulder, control, wrist);
+  } else {
   const sleeve = ctx.createLinearGradient(shoulder.x - 9, shoulder.y, wrist.x + 9, wrist.y);
   sleeve.addColorStop(0, '#172238');
   sleeve.addColorStop(0.38, '#2c3a54');
@@ -123,11 +138,17 @@ export function drawCompanionArm(
   ctx.moveTo(elbow.x - 5, elbow.y - 2);
   ctx.quadraticCurveTo(elbow.x, elbow.y + 2, elbow.x + 5, elbow.y);
   ctx.stroke();
+  }
   ctx.translate(target.x, target.y);
   ctx.rotate(rotation);
-  ctx.scale(side === 'left' ? -1 : 1, squashScale);
+  ctx.scale(!appearance && side === 'left' ? -1 : 1, squashScale);
   if (image?.complete && image.naturalWidth > 0) {
-    ctx.drawImage(image, -handW / 2, -handH * 0.9, handW, handH);
+    if (appearance?.handCrop) {
+      ctx.drawImage(image, ...appearance.handCrop, -handW / 2, -handH * .9, handW, handH);
+    } else ctx.drawImage(image, -handW / 2, -handH * 0.9, handW, handH);
+  } else if (appearance) {
+    ctx.fillStyle = '#92714f'; ctx.beginPath();
+    ctx.ellipse(0, -handH * .4, handW * .45, handH * .48, 0, 0, Math.PI * 2); ctx.fill();
   } else {
     const skin = ctx.createLinearGradient(-12, -22, 12, 0);
     skin.addColorStop(0, '#f1b991');

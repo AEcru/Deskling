@@ -1,6 +1,9 @@
 export const CODING_BUDDY_ID = 'coding-buddy';
+export const REAL_TABBY_ID = 'real-tabby';
+export const COCOA_PUPPY_ID = 'cocoa-puppy';
+const ILLUSTRATED_CHARACTERS = new Set<string>([CODING_BUDDY_ID, REAL_TABBY_ID, COCOA_PUPPY_ID]);
 
-const TWO_DIMENSIONAL_CHARACTERS = new Set(['dafeiyu', CODING_BUDDY_ID]);
+const TWO_DIMENSIONAL_CHARACTERS = new Set(['dafeiyu', ...ILLUSTRATED_CHARACTERS]);
 
 /** Keep renderer and menu capabilities consistent for illustrated characters. */
 export function supportsCatFeatures(id: string | undefined): boolean {
@@ -8,7 +11,7 @@ export function supportsCatFeatures(id: string | undefined): boolean {
 }
 
 export function isIllustratedCompanion(id: string | undefined): boolean {
-  return id === CODING_BUDDY_ID;
+  return ILLUSTRATED_CHARACTERS.has(id ?? '');
 }
 
 export function supportsTreats(id: string | undefined): boolean {

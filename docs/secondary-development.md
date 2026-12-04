@@ -47,7 +47,7 @@ Win/mac 原生拖动和点击兜底排除该区域，Linux 输入区域单独追
 
 Deskling 在 [独立 GitHub 仓库](https://github.com/AEcru/Deskling) 维护，保留原项目历史、许可证和第三方资源来源。应用窗口、设置标题及 Tauri 产品名已切换为 Deskling。
 现有 Rust crate、部分平台的启动项／快捷方式标识及本地数据目录仍沿用原格式。请分别运行两个项目，避免同时使用同一个本地配置目录。
-初次发布以源码为主。已移除上游自动发包工作流，关闭自动更新、下载与安装，菜单打开 [Deskling Releases](https://github.com/AEcru/Deskling/releases)。恢复自动更新需要先搭建 Deskling 自有的签名和发布元数据。
+Windows 安装版从 5.1.10 开始使用 [Deskling Releases](https://github.com/AEcru/Deskling/releases) 发布和检查更新，用户点击更新后下载并校验安装包。安装包当前未做 Authenticode 签名，文件完整性由 GitHub 提供的 SHA-256 和体积信息校验。
 
 > 本项目基于 KuroCat 二次开发，新增图片角色、陪伴成长、休息提醒及重新设计的设置界面。感谢原项目作者与贡献者。原项目版权与许可文本保留在 LICENSE 中。
 
@@ -76,3 +76,7 @@ Deskling 在 [独立 GitHub 仓库](https://github.com/AEcru/Deskling) 维护，
 原生直播窗同步预览动作和伙伴能量，并从真实键盘事件记录本地动画热度，不重复统计成长数据。
 HTTP OBS 仍使用原有 SSE 输入：已补齐真人按键热度，但未新增成长预览、能量的 HTTP 广播协议。
 直播窗的息屏策略保持原有行为，本轮没有扩展系统息屏事件路由。
+
+## Windows 5.1.10 发布与更新
+
+Windows 安装版使用 Deskling 独立单实例锁、数据目录和启动项，可与 KuroCat 并存。更新检查使用 AEcru/Deskling 的 GitHub Releases，后台约每 30 分钟检查一次，用户点击更新后重新取得发布信息，下载 Windows x64 安装包，核验 SHA-256 和体积，再启动安装并重启。5.1.9 的更新模块已关闭，需要先手动安装 5.1.10。发布时递增版本号，附带安装包和 SHA256SUMS，tag 绑定实际构建源码提交。

@@ -4,6 +4,9 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+#[cfg(windows)]
+pub(crate) const WINDOWS_AUTOSTART_NAME: &str = "Deskling";
+
 fn default_cat_breed() -> String {
     "black".to_string()
 }
@@ -25,7 +28,7 @@ fn default_expression_hotkeys() -> bool {
 }
 
 pub fn default_pause_hotkey() -> String {
-    "Alt+Shift+P".to_string()
+    if cfg!(windows) { "Ctrl+Alt+Shift+P" } else { "Alt+Shift+P" }.to_string()
 }
 
 /// Canonicalizes a user-configured global Pause/Resume hotkey string (e.g. `"Ctrl+Alt+P"`,
@@ -231,16 +234,16 @@ fn default_autostart() -> bool {
     true
 }
 
-fn default_mcp_port() -> u16 {
-    27420
+pub(crate) fn default_mcp_port() -> u16 {
+    if cfg!(windows) { 27430 } else { 27420 }
 }
 
 fn default_obs_enabled() -> bool {
     false
 }
 
-fn default_obs_port() -> u16 {
-    27421
+pub(crate) fn default_obs_port() -> u16 {
+    if cfg!(windows) { 27431 } else { 27421 }
 }
 
 fn default_obs_hide_pet() -> bool {
@@ -779,7 +782,7 @@ pub fn app_data_dir() -> PathBuf {
         let base = std::env::var("APPDATA")
             .map(PathBuf::from)
             .unwrap_or_else(|_| PathBuf::from("."));
-        base.join("kuro-cat-pet")
+        base.join("Deskling")
     }
     #[cfg(target_os = "macos")]
     {
@@ -879,8 +882,7 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
     }
 
     let subkey = to_wide("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-    let value_name = to_wide("KuroCat");
-    let legacy_value_name = to_wide("KuroCatPet");
+    let value_name = to_wide(WINDOWS_AUTOSTART_NAME);
 
     unsafe {
         let mut hkey: HKEY = std::ptr::null_mut();
@@ -894,9 +896,6 @@ pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
         if status != 0 {
             return Err(format!("RegOpenKeyExW failed with code {}", status));
         }
-
-        // Clean up legacy autostart key so users upgrading from <=v4.2 never run two copies
-        let _ = RegDeleteValueW(hkey, legacy_value_name.as_ptr());
 
         let result = if enabled {
             let exe = std::env::current_exe()
@@ -1023,13 +1022,13 @@ pub fn create_desktop_shortcut() -> Result<String, String> {
 
     let script = format!(
         "$desktop = [Environment]::GetFolderPath('Desktop'); \
-         $lnk = Join-Path $desktop 'KuroCat.lnk'; \
+         $lnk = Join-Path $desktop 'Deskling.lnk'; \
          $ws = New-Object -ComObject WScript.Shell; \
          $s = $ws.CreateShortcut($lnk); \
          $s.TargetPath = '{exe}'; \
          $s.WorkingDirectory = '{wd}'; \
          $s.IconLocation = '{exe},0'; \
-         $s.Description = 'KuroCat Desktop Companion'; \
+         $s.Description = 'Deskling Desktop Companion'; \
          $s.Save(); \
          Write-Output $lnk",
         exe = exe_str,
@@ -1408,7 +1407,7 @@ mod tests {
 
     #[test]
     fn pause_hotkey_normalizes_parses_and_round_trips() {
-        assert_eq!(default_pause_hotkey(), "Alt+Shift+P");
+        assert_eq!(default_pause_hotkey(), if cfg!(windows) { "Ctrl+Alt+Shift+P" } else { "Alt+Shift+P" });
         assert_eq!(normalize_pause_hotkey("shift+alt+p"), "Alt+Shift+P");
         assert_eq!(normalize_pause_hotkey("ctrl + alt + KeyH"), "Ctrl+Alt+H");
         assert_eq!(normalize_pause_hotkey("f9"), "F9");
@@ -1420,7 +1419,7 @@ mod tests {
         assert_eq!(parse_pause_hotkey_vk(""), None);
 
         let mut s = AppSettings::default();
-        assert_eq!(s.pause_hotkey, "Alt+Shift+P");
+        assert_eq!(s.pause_hotkey, default_pause_hotkey());
         s.pause_hotkey = normalize_pause_hotkey("ctrl+shift+k");
         let saved = serde_json::to_value(&s).unwrap();
         assert_eq!(saved["pauseHotkey"].as_str(), Some("Ctrl+Shift+K"));

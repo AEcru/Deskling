@@ -1,13 +1,13 @@
 //! Windows Task Scheduler (native COM `ITaskService`) elevated autostart + mutual-exclusion policy.
 //!
 //! Architecture:
-//! - Standard autostart uses `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\KuroCat` (no UAC).
-//! - Elevated autostart uses Task Scheduler `\KuroCat\AutoStartAdmin` (`LogonTrigger` + `HighestAvailable`).
+//! - Standard autostart uses `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Deskling` (no UAC).
+//! - Elevated autostart uses Task Scheduler `\Deskling\AutoStartAdmin` (`LogonTrigger` + `HighestAvailable`).
 //!   Users only approve UAC once when enabling/disabling (or 0 times if KuroCat is already elevated);
 //!   every subsequent Windows logon launches KuroCat silently with Administrator privileges.
 //! - The two channels are strictly mutually exclusive so Windows never double-launches normal + admin copies.
 
-pub const ADMIN_TASK_FOLDER_NAME: &str = "KuroCat";
+pub const ADMIN_TASK_FOLDER_NAME: &str = "Deskling";
 pub const ADMIN_TASK_NAME: &str = "AutoStartAdmin";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -144,8 +144,8 @@ pub fn build_admin_autostart_task_xml(exe_path: &str, working_dir: &str, user_id
         "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n\
 <Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n\
   <RegistrationInfo>\r\n\
-    <Author>KuroCat</Author>\r\n\
-    <Description>KuroCat desktop companion elevated autostart</Description>\r\n\
+    <Author>Deskling</Author>\r\n\
+    <Description>Deskling desktop companion elevated autostart</Description>\r\n\
   </RegistrationInfo>\r\n\
   <Triggers>\r\n\
     <LogonTrigger>\r\n\
@@ -448,10 +448,10 @@ mod win_impl {
         }
     }
 
-    /// Queries the existing `HKCU\...\Run\KuroCat` string value, if present.
+    /// Queries the existing `HKCU\...\Run\Deskling` string value, if present.
     pub fn query_windows_run_autostart() -> Option<String> {
         let subkey = to_wide(OsStr::new("Software\\Microsoft\\Windows\\CurrentVersion\\Run"));
-        let value_name = to_wide(OsStr::new("KuroCat"));
+        let value_name = to_wide(OsStr::new(crate::config::WINDOWS_AUTOSTART_NAME));
         unsafe {
             let mut hkey: HKEY = std::ptr::null_mut();
             if RegOpenKeyExW(HKEY_CURRENT_USER, subkey.as_ptr(), 0, KEY_QUERY_VALUE, &mut hkey) != 0
@@ -496,7 +496,7 @@ mod win_impl {
         }
     }
 
-    /// Registers `\KuroCat\AutoStartAdmin` directly using the current elevated token.
+    /// Registers `\Deskling\AutoStartAdmin` directly using the current elevated token.
     pub fn register_admin_autostart_task_direct(user_sid: Option<&str>) -> Result<(), String> {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let exe_str = exe.to_string_lossy().to_string();
@@ -539,7 +539,7 @@ mod win_impl {
         Ok(())
     }
 
-    /// Deletes `\KuroCat\AutoStartAdmin` (and best-effort removes empty `\KuroCat` folder).
+    /// Deletes `\Deskling\AutoStartAdmin` (and best-effort removes empty `\Deskling` folder).
     pub fn delete_admin_autostart_task_direct() -> Result<(), String> {
         let _com = init_com_sta();
         let (_service, root) = connect_task_service().map_err(|e| e.to_string())?;
@@ -564,7 +564,7 @@ mod win_impl {
         Ok(())
     }
 
-    /// Runs a short-lived elevated helper (`KuroCat.exe --admin-autostart enable|disable`) via UAC.
+    /// Runs a short-lived elevated helper (`Deskling.exe --admin-autostart enable|disable`) via UAC.
     fn run_elevated_autostart_helper(enable: bool) -> Result<(), AutostartApplyError> {
         let exe = std::env::current_exe().map_err(|e| AutostartApplyError::failed(e.to_string()))?;
         let _com = init_com_sta();

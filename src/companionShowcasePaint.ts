@@ -1,3 +1,4 @@
+import type { IllustratedCharacter } from './illustratedCharacters';
 import type { CompanionFrame } from './illustratedCompanion';
 import type { CompanionPoint } from './companionPose';
 import { t } from './i18n';
@@ -16,10 +17,14 @@ function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): v
 export function paintCompanionShowcase(
   ctx: CanvasRenderingContext2D, frame: CompanionFrame,
   project: (x: number, y: number) => CompanionPoint,
+  character?: IllustratedCharacter,
 ): void {
   if (frame.privacy || frame.showcase.suspended) return;
   const q = frame.showcase, p = frame.pose;
-  const head = project(0.5, 0.14), face = project(0.5, 0.39), desk = project(0.5, 0.79);
+  const photographic = character?.photographic;
+  const head = photographic ? project(character.head.x, character.head.y - .09) : project(.5, .14);
+  const face = photographic ? project(character.mouth.x, character.mouth.y) : project(.5, .39);
+  const desk = project(.5, .79);
   ctx.save();ctx.lineCap = 'round';ctx.lineJoin = 'round';
   if (q.focus > 0.05 && q.overload < 0.1) {
     ctx.strokeStyle = `rgba(114,218,231,${q.focus * 0.5})`;ctx.lineWidth = 1.5;
@@ -29,7 +34,7 @@ export function paintCompanionShowcase(
   }
   const anger = Math.max(p.angry, q.overload);
   if (anger > 0.12) {
-    const crown = project(0.5, 0.035);
+    const crown = project(photographic ? character.head.x : .5, .035);
     const strength = Math.min(1, anger);
     // Rolling steam uses the existing frame clock: no particle timers or extra animation loop.
     const clouds = q.rage > .1 ? 11 : 7;
@@ -49,7 +54,8 @@ export function paintCompanionShowcase(
       ctx.arc(x, y - radius * 0.42, radius * 0.7, 0, Math.PI * 2);
       ctx.fill();ctx.stroke();ctx.restore();
     }
-    const mark = project(0.77, 0.20), s = Math.min(1, anger);
+    const mark = photographic ? project(character.head.x + .23, .16) : project(.77, .20);
+    const s = Math.min(1, anger);
     ctx.save();ctx.translate(mark.x, mark.y);ctx.rotate(Math.sin(frame.elapsed * 13) * 0.08 * s);
     ctx.strokeStyle = `rgba(244,125,123,${s})`;ctx.lineWidth = 2.6;
     for (const sign of [-1, 1]) {
@@ -58,8 +64,8 @@ export function paintCompanionShowcase(
     }
     ctx.restore();
     ctx.fillStyle = `rgba(244,130,126,${Math.min(0.38, anger * 0.3)})`;
-    for (const side of [0.36,0.66]) {
-      const cheek = project(side, 0.405);
+    for (const side of [-1, 1]) {
+      const cheek = photographic ? project(character.mouth.x + side * .13, character.mouth.y - .035) : project(side < 0 ? .36 : .66, .405);
       ctx.beginPath();ctx.ellipse(cheek.x, cheek.y, 10, 5, -0.08, 0, Math.PI * 2);ctx.fill();
     }
   }
@@ -119,7 +125,7 @@ export function paintCompanionShowcase(
     ctx.fillText(t(q.cue === 'milestone' ? 'growth.milestoneToast' : 'growth.countdownToast'),head.x,head.y+17);
     for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#80dce7':'#f5d674';star(ctx,head.x+Math.cos(i*2.4)*u*100,head.y+25+u*40+Math.sin(i*2.4)*20,2.5);}
   } else if (q.cue === 'feed') {
-    const mouth = project(0.516,0.414);
+    const mouth = character ? project(character.mouth.x, character.mouth.y) : project(.516,.414);
     ctx.fillStyle = '#d9b178';ctx.strokeStyle='#855d39';ctx.lineWidth=1;
     ctx.beginPath();ctx.arc(mouth.x+18,mouth.y+15,8,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.fillStyle='#745047';for(const [x,y] of [[15,12],[20,17],[17,18]]){ctx.beginPath();ctx.arc(mouth.x+x,mouth.y+y,1.3,0,Math.PI*2);ctx.fill();}

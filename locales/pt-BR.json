@@ -188,7 +188,7 @@
     "created_hint": "Criado ✓",
     "desktop_shortcut": "Criar atalho na área de trabalho",
     "reset_pos": "Redefinir no canto inferior direito",
-    "check_update": "Versões v{ver}",
+    "check_update": "Verificar atualizações v{ver}",
     "update_ready": "Atualizar v{ver}",
     "checking_short": "Verificando...",
     "quit": "Sair",
@@ -267,6 +267,8 @@
     "keys_hidden_dafeiyu": "🔒 Não vejo nada · teclas ocultas"
   },
   "breeds": {
+    "real-tabby": "Gato rajado realista",
+    "cocoa-puppy": "Filhote Cacau",
     "coding-buddy": "Companheiro de código",
     "black": "Gato Preto",
     "ragdoll": "Ragdoll",
@@ -371,7 +373,7 @@
     "mac_diag": "Diagnóstico de entrada e permissões",
     "mac_open_listen": "Abrir Monitoramento de Entrada",
     "mac_open_ax": "Abrir Acessibilidade",
-    "check_update": "Versões v{ver}",
+    "check_update": "Verificar atualizações v{ver}",
     "interact_menu": "Companhia",
     "system_menu": "Preferências",
     "quit": "Sair do Deskling",

@@ -1,19 +1,13 @@
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Emitter};
 
-// Deskling ships source without its own update manifest or signed installers.
-// Keep the inherited updater dormant until there is a Deskling release feed.
-const AUTOMATIC_UPDATES: bool = false;
+// Windows installers use Deskling's own GitHub release feed.
+const AUTOMATIC_UPDATES: bool = cfg!(windows);
 pub const DESKLING_RELEASES_PAGE: &str = "https://github.com/AEcru/Deskling/releases";
-
-const OFFICIAL_API_LATEST: &str = "https://kurocat.org/releases/latest.json";
-const QIANYI_API_LATEST: &str = "https://qianyi.one/kurocat/releases/latest.json";
-const REPO_API_LATEST: &str = "https://api.github.com/repos/qianyiai/KuroCat/releases/latest";
-const REPO_RELEASES_PAGE: &str = "https://github.com/qianyiai/KuroCat/releases/latest";
-const FIRST_RUN_MARKER_FILE: &str = ".first-run-pending";
+const REPO_API_LATEST: &str = "https://api.github.com/repos/AEcru/Deskling/releases/latest";
+const REPO_RELEASES_PAGE: &str = "https://github.com/AEcru/Deskling/releases/latest";
 
 const BG_UPDATE_INITIAL_DELAY_SECS: u64 = 8;
 const BG_UPDATE_BASE_INTERVAL_SECS: u64 = 30 * 60;
@@ -23,50 +17,13 @@ const BG_UPDATE_SLEEP_STEP_SECS: u64 = 60;
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 static LATEST_UPDATE_CACHE: OnceLock<Mutex<Option<UpdateInfo>>> = OnceLock::new();
-static PENDING_FIRST_RUN: AtomicBool = AtomicBool::new(false);
 
-fn first_run_marker_path() -> PathBuf {
-    crate::config::app_data_dir().join(FIRST_RUN_MARKER_FILE)
-}
 
-/// Record a one-shot, zero-ID first-run activation flag for brand-new installations.
-/// Existing installations already have `settings.json`, so `is_fresh_install` is false.
-pub fn init_first_run_flag(is_fresh_install: bool) {
-    if !AUTOMATIC_UPDATES {
-        return;
-    }
-    let marker = first_run_marker_path();
-    if is_fresh_install {
-        if let Some(parent) = marker.parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        let _ = std::fs::write(&marker, b"1");
-        PENDING_FIRST_RUN.store(true, Ordering::SeqCst);
-    } else if marker.exists() {
-        PENDING_FIRST_RUN.store(true, Ordering::SeqCst);
-    }
-}
-
-fn has_pending_first_run() -> bool {
-    PENDING_FIRST_RUN.load(Ordering::SeqCst)
-}
-
-fn consume_first_run_flag() {
-    if PENDING_FIRST_RUN.swap(false, Ordering::SeqCst) {
-        let _ = std::fs::remove_file(first_run_marker_path());
-    }
-}
+// Preserve the startup entry point without tracking first-run activation.
+pub fn init_first_run_flag(_is_fresh_install: bool) {}
 
 fn user_agent_value() -> String {
-    format!("KuroCat/{} ({})", CURRENT_VERSION, std::env::consts::OS)
-}
-
-fn build_mirror_latest_url(base_url: &str, is_first_run: bool) -> String {
-    if is_first_run {
-        format!("{}?first=1", base_url)
-    } else {
-        base_url.to_string()
-    }
+    format!("Deskling/{} ({})", CURRENT_VERSION, std::env::consts::OS)
 }
 
 pub fn get_cached_update_info() -> Option<UpdateInfo> {
@@ -717,30 +674,7 @@ fn fetch_json_from_url(url: &str, accept: Option<&str>, timeout_ms: i32) -> Resu
 
 #[cfg(windows)]
 fn fetch_latest_release_json() -> Result<String, String> {
-    // Primary: official kurocat.org CDN mirror (zero GitHub API rate limit, fresh no-cache check)
-    let is_first = has_pending_first_run();
-    let hdrs = if is_first {
-        Some("Accept: application/json\r\nCache-Control: no-cache\r\nX-KuroCat-First-Run: 1\r\n")
-    } else {
-        Some("Accept: application/json\r\nCache-Control: no-cache\r\n")
-    };
-    for url in [OFFICIAL_API_LATEST, QIANYI_API_LATEST] {
-        let req_url = build_mirror_latest_url(url, is_first);
-        if let Ok(text) = fetch_json_from_url(&req_url, hdrs, 8_000) {
-            if serde_json::from_str::<GhRelease>(&text).is_ok() {
-                if is_first {
-                    consume_first_run_flag();
-                }
-                return Ok(text);
-            }
-        }
-    }
-    // Fallback: official GitHub Releases API
-    fetch_json_from_url(
-        REPO_API_LATEST,
-        Some("Accept: application/vnd.github+json\r\n"),
-        20_000,
-    )
+    fetch_json_from_url(REPO_API_LATEST, Some("Accept: application/vnd.github+json\r\n"), 20_000)
 }
 
 #[cfg(not(windows))]
@@ -799,21 +733,17 @@ fn fetch_json_from_url(
 
 #[cfg(not(windows))]
 fn fetch_latest_release_json() -> Result<String, String> {
-    // Primary: official kurocat.org CDN mirror (zero GitHub API rate limit, fresh no-cache check)
-    let is_first = has_pending_first_run();
-    for url in [OFFICIAL_API_LATEST, QIANYI_API_LATEST] {
-        let req_url = build_mirror_latest_url(url, is_first);
-        if let Ok(text) = fetch_json_from_url(&req_url, "Accept: application/json", "5", "9", is_first) {
-            if serde_json::from_str::<GhRelease>(&text).is_ok() {
-                if is_first {
-                    consume_first_run_flag();
-                }
-                return Ok(text);
-            }
-        }
-    }
-    // Fallback: official GitHub Releases API
     fetch_json_from_url(REPO_API_LATEST, "Accept: application/vnd.github+json", "10", "20", false)
+}
+
+fn trusted_windows_asset(name: &str, url: &str) -> bool {
+    let prefix = "https://github.com/AEcru/Deskling/releases/download/";
+    name.starts_with("Deskling_") && name.ends_with("_x64-setup.exe")
+        && !name.contains(['/', '\\', ':', '?', '#'])
+        && url.strip_prefix(prefix).is_some_and(|path| {
+            let parts: Vec<_> = path.split('/').collect();
+            parts.len() == 2 && parts[0].starts_with('v') && parts[1] == name
+        })
 }
 
 pub fn check_latest_update() -> Result<UpdateInfo, String> {
@@ -842,7 +772,9 @@ pub fn check_latest_update() -> Result<UpdateInfo, String> {
         .to_string();
     let has_update = is_newer_version(&latest_clean, CURRENT_VERSION);
     let install_kind = detect_install_kind();
-    let asset = select_asset(&rel.assets, install_kind);
+    let asset = select_asset(&rel.assets, install_kind).filter(|asset| {
+        !cfg!(windows) || trusted_windows_asset(&asset.name, &asset.browser_download_url)
+    });
 
     let info = UpdateInfo {
         current_version: CURRENT_VERSION.to_string(),
@@ -871,6 +803,17 @@ fn emit_progress(app: &AppHandle, stage: &str, message: impl Into<String>, info:
             info,
         },
     );
+}
+
+pub fn request_update_check(app: AppHandle) {
+    std::thread::spawn(move || match check_latest_update() {
+        Ok(info) => {
+            let stage = if info.has_update { "available" } else { "up_to_date" };
+            let message = format!("v{}", info.latest_version);
+            emit_progress(&app, stage, message, Some(info));
+        }
+        Err(error) => emit_progress(&app, "error", error, None),
+    });
 }
 
 pub fn open_url_in_browser(url: &str) {
@@ -912,7 +855,7 @@ fn download_and_verify_windows(url: &str, dest: &PathBuf, expected_sha256: Optio
     let mut file = std::fs::File::create(&part_path)
         .map_err(|e| format!("无法创建下载临时文件: {}", e))?;
 
-    let ua = format!("KuroCat/{}", CURRENT_VERSION);
+    let ua = format!("Deskling/{}", CURRENT_VERSION);
     let mut hasher = Sha256::new();
     let mut total_bytes: u64 = 0;
 
@@ -1009,7 +952,7 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
     let asset_name = info
         .asset_name
         .as_deref()
-        .unwrap_or("KuroCat-update.exe");
+        .unwrap_or("Deskling-update.exe");
 
     emit_progress(
         app,
@@ -1018,12 +961,18 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
         Some(info.clone()),
     );
 
-    let temp_dir = std::env::temp_dir().join("kurocat-updates");
+    let temp_dir = std::env::temp_dir().join("deskling-updates");
     let _ = std::fs::create_dir_all(&temp_dir);
     let safe_name = asset_name.replace(['\\', '/', ':', '*', '?', '"', '<', '>', '|'], "_");
     let target_file = temp_dir.join(safe_name);
 
-    download_and_verify_windows(url, &target_file, info.asset_sha256.as_deref())?;
+    let checksum = info.asset_sha256.as_deref().ok_or("发布包缺少 SHA-256，请前往发布页下载。")?;
+    if !trusted_windows_asset(asset_name, url) { return Err("更新包来源无效。".into()); }
+    download_and_verify_windows(url, &target_file, Some(checksum))?;
+    if info.asset_size.is_none_or(|size| std::fs::metadata(&target_file).map(|m| m.len() != size).unwrap_or(true)) {
+        let _ = std::fs::remove_file(&target_file);
+        return Err("更新包大小校验失败。".into());
+    }
 
     emit_progress(
         app,
@@ -1257,7 +1206,11 @@ fn install_macos_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), String
     Ok(())
 }
 
-pub fn perform_update_install(app: &AppHandle, info: UpdateInfo) -> Result<(), String> {
+pub fn perform_update_install(app: &AppHandle, requested: UpdateInfo) -> Result<(), String> {
+    static INSTALL_LOCK: Mutex<()> = Mutex::new(());
+    let _lock = INSTALL_LOCK.try_lock().map_err(|_| "更新正在进行，请稍候。")?;
+    let info = check_latest_update()?;
+    if requested.latest_version != info.latest_version { return Err("版本信息已更新，请重新检查。".into()); }
     if !AUTOMATIC_UPDATES {
         return Err("Automatic update installation is disabled in Deskling.".into());
     }
@@ -1331,7 +1284,7 @@ fn sleep_interval_with_wake_detect(target_secs: u64) {
 }
 
 pub fn start_background_update_checker(app: AppHandle) {
-    if !AUTOMATIC_UPDATES {
+    if !AUTOMATIC_UPDATES || cfg!(debug_assertions) {
         return;
     }
     std::thread::spawn(move || {
@@ -1571,26 +1524,17 @@ mod tests {
     }
 
     #[test]
-    fn user_agent_and_first_run_url_are_formatted_cleanly() {
-        let ua = user_agent_value();
-        assert!(ua.starts_with(&format!("KuroCat/{} (", CURRENT_VERSION)));
-        assert!(ua.ends_with(')'));
-        assert_eq!(
-            build_mirror_latest_url(OFFICIAL_API_LATEST, false),
-            OFFICIAL_API_LATEST
-        );
-        assert_eq!(
-            build_mirror_latest_url(OFFICIAL_API_LATEST, true),
-            format!("{}?first=1", OFFICIAL_API_LATEST)
-        );
+    fn update_feed_and_user_agent_belong_to_deskling() {
+        assert!(user_agent_value().starts_with(&format!("Deskling/{} (", CURRENT_VERSION)));
+        assert_eq!(REPO_API_LATEST, "https://api.github.com/repos/AEcru/Deskling/releases/latest");
     }
 
     #[test]
-    fn source_release_has_no_installable_update() {
-        let info = check_latest_update().expect("Deskling source builds use a manual release page");
-        assert_eq!(info.latest_version, CURRENT_VERSION);
-        assert_eq!(info.release_url, DESKLING_RELEASES_PAGE);
-        assert!(!info.has_update);
-        assert!(info.download_url.is_none());
+    fn windows_updates_only_accept_deskling_release_installers() {
+        let name = "Deskling_5.1.10_x64-setup.exe";
+        assert!(trusted_windows_asset(name, &format!("https://github.com/AEcru/Deskling/releases/download/v5.1.10/{name}")));
+        assert!(!trusted_windows_asset(name, &format!("https://github.com/qianyiai/KuroCat/releases/download/v5.1.10/{name}")));
+        assert!(!trusted_windows_asset(name, "https://example.com/Deskling_5.1.10_x64-setup.exe"));
+        assert!(!trusted_windows_asset("../Deskling_5.1.10_x64-setup.exe", "https://github.com/AEcru/Deskling/releases/download/v5.1.10/../Deskling_5.1.10_x64-setup.exe"));
     }
 }

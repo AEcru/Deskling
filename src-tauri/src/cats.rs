@@ -3,8 +3,12 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+pub fn is_illustrated_companion(id: &str) -> bool {
+    matches!(id, "coding-buddy" | "real-tabby" | "cocoa-puppy")
+}
+
 pub fn supports_cat_features(id: &str) -> bool {
-    !matches!(id, "dafeiyu" | "coding-buddy")
+    id != "dafeiyu" && !is_illustrated_companion(id)
 }
 
 pub fn supports_treats(id: &str) -> bool {
@@ -553,6 +557,17 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             ..Default::default()
         },
         CatSkinConfig {
+            id: "real-tabby".to_string(),
+            name: "写实狸花".to_string(),
+            emoji: Some("🐾".to_string()),
+            builtin: true,
+            fur_color: "#806447".to_string(),
+            eye_color_top: "#c4a447".to_string(),
+            accent_color: Some("#c9a66b".to_string()),
+            accent_side_color: Some("#8b683e".to_string()),
+            ..Default::default()
+        },
+        CatSkinConfig {
             id: "coding-buddy".to_string(),
             name: "编程小伙伴".to_string(),
             emoji: Some("👓".to_string()),
@@ -561,6 +576,17 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             eye_color_top: "#87522e".to_string(),
             accent_color: Some("#73dbe7".to_string()),
             accent_side_color: Some("#429da9".to_string()),
+            ..Default::default()
+        },
+        CatSkinConfig {
+            id: "cocoa-puppy".to_string(),
+            name: "可可小狗".to_string(),
+            emoji: Some("🐶".to_string()),
+            builtin: true,
+            fur_color: "#6b3a20".to_string(),
+            eye_color_top: "#5b3a20".to_string(),
+            accent_color: Some("#f6f1e7".to_string()),
+            accent_side_color: Some("#9a6a43".to_string()),
             ..Default::default()
         },
     ]

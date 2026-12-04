@@ -188,7 +188,7 @@
     "created_hint": "생성됨 ✓",
     "desktop_shortcut": "바탕화면 바로가기 만들기",
     "reset_pos": "우측 하단으로 위치 초기화",
-    "check_update": "릴리스 v{ver}",
+    "check_update": "업데이트 확인 v{ver}",
     "update_ready": "v{ver} 업데이트",
     "checking_short": "확인 중...",
     "quit": "종료",
@@ -267,6 +267,8 @@
     "keys_hidden_dafeiyu": "🔒 보지 않아요 · 키 숨김"
   },
   "breeds": {
+    "real-tabby": "사실적인 태비",
+    "cocoa-puppy": "코코아 퍼피",
     "coding-buddy": "코딩 친구",
     "black": "검은 고양이",
     "ragdoll": "랙돌",
@@ -371,7 +373,7 @@
     "mac_diag": "입력 감지 및 권한 진단 보기",
     "mac_open_listen": "「입력 모니터링」 개인정보 설정 열기",
     "mac_open_ax": "「손쉬운 사용」 개인정보 설정 열기",
-    "check_update": "릴리스 v{ver}",
+    "check_update": "업데이트 확인 v{ver}",
     "interact_menu": "동반 설정",
     "system_menu": "환경 설정",
     "quit": "Deskling 종료",

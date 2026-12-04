@@ -1,3 +1,4 @@
+import { isIllustratedCompanion } from './characterCapabilities';
 import { catAudio } from './audio';
 import { resolveDisplayLabel } from './agentCompanionLabel';
 
@@ -113,7 +114,7 @@ export function computeAgentBubbleAnchor(input: AgentBubbleAnchorInput): AgentBu
   const layout = input.keyboardLayout;
 
   let headTopFrac: number;
-  if (input.catBreed === 'coding-buddy' && input.peekEdge === 'none') {
+  if (isIllustratedCompanion(input.catBreed) && input.peekEdge === 'none') {
     const logicalH = layout === '108' ? 456 : layout === '98' ? 450 : 440;
     headTopFrac = (logicalH - Math.min(370, logicalH - 28) - 12) / logicalH;
   } else if (input.peekEdge === 'left' || input.peekEdge === 'right') {

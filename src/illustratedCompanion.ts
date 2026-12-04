@@ -1,5 +1,5 @@
-import portraitUrl from './assets/coding-buddy-body.png';
-import handUrl from './assets/coding-buddy-hand.png';
+import { illustratedCharacter, type IllustratedCharacter } from './illustratedCharacters';
+import { CODING_BUDDY_ID } from './characterCapabilities';
 import { drawCompanionArm, type CompanionBounds, type CompanionHand, type CompanionPoint, type CompanionPose } from './companionPose';
 import type { ShowcaseFrame } from './companionShowcase';
 import { paintCompanionShowcase } from './companionShowcasePaint';
@@ -27,7 +27,6 @@ export interface CompanionFrame {
 
 const GRID_X = 24;
 const GRID_Y = 32;
-const PORTRAIT_ASPECT = 1111 / 1416;
 const MESH_SCALE = 0.92;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t); };
@@ -167,13 +166,22 @@ class PortraitMesh {
 
 export class IllustratedCompanionRenderer {
   private image: HTMLImageElement | null = null;
-  private handImage: HTMLImageElement | null = null;
+  private handImages: Record<'left' | 'right', HTMLImageElement | null> = { left: null, right: null };
+  private armImages: Record<'left' | 'right', HTMLImageElement | null> = { left: null, right: null };
+  character: IllustratedCharacter = illustratedCharacter(CODING_BUDDY_ID);
   private mesh: PortraitMesh | null = null;
   private generation = 0;
   private failed = false;
   private readonly hands: Record<'left' | 'right', CompanionPoint | null> = { left: null, right: null };
 
   constructor(private readonly onReady: () => void) {}
+
+  setCharacter(id: string): void {
+    const next = illustratedCharacter(id);
+    if (this.character.id === next.id) return;
+    this.release();
+    this.character = next;
+  }
 
   release(): void {
     this.generation++;
@@ -182,11 +190,13 @@ export class IllustratedCompanionRenderer {
       this.image.src = '';
     }
     this.image = null;
-    if (this.handImage) {
-      this.handImage.onload = this.handImage.onerror = null;
-      this.handImage.src = '';
+    for (const images of [this.handImages, this.armImages]) {
+      for (const side of ['left', 'right'] as const) {
+        const image = images[side];
+        if (image) { image.onload = image.onerror = null; image.src = ''; }
+        images[side] = null;
+      }
     }
-    this.handImage = null;
     this.mesh?.release();
     this.mesh = null;
     this.failed = false;
@@ -210,27 +220,30 @@ export class IllustratedCompanionRenderer {
       console.error('[coding-buddy] Portrait could not be loaded');
       this.onReady();
     };
-    image.src = portraitUrl;
-    const hand = new Image();
-    this.handImage = hand;
-    hand.onload = () => { if (generation === this.generation) this.onReady(); };
-    hand.onerror = () => {
-      if (generation === this.generation) console.warn('[coding-buddy] Using procedural hand fallback');
-    };
-    hand.src = handUrl;
+    image.src = this.character.body;
+    for (const side of ['left', 'right'] as const) {
+      for (const [images, sprite] of [[this.handImages, this.character.hands[side]],
+        [this.armImages, this.character.forearms?.[side]]] as const) {
+        if (!sprite) continue;
+        const part = new Image(); images[side] = part;
+        part.onload = () => { if (generation === this.generation) this.onReady(); };
+        part.onerror = () => { if (generation === this.generation) console.warn('[companion] Limb image unavailable', this.character.id, side); };
+        part.src = sprite.url;
+      }
+    }
   }
 
-  static bounds(width: number, height: number) {
+  static bounds(width: number, height: number, characterId = CODING_BUDDY_ID) {
     const h = Math.min(370, height - 28);
-    const w = h * PORTRAIT_ASPECT;
+    const w = h * illustratedCharacter(characterId).aspect;
     return { x: (width - w) / 2, y: height - h - 12, w, h };
   }
 
   geometry(frame: CompanionFrame) {
-    const b = IllustratedCompanionRenderer.bounds(frame.width, frame.height);
+    const b = IllustratedCompanionRenderer.bounds(frame.width, frame.height, this.character.id);
     if (frame.bodyBaseY !== undefined) {
       const h = frame.bodyHeight ?? 250;
-      const w = h * PORTRAIT_ASPECT;
+      const w = h * this.character.aspect;
       return { x: (frame.width - w) / 2, y: frame.bodyBaseY - h, w, h };
     }
     return { ...b, y: b.y + (frame.offsetY ?? 0) };
@@ -243,7 +256,7 @@ export class IllustratedCompanionRenderer {
     const torso = influence(x, y, 0.5, 0.64, 0.4, 0.24);
     const drag = clamp(p.scruff);
     const tilt = clamp(f.tilt * 0.45 + p.boopShake * 0.07, -0.16, 0.16);
-    const dx = x - 0.51, dy = y - 0.46;
+    const dx = x - this.character.headPivot.x, dy = y - this.character.headPivot.y;
     let nx = x + head * (-dy * Math.sin(tilt) + dx * (Math.cos(tilt) - 1) + p.faceTurn * 0.0006);
     let ny = y + head * (dx * Math.sin(tilt) + dy * (Math.cos(tilt) - 1)
       - breath * 0.0025 + p.nod * 0.02 + p.bob * 0.002);
@@ -265,8 +278,8 @@ export class IllustratedCompanionRenderer {
       nx += leg * legMotion * Math.sin(f.elapsed * 5 + side * 1.4 + p.swing) * 0.035;
       ny += leg * legMotion * Math.cos(f.elapsed * 5 + side * 1.4) * 0.012;
     }
-    const leftEye = influence(x, y, 475 / 1111, 500 / 1416, 0.045, 0.036);
-    const rightEye = influence(x, y, 662 / 1111, 482 / 1416, 0.045, 0.036);
+    const leftEye = influence(x, y, this.character.eyes.left.x, this.character.eyes.left.y, 0.045, 0.036);
+    const rightEye = influence(x, y, this.character.eyes.right.x, this.character.eyes.right.y, 0.045, 0.036);
     const eyes = leftEye + rightEye;
     nx += eyes * p.lookX * 0.003 + (leftEye - rightEye) * p.crossEye * 0.006;
     ny += eyes * p.lookY * 0.002;
@@ -280,7 +293,8 @@ export class IllustratedCompanionRenderer {
   }
 
   shoulder(side: 'left' | 'right', frame: CompanionFrame): CompanionPoint {
-    return this.project(side === 'left' ? 0.30 : 0.70, 0.645, frame);
+    const point = this.character.shoulders[side];
+    return this.project(point.x, point.y, frame);
   }
 
   renderBody(ctx: CanvasRenderingContext2D, frame: CompanionFrame): void {
@@ -299,7 +313,7 @@ export class IllustratedCompanionRenderer {
       }
       try {
         const pixels = Math.round(Math.min(700, Math.max(350, b.w * 2)));
-        this.mesh.render(pixels, Math.round(pixels / PORTRAIT_ASPECT));
+        this.mesh.render(pixels, Math.round(pixels / this.character.aspect));
         const margin = (1 / MESH_SCALE - 1) / 2;
         ctx.drawImage(this.mesh.canvas, b.x - b.w * margin, b.y - b.h * margin,
           b.w / MESH_SCALE, b.h / MESH_SCALE);
@@ -315,9 +329,16 @@ export class IllustratedCompanionRenderer {
     const close = frame.privacy ? 1 : clamp(Math.max(p.blink, frame.sleep, p.doze, p.squint * 0.8, p.groom * 0.35, p.bliss * 0.7,
       frame.showcase.cue === 'idle10' ? frame.showcase.opacity : 0));
     if (close > 0.06) {
-      for (const eye of [{ x: 475 / 1111, y: 500 / 1416 }, { x: 662 / 1111, y: 482 / 1416 }]) {
+      for (const eye of Object.values(this.character.eyes)) {
         const point = this.project(eye.x, eye.y, frame);
-        this.drawEyelid(ctx, point.x, point.y, b.w * 0.045, b.h * 0.042, close);
+        if (this.character.photographic) {
+          const blink = this.character.blink ?? { w: .104, h: .05, y: .06 };
+          ctx.save(); ctx.beginPath(); ctx.ellipse(point.x, point.y, b.w * blink.w / 2, b.h * blink.h * .46, 0, 0, Math.PI * 2); ctx.clip();
+          const sw = image.naturalWidth * blink.w, sh = image.naturalHeight * blink.h;
+          ctx.drawImage(image, image.naturalWidth * eye.x - sw / 2, image.naturalHeight * (eye.y - blink.y), sw, sh,
+            point.x - b.w * blink.w / 2, point.y - b.h * blink.h * .46, b.w * blink.w, b.h * blink.h * .92 * close);
+          ctx.restore();
+        } else this.drawEyelid(ctx, point.x, point.y, b.w * 0.045, b.h * 0.042, close);
       }
     }
   }
@@ -325,7 +346,10 @@ export class IllustratedCompanionRenderer {
   drawArm(ctx: CanvasRenderingContext2D, side: 'left' | 'right', shoulder: CompanionPoint,
     target: CompanionPoint, mode = 'fishing', squash = 0, hitBounds?: CompanionBounds[]): void {
     if (!this.image?.complete || this.image.naturalWidth === 0) return;
-    drawCompanionArm(ctx, this.handImage, side, shoulder, target, mode, squash, hitBounds);
+    const skin = this.character;
+    drawCompanionArm(ctx, this.handImages[side], side, shoulder, target, mode, squash, hitBounds,
+      skin.forearms ? { fur: this.armImages[side], furCrop: skin.forearms[side].crop,
+        handCrop: skin.hands[side].crop, width: skin.handWidth, height: skin.handHeight } : undefined);
   }
 
   renderHands(ctx: CanvasRenderingContext2D, frame: CompanionFrame, hitBounds?: CompanionBounds[]): void {
@@ -336,16 +360,17 @@ export class IllustratedCompanionRenderer {
       let target = { ...hand.pos };
       const shoulder = this.shoulder(side, frame);
       if (hand.mode === 'privacy') {
-        const eye = this.project(side === 'left' ? 0.427 : 0.596, 0.355, frame);
+        const point = this.character.eyes[side];
+        const eye = this.project(point.x, point.y, frame);
         target = { x: eye.x, y: eye.y - 5 };
       } else if (hand.mode === 'scruff') {
         target = { x: shoulder.x + sign * 27 + Math.sin(frame.elapsed * 4 + sign) * 8,
           y: shoulder.y + 38 + Math.abs(frame.pose.swing) * 4 };
       } else if (hand.mode === 'groom') {
-        const cheek = this.project(side === 'left' ? 0.36 : 0.66, 0.415, frame);
+        const cheek = this.character.photographic ? this.project(this.character.mouth.x + sign * .12, this.character.mouth.y - .035, frame) : this.project(side === 'left' ? .36 : .66, .415, frame);
         target = { x: cheek.x + Math.sin(frame.elapsed * 8) * 4, y: cheek.y + Math.cos(frame.elapsed * 8) * 6 };
       } else if (hand.mode === 'stretch') {
-        const head = this.project(0.5, 0.12, frame);
+        const head = this.project(this.character.photographic ? this.character.head.x : .5, .12, frame);
         target = { x: shoulder.x + sign * 40, y: head.y + 12 };
       } else if ((hand.mode === 'idle' || hand.mode === 'curled') && frame.sleep > 0.5) {
         target = this.project(0.5 + sign * 0.08, 0.78, frame);
@@ -379,7 +404,7 @@ export class IllustratedCompanionRenderer {
         } else if (q.cue === 'milestone' || q.cue === 'countdown') {
           if (side === 'right') { const head = this.project(0.78,0.21,frame);target = { x: head.x + Math.sin(q.progress * 24) * 11, y: head.y }; }
         } else if (q.cue === 'feed') {
-          const mouth = this.project(0.516,0.414,frame);target = { x: mouth.x + sign * 18, y: mouth.y + 24 + Math.sin(frame.elapsed*10)*2 };
+          const mouth = this.project(this.character.mouth.x,this.character.mouth.y,frame);target = { x: mouth.x + sign * 18, y: mouth.y + 24 + Math.sin(frame.elapsed*10)*2 };
         } else if (q.overload > 0.1) target.y -= Math.max(0,Math.sin(frame.elapsed*25+sign))*7*q.overload;
       }
       const previous = this.hands[side] ?? target;
@@ -412,8 +437,8 @@ export class IllustratedCompanionRenderer {
       }
       ctx.restore();
     }
-    const mouth = this.project(0.516, 0.414, frame);
-    if (p.yawn > 0.06 || p.snack) {
+    const mouth = this.project(this.character.mouth.x, this.character.mouth.y, frame);
+    if (!this.character.photographic && (p.yawn > 0.06 || p.snack)) {
       const opening = p.snack ? 0.18 + Math.abs(Math.sin(p.snackPhase)) * 0.22 : p.yawn;
       ctx.fillStyle = '#61362f';
       ctx.beginPath();ctx.ellipse(mouth.x, mouth.y, 4 + opening * 3, 2 + opening * 9, 0, 0, Math.PI * 2);ctx.fill();
@@ -421,11 +446,11 @@ export class IllustratedCompanionRenderer {
       ctx.beginPath();ctx.ellipse(mouth.x, mouth.y + p.yawn * 5, 3.5, 2, 0, 0, Math.PI * 2);ctx.fill();
     }
     if (p.boop > 0.05) {
-      const nose = this.project(0.505, 0.388, frame);
+      const nose = this.project(this.character.nose.x, this.character.nose.y, frame);
       ctx.fillStyle = `rgba(242,137,128,${Math.min(0.55, p.boop * 0.5)})`;
       ctx.beginPath();ctx.ellipse(nose.x, nose.y, 6, 4, 0, 0, Math.PI * 2);ctx.fill();
     }
-    if (p.angry > 0.08 || p.curious > 0.25 || p.impatient > 0.1) {
+    if (!this.character.photographic && (p.angry > 0.08 || p.curious > 0.25 || p.impatient > 0.1)) {
       for (const side of [-1, 1]) {
         const eye = this.project(side < 0 ? 0.427 : 0.596, 0.307, frame);
         ctx.strokeStyle = '#352b29';ctx.lineWidth = 2.5;ctx.lineCap = 'round';
@@ -436,7 +461,8 @@ export class IllustratedCompanionRenderer {
     }
     if (p.dizzy > 0.08) {
       for (const side of [-1, 1]) {
-        const eye = this.project(side < 0 ? 0.427 : 0.596, 0.35, frame);
+        const point = this.character.eyes[side < 0 ? 'left' : 'right'];
+        const eye = this.project(point.x, point.y, frame);
         ctx.strokeStyle = `rgba(86,56,41,${clamp(p.dizzy)})`;ctx.lineWidth = 1.5;
         ctx.beginPath();
         for (let i = 0; i < 40; i++) {
@@ -460,7 +486,7 @@ export class IllustratedCompanionRenderer {
       ctx.beginPath();ctx.moveTo(0,5);ctx.bezierCurveTo(-13,-2,-6,-11,0,-4);
       ctx.bezierCurveTo(6,-11,13,-2,0,5);ctx.fill();ctx.restore();
     }
-    paintCompanionShowcase(ctx, frame, (x,y) => this.project(x,y,frame));
+    paintCompanionShowcase(ctx, frame, (x,y) => this.project(x,y,frame), this.character);
   }
 
   private drawEyelid(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, close: number): void {
