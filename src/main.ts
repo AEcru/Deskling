@@ -3357,6 +3357,7 @@ async function bootstrap(): Promise<void> {
   };
 
   const pressVirtualKey = (spec: KeySpec, autoReleaseMs?: number) => {
+    growthDesktop?.notifyKeyboardActivity();
     const vk = spec.vkCodes[0];
     if (typeof vk !== 'number') return;
     releaseVirtualKey(true);
@@ -3405,6 +3406,7 @@ async function bootstrap(): Promise<void> {
     const p = ev.payload;
     switch (p.kind) {
       case 'keyDown': {
+        growthDesktop?.notifyKeyboardActivity();
         if (!privacyActive) engine?.recordPhysicalCompanionInput(p.vk, p.repeat);
         const isFocusedFishingControl =
           fishingSnapshot.active &&
@@ -3563,6 +3565,7 @@ async function bootstrap(): Promise<void> {
         else engine?.onMouseWheel(p.delta);
         break;
       case 'privacyTyping':
+        growthDesktop?.notifyKeyboardActivity();
         if (active3d && engine3d) engine3d.onPrivacyTyping();
         else engine?.onPrivacyTyping();
         break;

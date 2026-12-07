@@ -41,6 +41,7 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 
 | 功能 | 实现与体验 |
 | --- | --- |
+| **孕妈模式** | 孕周与预产期自动计算、早餐后叶酸提醒、生活提示与真实产检预约、自愿记录和本地备份；提示复用人物旁信息框。[使用与隐私说明](docs/pregnancy-mode.md) |
 | **编程小伙伴** | 透明身体、分离手部和独立前臂组成一个立体风格的 2D 角色。双手跟随实际键位与鼠标目标，袖口和手部也有独立的拖动命中。 |
 | **三级情绪和动作彩蛋** | 输入速度带来正常打字、持续冒烟、抬手砸键盘三档反馈。回车盖章、退格擦拭、空格跳跃，以及待机、里程碑、零食、提醒均有对应动作。可以从「互动 → 预览伙伴动作」直接试。 |
 | **成长点与伙伴能量** | 统计本次和累计有效按键，获得成长点并解锁里程碑奖励。成长点可以补充能量。成长功能保存汇总次数，不保存输入内容，预览动作不增加计数或消耗成长点。 |
@@ -95,7 +96,7 @@ npm run tauri:dev
 
 右键桌宠打开设置，在「外观」选择「编程小伙伴」。顶部语言菜单可以切换界面语言，文档语言由本页开头的 English 链接切换。
 
-`npm run build` 检查 TypeScript 并构建前端，`npm run tauri:build` 生成本地桌面包。Windows x64 安装包见 [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest)。5.1.10 起会检查本仓库新版本，点击更新后下载并校验 SHA-256，再运行安装程序。Windows 版使用独立数据目录 `%APPDATA%/Deskling`，支持与 KuroCat 并存。5.1.9 需手动安装一次新版以启用更新。
+`npm run build` 检查 TypeScript 并构建前端，`npm run tauri:build` 生成本地桌面包。Windows x64 安装包见 [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest) 或 [Gitee 国内镜像](https://gitee.com/aecru/deskling/releases)。5.1.13 起支持双源检查与同版本下载兜底，点击更新后校验 SHA-256 和大小，再运行安装程序。[更新机制与发布说明](docs/update-sources.md)。Windows 版使用独立数据目录 `%APPDATA%/Deskling`，支持与 KuroCat 并存。5.1.10～5.1.12仅支持GitHub，需手动安装一次5.1.13或更高版本才能使用Gitee兜底。
 
 ## 文档与来源
 

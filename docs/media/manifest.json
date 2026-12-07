@@ -1,6 +1,6 @@
 {
   "description": "Preserved design, runtime and generation materials. Local-only desktop/reference originals are archived separately and excluded from this public inventory.",
-  "fileCount": 119,
+  "fileCount": 130,
   "files": [
     {"path":"docs/coding-buddy-assets.json","kind":"asset-provenance","bytes":3230,"sha256":"3efb02a58dc64b0b36a9af80fd833449c548f1914a92e0f445f373338abecff2"},
     {"path":"docs/design/graphite/appearance.png","kind":"design-prototype","bytes":1602763,"sha256":"46205014eb1f728ace4cffefeeee57eae30da4be06758de859e760b4b0c4ce18","width":882,"height":1783,"frames":1},
@@ -52,6 +52,7 @@
     {"path":"docs/design/graphite/qa/system-en.png","kind":"actual-screenshot","bytes":33076,"sha256":"e20d9811baa129934dc03a1010c1e25626376ca3dae8a4089823683884968f65","width":298,"height":608,"frames":1},
     {"path":"docs/design/graphite/qa/system-startup.png","kind":"actual-screenshot","bytes":28558,"sha256":"9a1f3229a90f32d62d038d02973ab61bb10ae3cd1b17ec665a1f24d5751efcf4","width":298,"height":608,"frames":1},
     {"path":"docs/design/graphite/system.png","kind":"design-prototype","bytes":1603043,"sha256":"f818e8ce7800054ab6328da65b400a278597d5f5b295a45c2999ac392014d32d","width":883,"height":1782,"frames":1},
+    {"path":"docs/fantuan-golden-assets.json","kind":"asset-provenance","bytes":6095,"sha256":"36391ac8795a3905242d23c278f450cb11f50bf6af290b7641ed8f0e3b0cfa80"},
     {"path":"docs/media/captures/idle-blink-take-04/frame-00.png","kind":"raw-capture","bytes":23742,"sha256":"23132a32aec193aad3e037e853d4f6078c320a03d132b031d82570e808de3f02","width":420,"height":440,"frames":1},
     {"path":"docs/media/captures/idle-blink-take-04/frame-01.png","kind":"raw-capture","bytes":23700,"sha256":"6e9b6646632d837e8df7deaf716a04b375b564dd7f5932d5fb50ba28e3bb42f1","width":420,"height":440,"frames":1},
     {"path":"docs/media/captures/idle-blink-take-04/frame-02.png","kind":"raw-capture","bytes":23748,"sha256":"b709b2e696a133f66e146efdcae4865d71871ee394c1f467787032279c1c6d9b","width":420,"height":440,"frames":1},
@@ -111,6 +112,7 @@
     {"path":"docs/media/source/character-portraits/ragdoll.png","kind":"imagegen-original","bytes":1669403,"sha256":"d1174a590e0ce137c25a5656b3afd1b6c2d5e6a003585bfca2a537967e3513dd","width":1312,"height":1199,"frames":1},
     {"path":"docs/media/source/character-portraits/siamese.png","kind":"imagegen-original","bytes":1758184,"sha256":"166427ff882d068c3c7ec415b26ecac4e269dc66712be8923b2329995e73d665","width":1312,"height":1199,"frames":1},
     {"path":"docs/media/source/character-portraits/tuxedo.png","kind":"imagegen-original","bytes":1410996,"sha256":"5c9b56c93410abb57810d2b4c631cafff472847f812901474653694bea4df9cb","width":1312,"height":1199,"frames":1},
+    {"path":"docs/real-tabby-assets.json","kind":"asset-provenance","bytes":7690,"sha256":"a1aa6d5e6b4d9802ad1633a47bdd608a0128db784401a1ca5e7250b72ca78aba"},
     {"path":"src/assets/character-portraits/black.webp","kind":"imagegen-runtime","bytes":7266,"sha256":"97a15ff6e6c4b0a87bfa1ae6bf53314373f188422f85f04bf22850782c4f4a56","width":160,"height":160,"frames":1},
     {"path":"src/assets/character-portraits/calico.webp","kind":"imagegen-runtime","bytes":8478,"sha256":"28d1fdfdfbe10a07b97795d3fbe66d6fbb62eea4fd82c3281bcc5c27adf44305","width":160,"height":160,"frames":1},
     {"path":"src/assets/character-portraits/orange-tabby.webp","kind":"imagegen-runtime","bytes":8886,"sha256":"0fa5e9dda1aabf1e862f88b89f1476d3d677b915d087d0d41fcb38e04720bd64","width":160,"height":160,"frames":1},
@@ -120,6 +122,15 @@
     {"path":"src/assets/character-portraits/tuxedo.webp","kind":"imagegen-runtime","bytes":7566,"sha256":"d2573dfd0c0e556d8cada2c49f66f649fbe535ff1880431c4742d96e74133405","width":160,"height":160,"frames":1},
     {"path":"src/assets/coding-buddy-body.png","kind":"approved-character-asset","bytes":1515205,"sha256":"745bc8b124070976a6dd80606ec4fdf138de6c4a111a6465f1374ed268c334e0","width":1111,"height":1416,"frames":1},
     {"path":"src/assets/coding-buddy-hand.png","kind":"approved-character-asset","bytes":1189940,"sha256":"2f36742d87694d391babe34c78d848b34f21d18622bb000b6a25b9190518fb32","width":1312,"height":1199,"frames":1},
-    {"path":"src/assets/coding-buddy.png","kind":"approved-character-asset","bytes":1667713,"sha256":"a9a649b72fc2542b3cfc0ea985297e9f03153b8470d71dd7b1003efda9174b40","width":1111,"height":1415,"frames":1}
+    {"path":"src/assets/coding-buddy.png","kind":"approved-character-asset","bytes":1667713,"sha256":"a9a649b72fc2542b3cfc0ea985297e9f03153b8470d71dd7b1003efda9174b40","width":1111,"height":1415,"frames":1},
+    {"path":"src/assets/fantuan-golden/body.png","kind":"generated-character-layer","bytes":2455430,"sha256":"66610b12213e2a138e9b728ca48cdf85c81b86b3f8c1e1fcc43e76132bf617d1","width":1087,"height":1447,"frames":1},
+    {"path":"src/assets/fantuan-golden/leg-left.png","kind":"generated-character-layer","bytes":2456151,"sha256":"be23ff3a8d938465d8d8057a45bc0f9d5ff5a9db82b323ec4a81a92ec21d4708","width":778,"height":2022,"frames":1},
+    {"path":"src/assets/fantuan-golden/leg-right.png","kind":"generated-character-layer","bytes":2082461,"sha256":"c08ce3af97111760d0b16db3594acae445b5f5e5c3c7ede4b5e1755084170e17","width":778,"height":2022,"frames":1},
+    {"path":"src/assets/real-tabby/body.png","kind":"generated-character-layer","bytes":2176169,"sha256":"5618661a564ce82400d3d80ebf3f5ecf10ad2a3ce46237ef99dd630065a1cf90","width":1086,"height":1448,"frames":1},
+    {"path":"src/assets/real-tabby/forearm-left.png","kind":"generated-character-layer","bytes":3055961,"sha256":"c17e595decf28705bb6a9843b7de9080a2fb9f8fa7f6ed1917a0228d636536ff","width":749,"height":2098,"frames":1},
+    {"path":"src/assets/real-tabby/forearm-right.png","kind":"generated-character-layer","bytes":2587431,"sha256":"d0c9ba3bf3ddebf075ebe904eb2de22620e48e0e80fe3508d5697c72df87756e","width":750,"height":2097,"frames":1},
+    {"path":"src/assets/real-tabby/paw-left.png","kind":"generated-character-layer","bytes":1610683,"sha256":"e82cb93156e742aa3e4b0bfa213dd19ae46c5e05ee17815e7aeb560dddd33fe8","width":1254,"height":1254,"frames":1},
+    {"path":"src/assets/real-tabby/paw-right.png","kind":"generated-character-layer","bytes":1730441,"sha256":"fcaf4e97ea851a3fd17348380097f29bbc59c3642b721541f516b9055373713d","width":1254,"height":1254,"frames":1},
+    {"path":"src/assets/real-tabby/portrait.png","kind":"generated-character-layer","bytes":2067303,"sha256":"66dca3fa11f594b619f2627eebf8c8f34216ac4996531e4b3cf8f7b03d092037","width":1086,"height":1448,"frames":1}
   ]
 }

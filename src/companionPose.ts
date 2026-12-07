@@ -58,6 +58,7 @@ export interface CompanionPose {
 export interface CompanionArmAppearance {
   fur: HTMLImageElement | null;
   furCrop?: SpriteCrop;
+  armProfile?: { shoulderWidth: number; wristWidth: number; roundRoot?: boolean };
   handCrop?: SpriteCrop;
   width: number;
   height: number;
@@ -101,7 +102,7 @@ export function drawCompanionArm(
     });
     // Short segments leave the rest of the transparent desktop clickable.
     for (let i = 0; i < 4; i++) {
-      hitBounds.push(paddedBounds([pointAt(i / 4), pointAt((i + 0.5) / 4), pointAt((i + 1) / 4)], 15));
+      hitBounds.push(paddedBounds([pointAt(i / 4), pointAt((i + 0.5) / 4), pointAt((i + 1) / 4)], appearance?.armProfile ? Math.max(appearance.armProfile.shoulderWidth, appearance.armProfile.wristWidth) / 2 + 3 : 15));
     }
     const corners = [-handW / 2, handW / 2].flatMap(x => [-handH * 0.9, handH * 0.1].map(y => ({
       x: target.x + x * Math.cos(rotation) - y * squashScale * Math.sin(rotation),
@@ -114,7 +115,7 @@ export function drawCompanionArm(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   if (appearance) {
-    paintFurArm(ctx, appearance.fur, appearance.furCrop, shoulder, control, wrist);
+    paintFurArm(ctx, appearance.fur, appearance.furCrop, shoulder, control, wrist, appearance.armProfile);
   } else {
   const sleeve = ctx.createLinearGradient(shoulder.x - 9, shoulder.y, wrist.x + 9, wrist.y);
   sleeve.addColorStop(0, '#172238');

@@ -1,0 +1,237 @@
+.pregnancy-card {
+  color: var(--text-color, #e3edf3);
+}
+.pregnancy-card [hidden] {
+  display: none !important;
+}
+.pregnancy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pregnancy-head h2 {
+  margin: 0;
+  font-size: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pregnancy-head > label {
+  flex-shrink: 0;
+}
+.pregnancy-card input[type="checkbox"] {
+  accent-color: #80dce7;
+  width: 18px;
+  height: 18px;
+}
+.pregnancy-card summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.pregnancy-card details {
+  border-top: 1px solid #45535e;
+  margin-top: 10px;
+}
+.pregnancy-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: inherit;
+  min-width: 0;
+}
+.pregnancy-card input,
+.pregnancy-card select,
+.pregnancy-card textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  background: #1b242b;
+  color: #e3edf3;
+  border: 1px solid #768895;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+.pregnancy-card input[type="checkbox"] {
+  width: 18px;
+  flex: 0 0 auto;
+}
+.pregnancy-card .pregnancy-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 9px 0;
+}
+.pregnancy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.pregnancy-wide {
+  grid-column: 1/-1;
+}
+.pregnancy-card button {
+  border: 1px solid #697d89;
+  border-radius: 8px;
+  background: #27343e;
+  color: #e3edf3;
+  padding: 8px 10px;
+  font: inherit;
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.pregnancy-card button[type="submit"] {
+  background: #80dce7;
+  color: #14252b;
+  font-weight: 600;
+}
+.pregnancy-card button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.pregnancy-card :focus-visible {
+  outline: 2px solid #b9f6ff;
+  outline-offset: 2px;
+}
+.pregnancy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0;
+}
+.pregnancy-hint,
+.pregnancy-status {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #bfccd5;
+  overflow-wrap: anywhere;
+}
+.pregnancy-summary {
+  font-size: 13px;
+  color: #9de9f1;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.pregnancy-list-row {
+  border: 1px solid #485b66;
+  border-radius: 8px;
+  padding: 9px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.pregnancy-list-row p {
+  margin: 5px 0;
+  white-space: pre-wrap;
+}
+.pregnancy-slots-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 8px 0;
+  border-top: 1px solid #3e4c55;
+}
+.pregnancy-confirm {
+  border: 1px solid #e6be72;
+  border-radius: 8px;
+  padding: 10px;
+}
+.pregnancy-card .pregnancy-loading {
+  height: 80px;
+  background: linear-gradient(100deg, #25323c, #3e515e, #25323c);
+  background-size: 200% 100%;
+  animation: pregnancy-shimmer 1.4s linear infinite;
+}
+@keyframes pregnancy-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pregnancy-loading {
+    animation: none !important;
+  }
+}
+.pregnancy-hud {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #e1f5f8;
+}
+.pregnancy-hud[hidden] {
+  display: none;
+}
+.pregnancy-hud strong {
+  padding-right: 10px;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pregnancy-hud > span {
+  font-size: 9px;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pregnancy-hud-actions {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.pregnancy-hud-actions button {
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 2px 1px;
+  flex: 1;
+  min-width: 0;
+  font: 600 8px/1.2 sans-serif;
+  color: #13232b;
+  background: #92e6ee;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.pregnancy-hud-actions button:disabled {
+  opacity: 0.5;
+}
+.pregnancy-hud-actions button:focus-visible {
+  outline: 2px solid white;
+}
+.growth-hud.has-pregnancy-reminder {
+  display: flex;
+  align-items: stretch;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.growth-hud.has-pregnancy-reminder > .growth-hud-row {
+  display: none;
+}
+.pregnancy-hud [hidden] {
+  display: none !important;
+}
+.pregnancy-hud-menu {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d9f6fa;
+  font: 700 11px/1 sans-serif;
+  cursor: pointer;
+}

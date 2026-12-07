@@ -1,0 +1,151 @@
+{
+  "care": {
+    "enabled": true,
+    "waterEnabled": true,
+    "nutsEnabled": true,
+    "weeklyEnabled": true,
+    "familyEnabled": true,
+    "stageEnabled": true,
+    "waterTimes": [
+      "09:30",
+      "13:00",
+      "15:30"
+    ],
+    "breakfastPreference": "",
+    "avoidFoods": "",
+    "days": [],
+    "events": [],
+    "questions": [],
+    "familyTasks": []
+  },
+  "disabledMeta": [],
+  "celebratedDate": "",
+  "wrapupEnabled": true,
+  "wellbeingExtra": true,
+  "version": 1,
+  "enabled": false,
+  "profile": {
+    "method": "lmp",
+    "lmp": "",
+    "cycleDays": 28,
+    "dueDate": "",
+    "anchorDate": "2026-12-07",
+    "weeks": 0,
+    "days": 0
+  },
+  "breakfastEnd": "08:00",
+  "breakfastDate": "",
+  "breakfastAt": 0,
+  "folicEnabled": true,
+  "folicDelay": 30,
+  "snoozeMinutes": 10,
+  "dailyCap": 6,
+  "slotCap": 2,
+  "cooldownMinutes": 30,
+  "quietStart": "22:30",
+  "quietEnd": "06:30",
+  "pausedDate": "",
+  "reducedDate": "",
+  "showWeek": false,
+  "gentleFeedback": true,
+  "slots": [
+    {
+      "id": "TS01",
+      "name": "起床",
+      "start": "06:30",
+      "end": "07:00",
+      "enabled": true
+    },
+    {
+      "id": "TS02",
+      "name": "早餐",
+      "start": "07:00",
+      "end": "08:30",
+      "enabled": true
+    },
+    {
+      "id": "TS03",
+      "name": "通勤",
+      "start": "08:30",
+      "end": "09:30",
+      "enabled": true
+    },
+    {
+      "id": "TS04",
+      "name": "上午加餐",
+      "start": "09:30",
+      "end": "10:30",
+      "enabled": true
+    },
+    {
+      "id": "TS05",
+      "name": "上午工作",
+      "start": "10:30",
+      "end": "12:00",
+      "enabled": true
+    },
+    {
+      "id": "TS06",
+      "name": "午餐",
+      "start": "12:00",
+      "end": "13:00",
+      "enabled": true
+    },
+    {
+      "id": "TS07",
+      "name": "午后",
+      "start": "13:00",
+      "end": "14:00",
+      "enabled": true
+    },
+    {
+      "id": "TS08",
+      "name": "下午工作",
+      "start": "14:00",
+      "end": "15:30",
+      "enabled": true
+    },
+    {
+      "id": "TS09",
+      "name": "下午加餐",
+      "start": "15:30",
+      "end": "16:30",
+      "enabled": true
+    },
+    {
+      "id": "TS10",
+      "name": "下班前",
+      "start": "16:30",
+      "end": "18:00",
+      "enabled": true
+    },
+    {
+      "id": "TS11",
+      "name": "晚餐",
+      "start": "18:00",
+      "end": "19:30",
+      "enabled": true
+    },
+    {
+      "id": "TS12",
+      "name": "晚间",
+      "start": "19:30",
+      "end": "21:00",
+      "enabled": true
+    },
+    {
+      "id": "TS13",
+      "name": "睡前",
+      "start": "21:00",
+      "end": "23:00",
+      "enabled": true
+    }
+  ],
+  "disabledItems": [],
+  "disabledGroups": [],
+  "records": [],
+  "onceShown": [],
+  "appointments": [],
+  "wellbeing": [],
+  "lastInteractionAt": 0
+}

@@ -1,4 +1,5 @@
 import { mountGrowthPanel } from './growthPanel';
+import { mountPregnancyPanel } from './pregnancyPanel';
 import { growthClient } from './growthClient';
 import { supportsDeviceInteraction, supportsCatFeatures, supportsTreats, isIllustratedCompanion } from './characterCapabilities';
 import './style.css';
@@ -1658,6 +1659,7 @@ async function triggerManualUpdateCheck(): Promise<void> {
 async function bootstrap(): Promise<void> {
   mountSettingsDesign();
   mountGrowthPanel();
+  mountPregnancyPanel();
   if (!isWindowsPlatform()) {
     const shortcutBtn = document.getElementById('btn-desktop-shortcut');
     if (shortcutBtn) shortcutBtn.classList.add('hidden');

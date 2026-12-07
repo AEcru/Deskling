@@ -7,6 +7,9 @@ mod config;
 mod game_detect;
 mod gamepad;
 mod growth;
+mod pregnancy;
+mod pregnancy_validation;
+mod pregnancy_care_validation;
 mod growth_hud_bounds;
 mod companion_drag_bounds;
 mod handover_stage;
@@ -9498,7 +9501,7 @@ pub fn run() {
     let is_first_run = !config::config_path().exists();
     updater::init_first_run_flag(is_first_run);
     let mut initial_settings = load_settings();
-    if is_first_run && initial_settings.autostart {
+    if is_first_run && initial_settings.autostart && !(cfg!(windows) && tauri::is_dev()) {
         // Fresh install: enable standard (non-admin, zero-UAC) OS autostart by default and
         // persist settings.json immediately so turning it off later is always remembered.
         if set_windows_autostart(true).is_err() {
@@ -9971,7 +9974,7 @@ pub fn run() {
             }
 
             #[cfg(windows)]
-            {
+            if !tauri::is_dev() {
                 let sync_handle = app.handle().clone();
                 let _ = std::thread::Builder::new()
                     .name("kuro-autostart-sync".to_string())
@@ -10021,6 +10024,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            pregnancy::get_pregnancy_state,
+            pregnancy::save_pregnancy_state,
+            pregnancy::recover_pregnancy_state,
             growth::get_growth_state,
             growth::growth_command,
             obs::load_local_whale_avatar,

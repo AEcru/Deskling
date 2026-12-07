@@ -32,6 +32,8 @@ Deskling is built on [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat). Th
 
 ## On your desktop
 
+Pregnancy mode includes date estimation, breakfast-relative reminders, appointments, optional daily records and local backups. [Read the feature and privacy guide](docs/pregnancy-mode.md#english-overview).
+
 | Type with Coding Buddy | Take a fishing break | Set up your reminders |
 | :---: | :---: | :---: |
 | <img src="docs/media/showcase/coding-buddy-rage-transparent.gif" width="260" alt="Runtime capture with transparency: Coding Buddy emits smoke and strikes the keyboard"> | <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" width="240" alt="Coding Buddy goes fishing from a boat in a straw hat"> | <img src="docs/design/graphite/qa/interaction-after.png" width="150" alt="Actual Interaction settings for reminders, energy, and key counts"> |
@@ -99,7 +101,7 @@ npm run tauri:dev
 
 Right-click the pet, then pick **Coding Buddy** under **Appearance**. The globe in the settings header changes the interface language. The language links at the top of this document switch the README.
 
-`npm run build` checks and builds the frontend, and `npm run tauri:build` creates a local desktop package. Windows x64 installers are available on [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest). Starting with 5.1.10, the app checks this repository for updates. Click Update to download, verify SHA-256, and launch the installer. Windows uses its own `%APPDATA%/Deskling` profile and can run alongside KuroCat. Version 5.1.9 requires one manual upgrade to enable this flow.
+`npm run build` checks and builds the frontend, and `npm run tauri:build` creates a local desktop package. Windows x64 installers are available on [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest) and the [Gitee mirror](https://gitee.com/aecru/deskling/releases). Version 5.1.13 adds independent feed checks and download fallback for an identical version, filename, SHA-256 and size. Installation still requires a user click. See [update and publishing details](docs/update-sources.md). Windows uses its own `%APPDATA%/Deskling` profile and can run alongside KuroCat. Versions 5.1.10–5.1.12 only support GitHub; install 5.1.13 or newer once to enable Gitee fallback.
 
 ## Documentation and credits
 

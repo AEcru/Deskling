@@ -25,3 +25,6 @@ android/app/src/main/assets/web/
 # Original desktop captures can contain unrelated local workspace information.
 /docs/media/local-only/
 /src-tauri/icons/kurocat-icon-preview.png
+
+# Local source photos and intermediate character drafts are not release assets.
+/docs/design/character-drafts/

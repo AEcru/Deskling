@@ -47,7 +47,7 @@ Win/mac 原生拖动和点击兜底排除该区域，Linux 输入区域单独追
 
 Deskling 在 [独立 GitHub 仓库](https://github.com/AEcru/Deskling) 维护，保留原项目历史、许可证和第三方资源来源。应用窗口、设置标题及 Tauri 产品名已切换为 Deskling。
 现有 Rust crate、部分平台的启动项／快捷方式标识及本地数据目录仍沿用原格式。请分别运行两个项目，避免同时使用同一个本地配置目录。
-Windows 安装版从 5.1.10 开始使用 [Deskling Releases](https://github.com/AEcru/Deskling/releases) 发布和检查更新，用户点击更新后下载并校验安装包。安装包当前未做 Authenticode 签名，文件完整性由 GitHub 提供的 SHA-256 和体积信息校验。
+Windows 安装版从5.1.10开始使用 [Deskling Releases](https://github.com/AEcru/Deskling/releases)；5.1.13新增 [Gitee国内镜像](https://gitee.com/aecru/deskling/releases) 的独立版本检查与同包下载兜底。用户点击后才安装，校验SHA-256、字节数、版本及仓库来源。安装包当前未做Authenticode签名；[双源更新与发布文档](update-sources.md)说明校验协议及发布脚本。
 
 > 本项目基于 KuroCat 二次开发，新增图片角色、陪伴成长、休息提醒及重新设计的设置界面。感谢原项目作者与贡献者。原项目版权与许可文本保留在 LICENSE 中。
 

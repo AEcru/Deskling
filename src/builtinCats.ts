@@ -2,6 +2,10 @@ import type { CatSkinConfig } from './catSkins';
 
 export const BUILTIN_WEB_CATS: CatSkinConfig[] = [
   {
+    id: 'fantuan-golden', name: '饭团·金渐层', emoji: '🐾', builtin: true,
+    furColor: '#ac9677', eyeColorTop: '#84945c', accentColor: '#d9bc85', accentSideColor: '#94754e',
+  },
+  {
     id: 'real-tabby', name: '写实狸花', emoji: '🐾', builtin: true,
     furColor: '#806447', eyeColorTop: '#c4a447', accentColor: '#c9a66b', accentSideColor: '#8b683e',
   },

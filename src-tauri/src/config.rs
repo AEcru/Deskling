@@ -867,6 +867,9 @@ pub fn try_save_settings(settings: &AppSettings) -> std::io::Result<()> {
 
 #[cfg(windows)]
 pub fn set_windows_autostart(enabled: bool) -> Result<(), String> {
+    if tauri::is_dev() {
+        return Err("开发版不能配置开机自启动，请使用安装后的 Deskling。".into());
+    }
     use std::ffi::OsStr;
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::System::Registry::{

@@ -498,6 +498,7 @@ mod win_impl {
 
     /// Registers `\Deskling\AutoStartAdmin` directly using the current elevated token.
     pub fn register_admin_autostart_task_direct(user_sid: Option<&str>) -> Result<(), String> {
+        if tauri::is_dev() { return Err("开发版不能注册开机自启动任务，请使用安装版。".into()); }
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let exe_str = exe.to_string_lossy().to_string();
         let work_dir = exe
@@ -651,6 +652,9 @@ mod win_impl {
         autostart: bool,
         autostart_admin: bool,
     ) -> Result<(bool, bool), AutostartApplyError> {
+        if tauri::is_dev() {
+            return Err(AutostartApplyError::failed("开发版不能配置开机自启动，请使用安装后的 Deskling。"));
+        }
         let want_admin = autostart && autostart_admin;
         if want_admin {
             // 1) Create/update Task Scheduler entry first; only remove HKCU\Run after success
@@ -683,6 +687,10 @@ mod win_impl {
     }
 
     pub fn run_admin_autostart_cli(action: AdminAutostartCliAction) -> i32 {
+        if tauri::is_dev() {
+            eprintln!("[deskling] Development builds cannot change installed autostart entries");
+            return 2;
+        }
         if !crate::win_is_elevated() {
             eprintln!("[kurocat] --admin-autostart requires Administrator privileges");
             return 2;

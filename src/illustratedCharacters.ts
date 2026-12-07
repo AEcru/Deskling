@@ -1,3 +1,6 @@
+import fantuanBody from './assets/fantuan-golden/body.png';
+import fantuanLeftLeg from './assets/fantuan-golden/leg-left.png';
+import fantuanRightLeg from './assets/fantuan-golden/leg-right.png';
 import buddyBody from './assets/coding-buddy-body.png';
 import buddyHand from './assets/coding-buddy-hand.png';
 import tabbyBody from './assets/real-tabby/body.png';
@@ -7,7 +10,7 @@ import tabbyLeftArm from './assets/real-tabby/forearm-left.png';
 import tabbyRightArm from './assets/real-tabby/forearm-right.png';
 import cocoaBody from './assets/cocoa-puppy/body.png';
 import cocoaPaw from './assets/cocoa-puppy/paw.png';
-import { CODING_BUDDY_ID, COCOA_PUPPY_ID, REAL_TABBY_ID } from './characterCapabilities';
+import { CODING_BUDDY_ID, COCOA_PUPPY_ID, FANTUAN_GOLDEN_ID, REAL_TABBY_ID } from './characterCapabilities';
 import type { CompanionPoint } from './companionPose';
 
 export type CompanionSide = 'left' | 'right';
@@ -20,6 +23,7 @@ export interface IllustratedCharacter {
   photographic: boolean;
   hands: Record<CompanionSide, CompanionSprite>;
   forearms?: Record<CompanionSide, CompanionSprite>;
+  armProfile?: { shoulderWidth: number; wristWidth: number; roundRoot?: boolean };
   handWidth: number;
   handHeight: number;
   shoulders: Record<CompanionSide, CompanionPoint>;
@@ -83,10 +87,32 @@ const cocoa: IllustratedCharacter = {
   blink: { w: .052, h: .042, y: .026 },
 };
 
+const fantuan: IllustratedCharacter = {
+  id: FANTUAN_GOLDEN_ID, body: fantuanBody, aspect: 1087 / 1447, photographic: true,
+  // Forearm and paw sample different portions of the same continuous real fur sprite.
+  hands: {
+    left: { url: fantuanRightLeg, crop: [157, 1470, 465, 453] },
+    right: { url: fantuanLeftLeg, crop: [143, 1460, 480, 492] },
+  },
+  forearms: {
+    left: { url: fantuanRightLeg, crop: [153, 58, 513, 1432] },
+    right: { url: fantuanLeftLeg, crop: [84, 47, 591, 1445] },
+  },
+  armProfile: { shoulderWidth: 48, wristWidth: 34, roundRoot: true },
+  handWidth: 46, handHeight: 40,
+  shoulders: { left: { x: .265, y: .53 }, right: { x: .735, y: .53 } },
+  eyes: { left: { x: .398, y: .238 }, right: { x: .591, y: .238 } },
+  nose: { x: .493, y: .309 }, mouth: { x: .493, y: .345 }, chin: { x: .50, y: .375 },
+  head: { x: .50, y: .245, rx: .29, ry: .22 },
+  bodyZone: { x: .50, y: .65, rx: .40, ry: .26 }, headPivot: { x: .50, y: .35 },
+  blink: { w: .05, h: .026, y: .045 },
+};
+
 const characters: Readonly<Record<string, IllustratedCharacter>> = {
   [CODING_BUDDY_ID]: buddy,
   [REAL_TABBY_ID]: tabby,
   [COCOA_PUPPY_ID]: cocoa,
+  [FANTUAN_GOLDEN_ID]: fantuan,
 };
 
 export function illustratedCharacter(id: string): IllustratedCharacter {

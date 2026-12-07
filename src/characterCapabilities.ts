@@ -1,7 +1,8 @@
 export const CODING_BUDDY_ID = 'coding-buddy';
 export const REAL_TABBY_ID = 'real-tabby';
 export const COCOA_PUPPY_ID = 'cocoa-puppy';
-const ILLUSTRATED_CHARACTERS = new Set<string>([CODING_BUDDY_ID, REAL_TABBY_ID, COCOA_PUPPY_ID]);
+export const FANTUAN_GOLDEN_ID = 'fantuan-golden';
+const ILLUSTRATED_CHARACTERS = new Set<string>([CODING_BUDDY_ID, REAL_TABBY_ID, COCOA_PUPPY_ID, FANTUAN_GOLDEN_ID]);
 
 const TWO_DIMENSIONAL_CHARACTERS = new Set(['dafeiyu', ...ILLUSTRATED_CHARACTERS]);
 

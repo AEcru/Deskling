@@ -1,0 +1,21 @@
+{
+  "characterId": "cocoa-puppy",
+  "displayName": "可可小狗 / Cocoa Puppy",
+  "style": "photorealistic layered 2D companion",
+  "source": "User-provided photographs of the same brown-and-white puppy: photo 1 front sitting pose and paws, photo 2 facial identity, photo 3 rear markings and tail.",
+  "method": "APIMart gpt-image-2 via lhr-image2gen on a flat chroma-key green background, then local soft key, edge despill and 2 px erosion",
+  "layers": [
+    "src/assets/cocoa-puppy/body.png",
+    "src/assets/cocoa-puppy/paw.png",
+    "src/assets/cocoa-puppy/portrait.png"
+  ],
+  "renderConfig": "src/illustratedCharacters.ts (COCOA_PUPPY_ID): body + shared white paw sprite used for hands and forearms with render-time crops",
+  "constraints": [
+    "Both front paws are white and symmetrical, so one sprite and one crop serve both sides.",
+    "Keyboard and mouse stay real-time scene elements.",
+    "Photographic blink is calibrated per character via the optional blink fractions.",
+    "Original characters coding-buddy and real-tabby are preserved."
+  ],
+  "drafts": "docs/design/character-drafts/cocoa-puppy",
+  "prompts": "docs/design/character-drafts/cocoa-puppy/source.json"
+}

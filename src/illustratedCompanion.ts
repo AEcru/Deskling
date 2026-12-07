@@ -348,7 +348,7 @@ export class IllustratedCompanionRenderer {
     if (!this.image?.complete || this.image.naturalWidth === 0) return;
     const skin = this.character;
     drawCompanionArm(ctx, this.handImages[side], side, shoulder, target, mode, squash, hitBounds,
-      skin.forearms ? { fur: this.armImages[side], furCrop: skin.forearms[side].crop,
+      skin.forearms ? { fur: this.armImages[side], furCrop: skin.forearms[side].crop, armProfile: skin.armProfile,
         handCrop: skin.hands[side].crop, width: skin.handWidth, height: skin.handHeight } : undefined);
   }
 
