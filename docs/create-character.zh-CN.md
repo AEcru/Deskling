@@ -2,6 +2,8 @@
 
 [English](create-character.md) · [Deskling 中文 README](../README.md)
 
+**新增作品优先制作独立角色包：** 这份文档保留阿木木AEcru的完整分层创作过程。生成资源后，按 [角色包制作与发布](character-package-authoring.md) 导出数据；文末历史提示词中的静态注册步骤仅适用于维护原有内置角色，未来新角色不要默认加入 EXE。[用户输入编号导入](character-library.md)。
+
 这里复用了**编程小伙伴**从参考图、生图分层到桌面和直播窗口可用的过程。准备角色设定与参考图，然后把下方提示词交给能访问 Deskling 源码的 AI 编码助手。
 
 <p>

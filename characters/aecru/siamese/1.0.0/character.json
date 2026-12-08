@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/siamese",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "siamese",
+  "name": "暹罗猫",
+  "names": {
+    "de-DE": "Siamkatze",
+    "en-US": "Siamese",
+    "es-ES": "Siamés",
+    "ja-JP": "シャム猫",
+    "ko-KR": "샴 고양이",
+    "pt-BR": "Siamês",
+    "ru-RU": "Сиамский",
+    "zh-CN": "暹罗猫",
+    "zh-TW": "暹羅貓"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

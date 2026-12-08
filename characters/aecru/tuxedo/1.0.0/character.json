@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/tuxedo",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "tuxedo",
+  "name": "奶牛猫",
+  "names": {
+    "de-DE": "Tuxedo-Katze",
+    "en-US": "Tuxedo",
+    "es-ES": "Gato Esmoquin",
+    "ja-JP": "ハチワレ",
+    "ko-KR": "턱시도",
+    "pt-BR": "Frajola",
+    "ru-RU": "Кот-смокинг",
+    "zh-CN": "奶牛猫",
+    "zh-TW": "乳牛貓"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

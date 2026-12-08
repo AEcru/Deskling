@@ -1,0 +1,28 @@
+.character-library { min-width:0; overflow-wrap:anywhere; }
+.character-library [hidden] { display:none!important; }
+.character-library header { display:flex;align-items:center;gap:7px;margin-bottom:6px; }
+.character-library h2 { font-size:14px;margin:0; }
+.library-muted { font-size:11px;line-height:1.6;color:var(--settings-muted,#bfccd5);margin:6px 0; }
+.character-library form { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:10px 0; }
+.character-library label { display:flex;flex-direction:column;gap:5px;min-width:0;font-size:12px; }
+.character-library input { width:100%;box-sizing:border-box;min-width:0;background:#1b242b;color:#e3edf3;border:1px solid #768895;border-radius:8px;padding:8px;font:inherit; }
+.character-library button { border:1px solid #697d89;border-radius:8px;background:#27343e;color:#e3edf3;padding:7px 9px;font:inherit;font-size:12px;cursor:pointer; }
+.character-library button[type=submit] { background:#80dce7;color:#14252b;font-weight:650; }
+.character-library button:disabled { opacity:.5;cursor:wait; }
+.character-library :focus-visible { outline:2px solid #b9f6ff;outline-offset:2px; }
+.character-library details { border-top:1px solid var(--settings-line,#45535e);padding:8px 0;margin-top:6px; }
+.character-library summary { cursor:pointer;font-size:12px;font-weight:600; }
+.library-item { border:1px solid #45535e;border-radius:9px;padding:10px;margin-top:8px; }
+.library-item strong { font-size:13px; }
+.library-item>p { font-size:11px;color:#bfccd5;margin:5px 0; }
+.library-actions { display:flex;gap:6px;flex-wrap:wrap;margin-top:8px; }
+.library-confirm { border-top:1px solid #776160;margin-top:9px;padding-top:5px;font-size:12px; }
+.library-confirm button { margin-right:6px; }
+.library-status { font-size:12px;color:#9de9f1;margin:8px 0; }
+.library-status.is-error { color:#ffb6b2; }
+.character-library progress { width:100%;height:5px;accent-color:#80dce7;margin:5px 0 10px; }
+.library-skeleton { height:70px;background:linear-gradient(100deg,#25323c,#3e515e,#25323c);background-size:200% 100%;animation:library-shimmer 1.4s linear infinite;border-radius:8px; }
+.library-skeleton>* { visibility:hidden; }
+@keyframes library-shimmer {to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.library-skeleton{animation:none}}
+@media(max-width:320px){.character-library form{grid-template-columns:minmax(0,1fr)}.character-library button[type=submit]{justify-self:start}}

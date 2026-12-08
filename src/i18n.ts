@@ -1,4 +1,5 @@
 import enUS from '../locales/en-US.json';
+import { importedName } from './importedCharacterRegistry';
 
 export type ShippedLocale =
   | 'zh-CN'
@@ -219,6 +220,8 @@ export function t(key: string, vars?: Record<string, string | number>): string {
 }
 
 export function localizeBreedName(id: string, fallbackName: string, builtin?: boolean): string {
+  const imported = importedName(id, activeLocale);
+  if (imported) return imported;
   if (builtin !== false) {
     const key = `breeds.${id}`;
     const localized = FLAT_CATALOGS[activeLocale]?.[key];

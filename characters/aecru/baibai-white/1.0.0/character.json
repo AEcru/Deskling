@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/baibai-white",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "baibai-white",
+  "name": "白白",
+  "names": {
+    "de-DE": "Baibai",
+    "en-US": "Baibai",
+    "es-ES": "Baibai",
+    "ja-JP": "バイバイ",
+    "ko-KR": "바이바이",
+    "pt-BR": "Baibai",
+    "ru-RU": "Байбай",
+    "zh-CN": "白白",
+    "zh-TW": "白白"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

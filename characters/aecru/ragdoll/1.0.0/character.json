@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/ragdoll",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "ragdoll",
+  "name": "布偶猫",
+  "names": {
+    "de-DE": "Ragdoll",
+    "en-US": "Ragdoll",
+    "es-ES": "Ragdoll",
+    "ja-JP": "ラグドール",
+    "ko-KR": "랙돌",
+    "pt-BR": "Ragdoll",
+    "ru-RU": "Рэгдолл",
+    "zh-CN": "暖奶茶布偶猫",
+    "zh-TW": "暖奶茶布偶貓"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

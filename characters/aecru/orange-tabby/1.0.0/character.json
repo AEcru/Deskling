@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/orange-tabby",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "orange-tabby",
+  "name": "大橘猫",
+  "names": {
+    "de-DE": "Roter Tiger",
+    "en-US": "Orange Tabby",
+    "es-ES": "Gato Naranja",
+    "ja-JP": "茶トラ",
+    "ko-KR": "치즈 태비",
+    "pt-BR": "Laranja Tigrado",
+    "ru-RU": "Рыжий кот",
+    "zh-CN": "大橘猫",
+    "zh-TW": "大橘貓"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

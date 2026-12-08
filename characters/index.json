@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    {
+      "code": "aecru/baibai-white",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/baibai-white/1.0.0/character.json",
+      "bytes": 545,
+      "sha256": "53427133ff2e3cac69e4360ebda3afe73811fea1d6b660c01e6cd76188abf30b"
+    },
+    {
+      "code": "aecru/black",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/black/1.0.0/character.json",
+      "bytes": 576,
+      "sha256": "edb8cfdff65990061512f3f28c73532e9cfd426d44aa7d378737fc08cb77612b"
+    },
+    {
+      "code": "aecru/calico",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/calico/1.0.0/character.json",
+      "bytes": 555,
+      "sha256": "4b455ce068d2cbf735a945ec03c2e963ab56a4fbb6fe5b64cbf5b47962fd9c16"
+    },
+    {
+      "code": "aecru/cocoa-puppy",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/cocoa-puppy/1.0.0/character.json",
+      "bytes": 605,
+      "sha256": "8f5ba71083d3eda260bcac1f985558cae85572eb892c6c28251b2699a77243c8"
+    },
+    {
+      "code": "aecru/dafeiyu",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/dafeiyu/1.0.0/character.json",
+      "bytes": 588,
+      "sha256": "b5df89db4a0deb5c042654b3dd77307b0d806e41b1a4be1c5cc5a30cfd96fdaf"
+    },
+    {
+      "code": "aecru/fantuan-golden",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/fantuan-golden/1.0.0/character.json",
+      "bytes": 754,
+      "sha256": "87fc8d4652b33cfdf918ed581c449c89f769b92d5688f3981ec50626f64a8525"
+    },
+    {
+      "code": "aecru/lucky",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/lucky/1.0.0/character.json",
+      "bytes": 2745,
+      "sha256": "abb463f4fa6483d8bf412f1f6c6acfc11d591c3680938558b6cecb372d6655b2"
+    },
+    {
+      "code": "aecru/lucky-tabby",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/lucky-tabby/1.0.0/character.json",
+      "bytes": 515,
+      "sha256": "c96181cfdb85ce18ef18a13e3ba415c974186c1570746687d87b7f822fc89475"
+    },
+    {
+      "code": "aecru/orange-tabby",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/orange-tabby/1.0.0/character.json",
+      "bytes": 583,
+      "sha256": "ec83c9fe4c884dfa5b59555cc23d2d07f9ca4450030033ea1e336e023b7f0073"
+    },
+    {
+      "code": "aecru/ragdoll",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/ragdoll/1.0.0/character.json",
+      "bytes": 565,
+      "sha256": "79525f88fb1902a5fe500aef713e53ba5eedb4068dd9d410e357eaefed777746"
+    },
+    {
+      "code": "aecru/real-tabby",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/real-tabby/1.0.0/character.json",
+      "bytes": 647,
+      "sha256": "eb1b2da793a5401eae79f793560840d0394422edd5a539bd1a584e4ee95a9da7"
+    },
+    {
+      "code": "aecru/siamese",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/siamese/1.0.0/character.json",
+      "bytes": 555,
+      "sha256": "245ee7c9f95ef5c454157afa67f73f0d91d01f2838d1f3144d4b7333dcdfe94d"
+    },
+    {
+      "code": "aecru/tuxedo",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/tuxedo/1.0.0/character.json",
+      "bytes": 562,
+      "sha256": "f1464015f07432c260e37dbd69be284ea93bd3cec53de109173ef959a60ff2aa"
+    }
+  ]
+}

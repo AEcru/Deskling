@@ -2,7 +2,7 @@ use crate::cats::{
     all_cats, cat_exists, cat_schema_guide, cats_path, delete_custom_cat, patch_custom_cat,
     sanitize_cat_id, upsert_custom_cat, CatSkinConfig,
 };
-use crate::config::{load_settings, save_settings};
+use crate::config::load_settings;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, IsTerminal, Read, Write};
@@ -2107,6 +2107,9 @@ fn execute_tool(
     on_change: &dyn Fn(),
     on_agent_event: &dyn Fn(AgentCompanionEvent),
 ) -> Value {
+    if matches!(name,"upsert_cat"|"patch_cat"|"delete_cat"|"switch_cat"|"update_settings") {
+        if let Err(error)=crate::character_library::refresh(){return err_text(&format!("Character library is not writable: {error}"));}
+    }
     match name {
         "list_cats" => {
             let settings = load_settings();
@@ -2155,7 +2158,7 @@ fn execute_tool(
                     if activate {
                         let mut s = load_settings();
                         s.cat_breed = saved.id.clone();
-                        save_settings(&s);
+                        if let Err(error)=crate::config::try_save_settings(&s){return err_text(&format!("Could not save settings: {error}"));}
                     }
                     on_change();
                     ok_text(json!({
@@ -2183,7 +2186,7 @@ fn execute_tool(
                     if activate {
                         let mut s = load_settings();
                         s.cat_breed = saved.id.clone();
-                        save_settings(&s);
+                        if let Err(error)=crate::config::try_save_settings(&s){return err_text(&format!("Could not save settings: {error}"));}
                     }
                     on_change();
                     ok_text(json!({
@@ -2200,7 +2203,7 @@ fn execute_tool(
                 return err_text("Missing required 'id' string argument.");
             };
             let id = sanitize_cat_id(id_raw);
-            if !cat_exists(&id) {
+            if !cat_exists(&id) || !crate::character_library::selection_healthy(&id) {
                 let ids: Vec<String> = all_cats().into_iter().map(|c| c.id).collect();
                 return err_text(&format!(
                     "Cat '{}' not found. Available IDs: {:?}",
@@ -2209,7 +2212,7 @@ fn execute_tool(
             }
             let mut s = load_settings();
             s.cat_breed = id.clone();
-            save_settings(&s);
+            if let Err(error)=crate::config::try_save_settings(&s){return err_text(&format!("Could not save settings: {error}"));}
             on_change();
             ok_text(json!({
                 "status": "switched",
@@ -2226,8 +2229,8 @@ fn execute_tool(
                     if removed {
                         let mut s = load_settings();
                         if s.cat_breed == id && !cat_exists(&id) {
-                            s.cat_breed = "black".to_string();
-                            save_settings(&s);
+                            s.cat_breed = crate::character_library::default_id().to_string();
+                            if let Err(error)=crate::config::try_save_settings(&s){return err_text(&format!("Could not save settings: {error}"));}
                         }
                         on_change();
                         ok_text(json!({
@@ -2267,7 +2270,7 @@ fn execute_tool(
             let mut s = load_settings();
             if let Some(breed) = args.get("catBreed").and_then(|v| v.as_str()) {
                 let clean = sanitize_cat_id(breed);
-                if cat_exists(&clean) {
+                if cat_exists(&clean) && crate::character_library::selection_healthy(&clean) {
                     s.cat_breed = clean;
                 } else {
                     return err_text(&format!("Unknown catBreed '{}'.", clean));
@@ -2397,7 +2400,7 @@ fn execute_tool(
             if let Some(anchor) = args.get("obsEyeAnchor").and_then(|v| v.as_str()) {
                 s.obs_eye_anchor = crate::config::normalize_obs_eye_anchor(anchor);
             }
-            save_settings(&s);
+            if let Err(error)=crate::config::try_save_settings(&s){return err_text(&format!("Could not save settings: {error}"));}
             on_change();
             ok_text(serde_json::to_value(&s).unwrap_or(json!({})))
         }

@@ -1,4 +1,5 @@
 import luckyBody from './assets/lucky-tabby/body.png';
+import { importedCharacter } from './importedCharacterRegistry';
 import luckyLeftLeg from './assets/lucky-tabby/leg-left.png';
 import luckyRightLeg from './assets/lucky-tabby/leg-right.png';
 import baibaiBody from './assets/baibai-white/body.png';
@@ -168,5 +169,5 @@ const characters: Readonly<Record<string, IllustratedCharacter>> = {
 };
 
 export function illustratedCharacter(id: string): IllustratedCharacter {
-  return characters[id] ?? buddy;
+  return importedCharacter(id) ?? characters[id] ?? buddy;
 }

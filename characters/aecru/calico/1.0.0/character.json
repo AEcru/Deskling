@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/calico",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "calico",
+  "name": "三花猫",
+  "names": {
+    "de-DE": "Glückskatze",
+    "en-US": "Calico",
+    "es-ES": "Calicó",
+    "ja-JP": "三毛猫",
+    "ko-KR": "삼색이",
+    "pt-BR": "Tricolor",
+    "ru-RU": "Трёхцветная",
+    "zh-CN": "三花猫",
+    "zh-TW": "三花貓"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

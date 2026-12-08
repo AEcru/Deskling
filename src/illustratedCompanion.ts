@@ -51,6 +51,8 @@ class PortraitMesh {
       depth: false, stencil: false, preserveDrawingBuffer: false,
     });
     if (!gl) throw new Error('WebGL portrait mesh is unavailable');
+    const maxTexture=gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+    if(image.naturalWidth>maxTexture||image.naturalHeight>maxTexture)throw new Error('Portrait exceeds this GPU texture limit');
     this.gl = gl;
     try {
     const compile = (type: number, source: string) => {
@@ -172,14 +174,16 @@ export class IllustratedCompanionRenderer {
   private mesh: PortraitMesh | null = null;
   private generation = 0;
   private failed = false;
+  private failedDefinition: IllustratedCharacter | null = null;
   private readonly hands: Record<'left' | 'right', CompanionPoint | null> = { left: null, right: null };
 
   constructor(private readonly onReady: () => void) {}
 
   setCharacter(id: string): void {
     const next = illustratedCharacter(id);
-    if (this.character.id === next.id) return;
+    if (this.character === next || this.failedDefinition === next) return;
     this.release();
+    this.failedDefinition = null;
     this.character = next;
   }
 
@@ -207,6 +211,7 @@ export class IllustratedCompanionRenderer {
     if (this.image || this.failed) return;
     const generation = ++this.generation;
     const image = new Image();
+    image.crossOrigin = 'anonymous';
     this.image = image;
     image.onload = () => {
       if (generation !== this.generation) return;
@@ -216,6 +221,13 @@ export class IllustratedCompanionRenderer {
     };
     image.onerror = () => {
       if (generation !== this.generation) return;
+      if (this.character.id.startsWith('pkg-')) {
+        const unavailable=this.character;
+        this.release();this.failedDefinition=unavailable;
+        this.character=illustratedCharacter(CODING_BUDDY_ID);
+        console.warn('[character-library] Unavailable image; showing AEcru until repair');
+        this.load();this.onReady();return;
+      }
       this.failed = true;
       console.error('[coding-buddy] Portrait could not be loaded');
       this.onReady();
@@ -226,6 +238,7 @@ export class IllustratedCompanionRenderer {
         [this.armImages, this.character.forearms?.[side]]] as const) {
         if (!sprite) continue;
         const part = new Image(); images[side] = part;
+        part.crossOrigin = 'anonymous';
         part.onload = () => { if (generation === this.generation) this.onReady(); };
         part.onerror = () => { if (generation === this.generation) console.warn('[companion] Limb image unavailable', this.character.id, side); };
         part.src = sprite.url;

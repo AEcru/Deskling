@@ -2,6 +2,8 @@
 
 [简体中文](create-character.zh-CN.md) · [Deskling README](../README.en.md)
 
+**For new artwork, prefer independent character packs.** This guide preserves the original AEcru creation workflow. After producing the layers, follow [package authoring (Chinese)](character-package-authoring.md). Static registration steps in the historical prompt apply to existing built-ins; do not bundle future characters into the EXE by default. Users [import by code](character-library.md).
+
 This guide follows **Coding Buddy**, from the first concept to a character that types, handles the mouse, reacts, and appears in the desktop and native capture windows. You can copy the prompt below into a coding assistant with access to the Deskling checkout and your images.
 
 <p>

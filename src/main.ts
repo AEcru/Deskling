@@ -1,4 +1,5 @@
 import { GrowthDesktop } from './growthDesktop';
+import { syncImportedCharacters } from './importedCharacterRegistry';
 import { renderTransferProgress, updateTransferText, type UpdateTransferProgress } from './updateProgress';
 import { createGrowthHudPointerSync } from './growthHudPointer';
 import { createCompanionDragPointerSync } from './companionDragPointer';
@@ -262,7 +263,7 @@ let settings: AppSettings = {
   treatFedCount: 0,
 };
 
-let catList: CatSkinConfig[] = [...DEFAULT_BUILTIN_CATS];
+let catList: CatSkinConfig[] = DEFAULT_BUILTIN_CATS.filter(cat => cat.id === 'coding-buddy');
 
 const canvas = document.getElementById('pet-canvas') as HTMLCanvasElement;
 let canvas3d = document.getElementById('pet-canvas-3d') as HTMLCanvasElement;
@@ -2046,6 +2047,7 @@ function setHoverFadeState(nextActive: boolean, immediateRestore = false): void 
 let adminStatus: { supported: boolean; elevated: boolean } = { supported: false, elevated: false };
 
 function syncMenuUI(): void {
+  syncImportedCharacters(catList);
   setActiveLocale(settings.language, resolvedBackendLocale);
   applyDomTranslations();
   engine3d?.syncPrivacyLabel();

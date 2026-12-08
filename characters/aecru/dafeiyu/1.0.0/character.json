@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/dafeiyu",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "dafeiyu",
+  "name": "大肥鱼",
+  "names": {
+    "de-DE": "🐳 BigFish",
+    "en-US": "🐳 BigFish",
+    "es-ES": "🐳 BigFish",
+    "ja-JP": "🐳 クジラ娘",
+    "ko-KR": "🐳 고래소녀",
+    "pt-BR": "🐳 BigFish",
+    "ru-RU": "🐳 BigFish",
+    "zh-CN": "🐳 大肥鱼",
+    "zh-TW": "🐳 大肥魚"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

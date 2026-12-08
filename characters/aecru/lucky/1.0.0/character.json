@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/lucky",
+  "version": "1.0.0",
+  "engine": "layered-2d-v1",
+  "builtinId": null,
+  "name": "lucky",
+  "names": {
+    "de-DE": "lucky",
+    "en-US": "lucky",
+    "es-ES": "lucky",
+    "ja-JP": "lucky",
+    "ko-KR": "lucky",
+    "pt-BR": "lucky",
+    "ru-RU": "lucky",
+    "zh-CN": "lucky",
+    "zh-TW": "lucky"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "body.png",
+  "assets": [
+    {
+      "name": "body.png",
+      "bytes": 2573453,
+      "sha256": "1c7fb28cc39407467b71650bba3920ef3daeb9bc8c77b283d86d4f03ba843171",
+      "width": 1129,
+      "height": 1393
+    },
+    {
+      "name": "limb-1.png",
+      "bytes": 2781450,
+      "sha256": "72244bd1b6d7e30d9112fc28fd60def7f77c27a51b945ed6aa97b1e394034319",
+      "width": 778,
+      "height": 2022
+    },
+    {
+      "name": "limb-2.png",
+      "bytes": 2666781,
+      "sha256": "3faf4126ae7233fc7b1506d3b578bf47d713ae418ce079b508da5b5e8bcd31a8",
+      "width": 778,
+      "height": 2022
+    }
+  ],
+  "appearance": {
+    "body": "body.png",
+    "aspect": 0.8104809763101221,
+    "photographic": true,
+    "hands": {
+      "left": {
+        "url": "limb-1.png",
+        "crop": [
+          98,
+          1490,
+          560,
+          488
+        ]
+      },
+      "right": {
+        "url": "limb-2.png",
+        "crop": [
+          133,
+          1490,
+          498,
+          482
+        ]
+      }
+    },
+    "forearms": {
+      "left": {
+        "url": "limb-1.png",
+        "crop": [
+          92,
+          15,
+          611,
+          1499
+        ]
+      },
+      "right": {
+        "url": "limb-2.png",
+        "crop": [
+          100,
+          15,
+          575,
+          1499
+        ]
+      }
+    },
+    "armProfile": {
+      "shoulderWidth": 48,
+      "wristWidth": 34,
+      "roundRoot": true
+    },
+    "limbFallbackColor": "#a7a5a1",
+    "handWidth": 46,
+    "handHeight": 40,
+    "shoulders": {
+      "left": {
+        "x": 0.27,
+        "y": 0.53
+      },
+      "right": {
+        "x": 0.7,
+        "y": 0.53
+      }
+    },
+    "eyes": {
+      "left": {
+        "x": 0.371,
+        "y": 0.219
+      },
+      "right": {
+        "x": 0.551,
+        "y": 0.219
+      }
+    },
+    "nose": {
+      "x": 0.465,
+      "y": 0.299
+    },
+    "mouth": {
+      "x": 0.465,
+      "y": 0.333
+    },
+    "chin": {
+      "x": 0.465,
+      "y": 0.366
+    },
+    "head": {
+      "x": 0.465,
+      "y": 0.24,
+      "rx": 0.27,
+      "ry": 0.23
+    },
+    "bodyZone": {
+      "x": 0.48,
+      "y": 0.65,
+      "rx": 0.38,
+      "ry": 0.26
+    },
+    "headPivot": {
+      "x": 0.465,
+      "y": 0.35
+    },
+    "blink": {
+      "w": 0.047,
+      "h": 0.028,
+      "y": 0.045
+    }
+  }
+}

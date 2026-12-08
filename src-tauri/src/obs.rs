@@ -462,6 +462,7 @@ fn write_response(
 
 #[derive(Debug, PartialEq, Eq)]
 enum ObsRouteDecision {
+    CharacterAsset { token: String, is_head: bool },
     WhaleModel { is_head: bool },
     Events { is_head: bool },
     State { is_head: bool },
@@ -581,6 +582,14 @@ fn parse_and_authorize_obs_request(
     let is_head = method == "HEAD";
     let clean_route = raw_path.split('?').next().unwrap_or("/");
 
+    if let Some(token) = clean_route.strip_prefix("/character-assets/") {
+        if !has_valid_obs_token(raw_path, header_token.as_deref(), session_token) {
+            write_response(stream,"403 Forbidden","text/plain; charset=utf-8","no-store",b"Forbidden");
+            return None;
+        }
+        return Some(ObsRouteDecision::CharacterAsset { token: token.to_string(), is_head });
+    }
+
     if clean_route == "/obs/models/blue-fat-fish.glb" {
         if !has_valid_obs_token(raw_path, header_token.as_deref(), session_token) {
             write_response(
@@ -648,6 +657,12 @@ fn handle_connection(
     };
 
     match decision {
+        ObsRouteDecision::CharacterAsset { token, is_head } => {
+            let bytes = crate::character_library::read_asset(&token);
+            let status = if bytes.is_ok() { "200 OK" } else { "404 Not Found" };
+            let bytes = bytes.unwrap_or_default();
+            write_response_with_headers(&mut stream,status,"image/png","no-store","",bytes.len(),if is_head {b""} else {&bytes});
+        }
         ObsRouteDecision::WhaleModel { is_head } => {
             let bytes = local_whale_bytes(app);
             let status = if bytes.is_some() { "200 OK" } else { "404 Not Found" };

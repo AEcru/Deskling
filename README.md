@@ -36,10 +36,10 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 ## 下载与开始
 
 1. 从 [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest) 或 [Gitee 国内镜像](https://gitee.com/aecru/deskling/releases) 下载 `Deskling_*_x64-setup.exe` 并安装。日常桌宠、计数和提醒功能无需配置 AI 账号。
-2. 右键桌宠打开设置，在「外观」选择伙伴、大小与透明度。顶部语言菜单支持九种界面语言。
+2. 右键桌宠打开设置，在「外观」选择大小与透明度。新资料目录默认只有 **阿木木AEcru**；在「角色库」输入编号（如 `aecru/lucky`）再手动添加其他伙伴。已有用户升级保留原角色。顶部语言菜单支持九种界面语言。
 3. 在「互动」开启侧边信息栏，再到「通知」设置下班时间或新增一条提醒。让应用保持运行，桌边的伙伴就能到点提醒你。
 
-**当前稳定版：5.1.20 · Windows x64。** Windows 使用独立资料目录 `%APPDATA%/Deskling`，可与 KuroCat 并存。安装包尚未做 Authenticode 签名。macOS、Linux 与 Android 保留上游代码，尚未完成与 Windows 同范围的 Deskling 新功能实机验证。
+**当前稳定版：5.2.0 · Windows x64。** Windows 使用独立资料目录 `%APPDATA%/Deskling`，可与 KuroCat 并存。安装包尚未做 Authenticode 签名。macOS、Linux 与 Android 保留上游代码，尚未完成与 Windows 同范围的 Deskling 新功能实机验证。
 
 ## 选一个合眼缘的伙伴
 
@@ -55,6 +55,8 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 这里展示的是透明身体原画，运行时会配合独立手部、键盘和鼠标绘制。另有 **阿木木AEcru** 人物角色，以及上游经典猫咪等可选形象。原生猫咪支持对应的 3D / 2D 绘制；新增分层角色采用立体风格的 2D 动画，各角色可用装扮与设备选项以设置页为准。
 
 **5.1.20 新伙伴：[lucky · 银灰虎斑](src/assets/lucky-tabby/body.png)**，保留银灰黑纹、黄绿色眼睛和白色趾尖，使用独立前肢参与键鼠互动。[资源与实际生成提示词](docs/lucky-tabby-assets.json) · [发布说明](docs/releases/v5.1.20.md)
+
+新安装不会自动加入画廊中的其他形象。打开「外观 → 角色库」输入编号，导入后再切换；后续角色包可独立更新，无需为每个新角色升级 EXE。[全部编号与使用说明](docs/character-library.md) · [制作与发布角色包](docs/character-package-authoring.md)
 
 想换成你自己、原创人物或有授权的宠物形象？[直接复制角色创建提示词 ↓](#把你的角色带到桌面上)
 
@@ -141,25 +143,28 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 
 ```text
 请在 Deskling 中新增一个可选的 2D 分层角色，保留已有角色与设置。
-角色 ID：[唯一小写短横线 ID]
+角色编号：[作者/角色，例如 artist/silver-cat，唯一且后续版本沿用]
 中英文名称：[名称]
 形象与姿态：[人物/动物、脸、服饰或毛色、比例、坐姿、非对称特征]
 参考图与公开使用权限：[附件、来源与许可]
 目标平台与缩放：[例如 Windows，100% 和 150%]
 
-先阅读 docs/create-character.zh-CN.md、docs/coding-buddy-assets.json，
+先阅读 docs/character-package-authoring.md、docs/create-character.zh-CN.md、docs/coding-buddy-assets.json，
 以及 src/illustratedCharacters.ts 的现有配置；动物可参考白白的分层资源。
 制作同一风格、光线和构图的真实透明 PNG：定稿、去掉设备与下前肢的
 身体（保留坐姿身体与后腿）、可独立移动的手/爪/前肢、角色头像；非对称特征分别提供左右资源。
 记录原图、实际生图提示词、尺寸、裁剪与公开权限，检查浅深背景透明边缘。
 
-使用稳定新 ID 注册原生/网页角色列表、头像与九语言名称，按角色配置
+制作 layered-2d-v1 独立角色包配置，提供名称翻译和真实资源许可；不要修改内置角色注册表，
+不要将未来新角色默认加入 EXE。按角色配置
 眼睛、肩膀、手腕、身体边界和动作能力。复用实时键鼠、程序化手臂与拖动命中，
 按角色能力校准输入、待机、情绪升级与冷却，尊重暂停、隐私和穿透规则。
 同步信息栏和支持的直播入口，预览动作不得增加统计或消耗成长点。
 
-运行前端和相关原生构建，实测切换、落手、抓鼠标、手臂拖动、情绪、
+用 scripts/character-pack.mjs build 生成角色版本目录和索引，执行 verify 和正式校验。
+在支持角色库的客户端输入编号导入，实测切换、落手、抓鼠标、手臂拖动、情绪、
 信息栏避让与多种缩放。保存干净截图与来源说明，列明未验证的平台和行为。
+有明确发布授权时再同步 GitHub/Gitee 角色目录；本流程不需要为新角色重新发布 EXE。
 ```
 
 ## 开发与共创

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/real-tabby",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "real-tabby",
+  "name": "写实狸花",
+  "names": {
+    "de-DE": "Realistische Tigerkatze",
+    "en-US": "Real Tabby",
+    "es-ES": "Atigrado realista",
+    "ja-JP": "リアルなキジトラ",
+    "ko-KR": "사실적인 태비",
+    "pt-BR": "Gato rajado realista",
+    "ru-RU": "Реалистичный табби",
+    "zh-CN": "写实狸花",
+    "zh-TW": "寫實狸花"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

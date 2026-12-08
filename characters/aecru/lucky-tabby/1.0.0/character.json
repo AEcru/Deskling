@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/lucky-tabby",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "lucky-tabby",
+  "name": "lucky",
+  "names": {
+    "de-DE": "lucky",
+    "en-US": "lucky",
+    "es-ES": "lucky",
+    "ja-JP": "lucky",
+    "ko-KR": "lucky",
+    "pt-BR": "lucky",
+    "ru-RU": "lucky",
+    "zh-CN": "lucky",
+    "zh-TW": "lucky"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

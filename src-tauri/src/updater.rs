@@ -10,7 +10,6 @@ mod sources;
 use sources::{select_asset, trusted_windows_asset};
 #[cfg(test)]
 use sources::{GhAsset, GhRelease};
-#[cfg(any(windows, test))]
 mod sha256;
 #[cfg(any(windows, test))]
 use sha256::Sha256;
@@ -324,6 +323,47 @@ fn emit_progress(
 
 pub(crate) fn report_install_error(app: &AppHandle, message: &str) {
     emit_progress(app, "error", message, None);
+}
+
+/// Bounded data-only downloads for the curated character catalog. No credentials are sent.
+pub(crate) fn library_download(url: &str, limit: usize, mut progress: impl FnMut(usize)) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    let started=std::time::Instant::now();
+    #[cfg(windows)]
+    winhttp_client::get_stream(url, "Deskling-Character-Library/1", None, 10_000, |chunk| {
+        if started.elapsed().as_secs()>=45 { return Err("download-timeout".into()); }
+        if bytes.len().saturating_add(chunk.len()) > limit { return Err("download-limit".into()); }
+        bytes.extend_from_slice(chunk);
+        progress(bytes.len());
+        Ok(())
+    })?;
+    #[cfg(not(windows))]
+    {
+        use std::io::Read;
+        use std::process::{Command, Stdio};
+        let mut child = Command::new("curl").args(["--fail", "--silent", "--show-error", "--location", "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "10", "--max-time", "45", url])
+            .stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|_| "network-unavailable")?;
+        let mut stdout = child.stdout.take().ok_or("network-unavailable")?;
+        let result = (|| {
+            let mut buf = [0u8; 32 * 1024];
+            loop {
+                let n = stdout.read(&mut buf).map_err(|_| "download-failed")?;
+                if n == 0 { break; }
+                if bytes.len().saturating_add(n) > limit { return Err("download-limit"); }
+                bytes.extend_from_slice(&buf[..n]);progress(bytes.len());
+            }
+            Ok(())
+        })();
+        if result.is_err() { let _ = child.kill(); }
+        let status = child.wait().map_err(|_| "download-failed")?;
+        result.map_err(str::to_string)?;
+        if !status.success() { return Err("download-failed".into()); }
+    }
+    Ok(bytes)
+}
+
+pub(crate) fn library_sha256(bytes: &[u8]) -> String {
+    let mut hash = sha256::Sha256::new();hash.update(bytes);hash.finish_hex()
 }
 
 pub fn request_update_check(app: AppHandle) {

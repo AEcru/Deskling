@@ -36,10 +36,10 @@ The GIF comes from an actual runtime recording. Click the left image for the [or
 ## Download and start
 
 1. Download `Deskling_*_x64-setup.exe` from [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest) or [Gitee](https://gitee.com/aecru/deskling/releases). Everyday companion, counting and reminder features do not require an AI account.
-2. Right-click the companion to open settings. Choose a character, size and opacity in **Appearance**; the language menu offers nine interface languages.
+2. Right-click the companion to open settings. New profiles start with **AEcru Coding Buddy only**. In **Appearance → Character library**, enter a code such as `aecru/lucky` to import another companion. Existing profiles keep their previous characters. Adjust size and opacity in Appearance; nine interface languages are available.
 3. Enable the side information panel in **Interaction**, then set your workday time or create a reminder in **Notifications**. Keep the app running to receive reminders.
 
-**Stable release: 5.1.20 · Windows x64.** Windows uses an independent `%APPDATA%/Deskling` profile and can coexist with KuroCat. Installers are not Authenticode-signed. Upstream macOS, Linux and Android code is retained; Deskling additions have not received the same real-device validation as Windows.
+**Stable release: 5.2.0 · Windows x64.** Windows uses an independent `%APPDATA%/Deskling` profile and can coexist with KuroCat. Installers are not Authenticode-signed. Upstream macOS, Linux and Android code is retained; Deskling additions have not received the same real-device validation as Windows.
 
 ## Choose your companion
 
@@ -55,6 +55,8 @@ The GIF comes from an actual runtime recording. Click the left image for the [or
 These are transparent body assets; the running companion adds independent hands or paws, keyboard and mouse rendering. **AEcru Coding Buddy** (阿木木AEcru) and the upstream classic characters are also available. Native cats support their applicable 3D / 2D modes; layered additions use 2D animation with dimensional artwork. Accessories and device options depend on each character's capabilities.
 
 **New in 5.1.20: [lucky, the silver tabby](src/assets/lucky-tabby/body.png).** Silver-gray and black markings, yellow-green eyes and white toe tips, with independent forelimbs for keyboard and mouse interaction. [Assets and actual prompts](docs/lucky-tabby-assets.json) · [Release notes](docs/releases/v5.1.20.md)
+
+Other gallery characters require manual import on fresh profiles. Character packs can be published and updated independently of the EXE; installing an app update does not add new characters. [Codes and library guide (Chinese)](docs/character-library.md) · [Package authoring and publishing (Chinese)](docs/character-package-authoring.md)
 
 Want your own original character or an authorized pet reference? [Copy the character creation prompt ↓](#bring-your-own-character-to-the-desktop)
 
@@ -141,29 +143,32 @@ Replace the brackets, attach a reference you are allowed to use, and send the en
 
 ```text
 Add a selectable layered 2D companion to Deskling. Keep existing characters and settings.
-Stable kebab-case ID: [unique ID]
+Unique character code: [owner/slug, for example artist/silver-cat; retain it for updates]
 Chinese / English names: [names]
 Identity and pose: [human/animal, face, clothes/fur, proportions, seated pose, asymmetry]
 Reference and redistribution rights: [attachment, source and license]
 Target platform and scale: [for example Windows, 100% and 150%]
 
-Read docs/create-character.md, docs/coding-buddy-assets.json, and the current
+Read docs/character-package-authoring.md, docs/create-character.md, docs/coding-buddy-assets.json, and the current
 src/illustratedCharacters.ts configuration. Use Baibai's layers as an animal example.
 Prepare matching true-alpha PNGs: approved art, body without props, hands/paws and
 lower forearms/forelegs, independent limb layers, and a picker portrait. Preserve
 the seated body and legs. Keep asymmetrical sides distinct.
 Record actual prompts, sources, sizes, crops and rights; inspect light/dark alpha edges.
 
-Register a new stable ID in native/web lists, portrait mappings and nine locale names.
+Create a layered-2d-v1 package configuration with localized names and actual asset rights.
+Do not modify built-in registration lists or include future characters in the EXE by default.
 Configure eye, shoulder, wrist and body anchors and character-specific capabilities.
 Reuse real-time input, procedural arms and drawn drag hit areas. Calibrate keyboard
 and mouse contact, idle reactions and supported mood/cooldown behavior. Respect
 pause, privacy and click-through. Sync supported HUD/capture paths. Previews must
 not add keystroke counts or spend points.
 
-Build frontend and native targets. Verify switching, contact, mouse grip, arm dragging,
+Run scripts/character-pack.mjs build, verify and the formal package checks. Import by code
+in a supported client. Verify switching, contact, mouse grip, arm dragging,
 moods, HUD placement and scaling. Save clean screenshots and provenance; state
-which platforms and interactions remain unverified.
+which platforms and interactions remain unverified. Publish the package directory to GitHub/Gitee
+only when authorized. New character packs do not require an EXE release.
 ```
 
 ## Build and contribute

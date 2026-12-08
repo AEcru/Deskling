@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/cocoa-puppy",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "cocoa-puppy",
+  "name": "可可小狗",
+  "names": {
+    "de-DE": "Kakao-Welpe",
+    "en-US": "Cocoa Puppy",
+    "es-ES": "Cachorro Cacao",
+    "ja-JP": "ココアパピー",
+    "ko-KR": "코코아 퍼피",
+    "pt-BR": "Filhote Cacau",
+    "ru-RU": "Щенок Какао",
+    "zh-CN": "可可小狗",
+    "zh-TW": "可可小狗"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

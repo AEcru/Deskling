@@ -47,6 +47,7 @@ export interface CatContourResolved {
 }
 
 export interface CatSkinConfig {
+  characterPack?: import('./importedCharacterRegistry').CharacterPack | null;
   id: string;
   name: string;
   emoji?: string;

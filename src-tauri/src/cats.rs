@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub fn is_illustrated_companion(id: &str) -> bool {
-    matches!(id, "coding-buddy" | "real-tabby" | "cocoa-puppy" | "fantuan-golden" | "baibai-white" | "lucky-tabby")
+    matches!(id, "coding-buddy" | "real-tabby" | "cocoa-puppy" | "fantuan-golden" | "baibai-white" | "lucky-tabby") || crate::character_library::contains(id)
 }
 
 pub fn supports_cat_features(id: &str) -> bool {
@@ -40,6 +40,8 @@ fn default_opacity() -> f64 {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CatSkinConfig {
+    #[serde(skip_deserializing, skip_serializing_if = "Option::is_none")]
+    pub character_pack: Option<serde_json::Value>,
     pub id: String,
     pub name: String,
     #[serde(default)]
@@ -628,6 +630,7 @@ pub fn load_custom_cats() -> Vec<CatSkinConfig> {
 }
 
 pub fn save_custom_cats(cats: &[CatSkinConfig]) -> Result<(), String> {
+    crate::character_library::initialize()?;
     static NEXT_WRITE: AtomicUsize = AtomicUsize::new(0);
     let path = cats_path();
     if let Some(parent) = path.parent() {
@@ -645,8 +648,10 @@ pub fn save_custom_cats(cats: &[CatSkinConfig]) -> Result<(), String> {
 
 pub fn all_cats() -> Vec<CatSkinConfig> {
     let mut list = builtin_cats();
+    list.retain(|cat| crate::character_library::builtin_visible(&cat.id));
     let custom = load_custom_cats();
     for mut c in custom {
+        if crate::character_library::contains(&c.id) {continue;}
         c.builtin = false;
         if let Some(existing) = list.iter_mut().find(|x| x.id == c.id) {
             // Mark overridden built-in entries as customized (`builtin = false`) so both 2D & 3D
@@ -657,6 +662,7 @@ pub fn all_cats() -> Vec<CatSkinConfig> {
             list.push(c);
         }
     }
+    list.extend(crate::character_library::cats());
     list
 }
 
@@ -948,6 +954,7 @@ pub fn sanitize_and_validate_cat(cat: &mut CatSkinConfig) -> Result<(), String> 
 }
 
 pub fn upsert_custom_cat(mut cat: CatSkinConfig) -> Result<CatSkinConfig, String> {
+    if sanitize_cat_id(&cat.id).starts_with("pkg-") && !load_custom_cats().iter().any(|old|old.id==sanitize_cat_id(&cat.id)) { return Err("package-id-reserved".into()); }
     sanitize_and_validate_cat(&mut cat)?;
 
     let mut custom = load_custom_cats();
@@ -987,6 +994,7 @@ pub fn patch_custom_cat(
 }
 
 pub fn delete_custom_cat(id: &str) -> Result<bool, String> {
+    if sanitize_cat_id(id).starts_with("pkg-") && !load_custom_cats().iter().any(|old|old.id==sanitize_cat_id(id)) { return Err("package-id-reserved".into()); }
     let clean_id = sanitize_cat_id(id);
     let mut custom = load_custom_cats();
     let before = custom.len();

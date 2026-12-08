@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "code": "aecru/fantuan-golden",
+  "version": "1.0.0",
+  "engine": "builtin-v1",
+  "builtinId": "fantuan-golden",
+  "name": "饭团·金渐层",
+  "names": {
+    "de-DE": "Fantuan · Golden Shaded",
+    "en-US": "Fantuan · Golden Shaded",
+    "es-ES": "Fantuan · Dorado sombreado",
+    "ja-JP": "ファントゥアン・ゴールデン",
+    "ko-KR": "판퇀 · 골든 셰이디드",
+    "pt-BR": "Fantuan · Dourado sombreado",
+    "ru-RU": "Фаньтуань · Золотой затушёванный",
+    "zh-CN": "饭团·金渐层",
+    "zh-TW": "飯糰·金漸層"
+  },
+  "author": "AEcru",
+  "license": "See repository LICENSE and character asset provenance",
+  "portrait": "",
+  "assets": [],
+  "appearance": null
+}

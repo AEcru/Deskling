@@ -1,4 +1,5 @@
 import type { CatSkinConfig } from './catSkins';
+import { importedPortrait } from './importedCharacterRegistry';
 import black from './assets/character-portraits/black.webp';
 import ragdoll from './assets/character-portraits/ragdoll.webp';
 import orange from './assets/character-portraits/orange-tabby.webp';
@@ -20,5 +21,5 @@ const portraits: Readonly<Record<string, string>> = {
 
 /** Custom skins can replace builtin IDs; their original icon remains the fallback. */
 export function characterPortrait(cat: CatSkinConfig): string | null {
-  return cat.builtin === false ? null : portraits[cat.id] ?? null;
+  return importedPortrait(cat.id) ?? (cat.builtin === false ? null : portraits[cat.id] ?? null);
 }

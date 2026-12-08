@@ -807,6 +807,7 @@ pub fn config_path() -> PathBuf {
 }
 
 pub fn load_settings() -> AppSettings {
+    if let Err(error) = crate::character_library::initialize() { eprintln!("[character-library] Profile initialization: {error}"); }
     let path = config_path();
     if let Ok(content) = fs::read_to_string(&path) {
         if let Ok(mut parsed) = serde_json::from_str::<AppSettings>(&content) {
@@ -839,10 +840,15 @@ pub fn load_settings() -> AppSettings {
             parsed.language = normalize_language(&parsed.language);
             parsed.pause_hotkey = normalize_pause_hotkey(&parsed.pause_hotkey);
             parsed.treat_flavor = normalize_treat_flavor(&parsed.treat_flavor);
+            if parsed.cat_breed.starts_with("pkg-") && !crate::cats::cat_exists(&parsed.cat_breed) {
+                parsed.cat_breed="coding-buddy".into();
+            }
             return parsed;
         }
     }
-    AppSettings::default()
+    let mut settings = AppSettings::default();
+    settings.cat_breed = crate::character_library::default_id().into();
+    settings
 }
 
 pub fn save_settings(settings: &AppSettings) {
@@ -850,6 +856,9 @@ pub fn save_settings(settings: &AppSettings) {
 }
 
 pub fn try_save_settings(settings: &AppSettings) -> std::io::Result<()> {
+    crate::character_library::initialize().map_err(std::io::Error::other)?;
+    let _transaction=crate::profile_lock::acquire().map_err(std::io::Error::other)?;
+    crate::character_library::validate_saved_selection(&settings.cat_breed).map_err(std::io::Error::other)?;
     static NEXT_WRITE: AtomicUsize = AtomicUsize::new(0);
     let path = config_path();
     if let Some(parent) = path.parent() {

@@ -15,6 +15,7 @@ import {
 } from './agentCompanion';
 import { applyPetInteraction, type PetInteractionEvent } from './petInteraction';
 import { DEFAULT_BUILTIN_CATS, type CatSkinConfig } from './catSkins';
+import { syncImportedCharacters } from './importedCharacterRegistry';
 import {
   buildNameTagConfigForCat,
   isNameTagMaterial,
@@ -249,7 +250,7 @@ const tauriInitPromise = new Promise<void>((resolve) => {
   resolveTauriInit = resolve;
 });
 
-let catList: CatSkinConfig[] = [...DEFAULT_BUILTIN_CATS];
+let catList: CatSkinConfig[] = DEFAULT_BUILTIN_CATS.filter(cat => cat.id === 'coding-buddy');
 let resolvedObsLocale: string | null = null;
 let currentSettings: ObsAppSettings = {
   scale: 1,
@@ -499,6 +500,7 @@ function syncObs3D(
 }
 
 function applyState(): void {
+  syncImportedCharacters(catList);
   const breedId = overrideBreed || currentSettings.catBreed || 'black';
   const activeCat = catList.find((c) => c.id === breedId) ?? catList[0];
   const layout: KeyboardLayoutId =

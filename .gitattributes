@@ -1,0 +1,2 @@
+# Package hashes bind exact bytes; Windows checkout must not convert line endings.
+characters/** -text

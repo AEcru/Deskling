@@ -2,6 +2,8 @@
 
 mod bubble_headroom;
 mod cats;
+mod character_library;
+mod profile_lock;
 mod companion_hooks;
 mod config;
 mod game_detect;
@@ -1840,10 +1842,11 @@ async fn update_settings(app: AppHandle, mut patch: AppSettings) -> Result<AppSe
         patch.opacity = config::normalize_opacity(patch.opacity);
         patch.sound_volume = config::normalize_sound_volume(patch.sound_volume);
         let clean_breed = sanitize_cat_id(&patch.cat_breed);
-        patch.cat_breed = if cat_exists(&clean_breed) {
+        let selection_changed=state.settings.lock().unwrap().cat_breed!=clean_breed;
+        patch.cat_breed = if cat_exists(&clean_breed) && (!selection_changed || character_library::selection_healthy(&clean_breed)) {
             clean_breed
         } else {
-            "black".to_string()
+            character_library::default_id().to_string()
         };
         if patch.mcp_port == 0 {
             patch.mcp_port = config::default_mcp_port();
@@ -1981,10 +1984,12 @@ async fn update_settings(app: AppHandle, mut patch: AppSettings) -> Result<AppSe
                     patch.y = s.y;
                 }
             }
+            if !cat_exists(&patch.cat_breed) {patch.cat_breed=character_library::default_id().into();}
+            config::try_save_settings(&patch).map_err(|_|"write-failed".to_string())?;
             *s = patch.clone();
             s.clone()
         };
-        save_settings(&to_save);
+        let _=to_save;
 
         let live_needs_sync = patch.live_capture_enabled != prev_live_enabled
             || (patch.live_capture_enabled && patch.keyboard_layout != prev_layout)
@@ -2006,10 +2011,10 @@ async fn update_settings(app: AppHandle, mut patch: AppSettings) -> Result<AppSe
         if size_changed {
             reposition_context_menu_if_open(&app);
         }
-        patch
+        Ok::<_,String>(patch)
     })
     .await
-    .map_err(|e| e.to_string())
+    .map_err(|e| e.to_string())?
 }
 
 pub(crate) fn apply_autostart_and_sync(
@@ -4849,16 +4854,13 @@ async fn quit_app(app: AppHandle) {
 pub fn apply_breed_and_save(app: &AppHandle, breed: &str) {
     handover_stage::cancel(app);
     let clean = sanitize_cat_id(breed);
-    let normalized = if cat_exists(&clean) {
-        clean
-    } else {
-        "black".to_string()
-    };
     let state = app.state::<AppState>();
     let updated = {
         let mut s = state.settings.lock().unwrap();
-        s.cat_breed = normalized;
-        save_settings(&s);
+        let mut next=s.clone();
+        next.cat_breed=if cat_exists(&clean) && character_library::selection_healthy(&clean){clean}else{character_library::default_id().into()};
+        if config::try_save_settings(&next).is_err(){eprintln!("[character-library] Could not persist character selection");return;}
+        *s=next;
         s.clone()
     };
     let _ = app.emit("kuro-settings", updated);
@@ -9534,6 +9536,7 @@ pub fn run() {
     let paused_for_setup = paused_guard.clone();
 
     let run_result = tauri::Builder::default()
+        .register_uri_scheme_protocol("deskling-character", |_context, request| character_library::protocol_response(request))
         .manage(handover_stage::HandoverStage::default())
         .manage(bubble_headroom::BubbleHeadroom::default())
         .manage(AppState {
@@ -10032,6 +10035,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            character_library::commands::get_character_library,
+            character_library::commands::import_character_package,
+            character_library::commands::remove_character_package,
+            character_library::commands::use_character_package,
             pregnancy::get_pregnancy_state,
             notices::get_notices,
             notices::change_notice,
