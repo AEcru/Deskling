@@ -39,7 +39,7 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 2. 右键桌宠打开设置，在「外观」选择伙伴、大小与透明度。顶部语言菜单支持九种界面语言。
 3. 在「互动」开启侧边信息栏，再到「通知」设置下班时间或新增一条提醒。让应用保持运行，桌边的伙伴就能到点提醒你。
 
-**当前稳定版：5.1.19 · Windows x64。** Windows 使用独立资料目录 `%APPDATA%/Deskling`，可与 KuroCat 并存。安装包尚未做 Authenticode 签名。macOS、Linux 与 Android 保留上游代码，尚未完成与 Windows 同范围的 Deskling 新功能实机验证。
+**当前稳定版：5.1.20 · Windows x64。** Windows 使用独立资料目录 `%APPDATA%/Deskling`，可与 KuroCat 并存。安装包尚未做 Authenticode 签名。macOS、Linux 与 Android 保留上游代码，尚未完成与 Windows 同范围的 Deskling 新功能实机验证。
 
 ## 选一个合眼缘的伙伴
 
@@ -53,6 +53,8 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 </table>
 
 这里展示的是透明身体原画，运行时会配合独立手部、键盘和鼠标绘制。另有 **阿木木AEcru** 人物角色，以及上游经典猫咪等可选形象。原生猫咪支持对应的 3D / 2D 绘制；新增分层角色采用立体风格的 2D 动画，各角色可用装扮与设备选项以设置页为准。
+
+**5.1.20 新伙伴：[lucky · 银灰虎斑](src/assets/lucky-tabby/body.png)**，保留银灰黑纹、黄绿色眼睛和白色趾尖，使用独立前肢参与键鼠互动。[资源与实际生成提示词](docs/lucky-tabby-assets.json) · [发布说明](docs/releases/v5.1.20.md)
 
 想换成你自己、原创人物或有授权的宠物形象？[直接复制角色创建提示词 ↓](#把你的角色带到桌面上)
 

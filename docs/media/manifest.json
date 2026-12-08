@@ -2,6 +2,7 @@
   "description": "Preserved design, runtime and generation materials. Local-only desktop/reference originals are archived separately and excluded from this public inventory.",
   "fileCount": 143,
   "files": [
+    {"path":"docs/media/readme/deskling-banner.svg","kind":"readme-brand-vector","bytes":3461,"sha256":"974eac30071830d308346b79f3ff0af12358e6e4cab075be3d10da5a08e781a4"},
     {"path":"docs/baibai-white-assets.json","kind":"asset-provenance","bytes":5489,"sha256":"83faadbacc9133c1be5db4014510d8ce93ebc2b894ad78397644793b53ae5f47"},
     {"path":"docs/coding-buddy-assets.json","kind":"asset-provenance","bytes":3230,"sha256":"3efb02a58dc64b0b36a9af80fd833449c548f1914a92e0f445f373338abecff2"},
     {"path":"docs/design/graphite/appearance.png","kind":"design-prototype","bytes":1602763,"sha256":"46205014eb1f728ace4cffefeeee57eae30da4be06758de859e760b4b0c4ce18","width":882,"height":1783,"frames":1},
@@ -93,7 +94,6 @@
     {"path":"docs/media/notification-ui/full-notification.png","kind":"synthetic-ui-qa","bytes":18378,"sha256":"68251189aab09451e7dfc4c31c7d0c88072e4b57f3a671db7523192bbb548d34","width":640,"height":280,"frames":1},
     {"path":"docs/media/notification-ui/update-dismiss.png","kind":"synthetic-ui-qa","bytes":7996,"sha256":"f8608c6f573a390cb6b9b32d2bf4094400ce5ee5c6d465293917be844e872f3a","width":360,"height":180,"frames":1},
     {"path":"docs/media/notification-ui/update-progress.png","kind":"synthetic-ui-qa","bytes":27449,"sha256":"64ab5fb28b578801722220ef27993220feb2d8cefdc49bdc92a6cbf1c7c00388","width":320,"height":720,"frames":1},
-    {"path":"docs/media/readme/deskling-banner.svg","kind":"readme-brand-vector","bytes":3461,"sha256":"974eac30071830d308346b79f3ff0af12358e6e4cab075be3d10da5a08e781a4"},
     {"path":"docs/media/readme/languages.svg","kind":"readme-vector-icon","bytes":627,"sha256":"07b58632610b70deac67d3f3f26afd034a1ecfa07242a7079029d720a090ff9d"},
     {"path":"docs/media/readme/license.svg","kind":"readme-vector-icon","bytes":568,"sha256":"22734edf65b0473e10a3e7fb5d529d395cf5537edf92a41a182c69dafef2c5c0"},
     {"path":"docs/media/readme/play.svg","kind":"readme-vector-icon","bytes":243,"sha256":"a28b3ad78a85d864d51954333e5b18ad67aa9ec6ac49065eb344ae05d24bb591"},

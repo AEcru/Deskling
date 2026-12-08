@@ -39,7 +39,7 @@ The GIF comes from an actual runtime recording. Click the left image for the [or
 2. Right-click the companion to open settings. Choose a character, size and opacity in **Appearance**; the language menu offers nine interface languages.
 3. Enable the side information panel in **Interaction**, then set your workday time or create a reminder in **Notifications**. Keep the app running to receive reminders.
 
-**Stable release: 5.1.19 · Windows x64.** Windows uses an independent `%APPDATA%/Deskling` profile and can coexist with KuroCat. Installers are not Authenticode-signed. Upstream macOS, Linux and Android code is retained; Deskling additions have not received the same real-device validation as Windows.
+**Stable release: 5.1.20 · Windows x64.** Windows uses an independent `%APPDATA%/Deskling` profile and can coexist with KuroCat. Installers are not Authenticode-signed. Upstream macOS, Linux and Android code is retained; Deskling additions have not received the same real-device validation as Windows.
 
 ## Choose your companion
 
@@ -53,6 +53,8 @@ The GIF comes from an actual runtime recording. Click the left image for the [or
 </table>
 
 These are transparent body assets; the running companion adds independent hands or paws, keyboard and mouse rendering. **AEcru Coding Buddy** (阿木木AEcru) and the upstream classic characters are also available. Native cats support their applicable 3D / 2D modes; layered additions use 2D animation with dimensional artwork. Accessories and device options depend on each character's capabilities.
+
+**New in 5.1.20: [lucky, the silver tabby](src/assets/lucky-tabby/body.png).** Silver-gray and black markings, yellow-green eyes and white toe tips, with independent forelimbs for keyboard and mouse interaction. [Assets and actual prompts](docs/lucky-tabby-assets.json) · [Release notes](docs/releases/v5.1.20.md)
 
 Want your own original character or an authorized pet reference? [Copy the character creation prompt ↓](#bring-your-own-character-to-the-desktop)
 
