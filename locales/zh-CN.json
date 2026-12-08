@@ -288,6 +288,8 @@
     "downloading_version": "正在下载 v{ver}",
     "verifying_package": "正在校验更新包…",
     "installing_restart": "正在安装，即将重启…",
+    "btn_dismiss_version": "不再提示",
+    "dismiss_version_hint": "不再提醒此版本，仍可在设置中手动检查更新",
     "btn_install": "立即更新",
     "btn_open": "打开发布页",
     "btn_unlock": "解锁",

@@ -288,6 +288,8 @@
     "downloading_version": "v{ver} をダウンロード中",
     "verifying_package": "更新ファイルを検証中…",
     "installing_restart": "インストール中、まもなく再起動…",
+    "btn_dismiss_version": "この版をスキップ",
+    "dismiss_version_hint": "このバージョンの通知を停止します。設定から更新を確認できます",
     "btn_install": "今すぐ更新",
     "btn_open": "リリースを開く",
     "btn_unlock": "解除",

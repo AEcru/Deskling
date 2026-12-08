@@ -288,6 +288,8 @@
     "downloading_version": "Downloading v{ver}",
     "verifying_package": "Verifying the update…",
     "installing_restart": "Installing, restarting shortly…",
+    "btn_dismiss_version": "Skip version",
+    "dismiss_version_hint": "Stop reminders for this version; check for updates manually in Settings",
     "btn_install": "Update Now",
     "btn_open": "Open Release",
     "btn_unlock": "Unlock",

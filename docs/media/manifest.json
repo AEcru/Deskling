@@ -1,7 +1,9 @@
 {
   "description": "Preserved design, runtime and generation materials. Local-only desktop/reference originals are archived separately and excluded from this public inventory.",
-  "fileCount": 137,
+  "fileCount": 139,
   "files": [
+    {"path":"docs/media/readme/deskling-banner.svg","kind":"readme-brand-vector","bytes":3461,"sha256":"974eac30071830d308346b79f3ff0af12358e6e4cab075be3d10da5a08e781a4"},
+    {"path":"docs/media/notification-ui/update-dismiss.png","kind":"synthetic-ui-qa","bytes":7996,"sha256":"f8608c6f573a390cb6b9b32d2bf4094400ce5ee5c6d465293917be844e872f3a","width":360,"height":180,"frames":1},
     {"path":"docs/media/notification-ui/custom-reminders.png","kind":"synthetic-ui-qa","bytes":26125,"sha256":"b49d64f66b88235afd5e4920c9afb06b8c7104f61f8c1e2a8240184ec9861d52","width":440,"height":800,"frames":1},
     {"path":"docs/media/notification-ui/full-notification.png","kind":"synthetic-ui-qa","bytes":18378,"sha256":"68251189aab09451e7dfc4c31c7d0c88072e4b57f3a671db7523192bbb548d34","width":640,"height":280,"frames":1},
     {"path":"docs/media/notification-ui/update-progress.png","kind":"synthetic-ui-qa","bytes":27449,"sha256":"64ab5fb28b578801722220ef27993220feb2d8cefdc49bdc92a6cbf1c7c00388","width":320,"height":720,"frames":1},

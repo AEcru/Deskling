@@ -288,6 +288,8 @@
     "downloading_version": "v{ver} 다운로드 중",
     "verifying_package": "업데이트 파일 확인 중…",
     "installing_restart": "설치 중, 곧 다시 시작합니다…",
+    "btn_dismiss_version": "이 버전 건너뛰기",
+    "dismiss_version_hint": "이 버전의 알림을 끕니다. 설정에서 직접 업데이트를 확인할 수 있습니다",
     "btn_install": "지금 업데이트",
     "btn_open": "릴리스 열기",
     "btn_unlock": "잠금 해제",

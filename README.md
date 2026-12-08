@@ -1,91 +1,168 @@
-Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次开发。感谢原项目提供桌宠引擎、键鼠反馈与原生窗口能力；保留上游 Git 历史、版权声明及 MIT 许可。
+Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次开发。感谢上游提供桌宠引擎、键鼠反馈与原生窗口能力；保留上游 Git 历史、版权声明与 MIT 许可。
+
+<p align="center"><img src="docs/media/readme/deskling-banner.svg" width="100%" alt="Deskling — 敲键盘时，有个小伙伴陪着你"></p>
+
+<h1 align="center">让桌面，多一点陪伴。</h1>
+<p align="center">敲键盘，它跟着忙；停下来，一起休息。<br><strong>会回应你的桌面伙伴，也是记得下班、专注和日常小事的提醒搭子。</strong></p>
 
 <p align="center">
-  <img src="src/assets/coding-buddy.png" width="72" alt="Deskling Coding Buddy">
-</p>
-<h1 align="center">Deskling</h1>
-<p align="center">
-  <strong>敲键盘时，有个小伙伴陪着你。</strong><br>
-  <sub>开源桌面伙伴 · 键鼠互动 · 三级情绪 · 下班与专注提醒</sub>
+  <a href="https://github.com/AEcru/Deskling/releases/latest"><strong>下载 Windows 版</strong></a> &nbsp; / &nbsp;
+  <a href="https://gitee.com/aecru/deskling/releases"><strong>国内下载 · Gitee</strong></a> &nbsp; / &nbsp;
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
 </p>
 <p align="center">
-  <a href="LICENSE"><img src="docs/media/readme/license.svg" height="30" alt="MIT license"></a>
-  <a href="docs/secondary-development.md"><img src="docs/media/readme/windows.svg" height="30" alt="Windows validated"></a>
-  <a href="docs/secondary-development.md"><img src="docs/media/readme/stack.svg" height="30" alt="Built with Tauri 2, Rust and TypeScript"></a>
-  <a href="#deskling-新增和改进了什么"><img src="docs/media/readme/languages.svg" height="30" alt="9 UI languages"></a>
+  <a href="LICENSE"><img src="docs/media/readme/license.svg" height="28" alt="MIT license"></a>
+  <a href="#下载与开始"><img src="docs/media/readme/windows.svg" height="28" alt="Windows verified"></a>
+  <a href="#开发与共创"><img src="docs/media/readme/stack.svg" height="28" alt="Tauri 2 / Rust / TypeScript"></a>
+  <a href="#功能地图"><img src="docs/media/readme/languages.svg" height="28" alt="9 interface languages"></a>
 </p>
-<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
-<p align="center"><img src="docs/media/readme/play.svg" width="16" height="16" alt=""> <a href="#实机演示">实机演示</a> &nbsp; · &nbsp; <img src="docs/media/readme/terminal.svg" width="16" height="16" alt=""> <a href="#从源码运行">源码运行</a> &nbsp; · &nbsp; <a href="#创建你自己的角色">创建自己的角色</a> &nbsp; · &nbsp; <a href="docs/media/README.md">素材库</a></p>
+<p align="center"><a href="#先看看它">实机演示</a> · <a href="#选一个合眼缘的伙伴">角色画廊</a> · <a href="#把提醒交给桌边的它">通知中心</a> · <a href="#给日常多一点照顾">孕妈模式</a> · <a href="#把你的角色带到桌面上">创建角色提示词</a></p>
 
-## 实机演示
+## 先看看它
 
 <table>
   <tr>
-    <td align="center" valign="middle" width="50%">
-      <a href="docs/media/showcase/deskling-demo-original.mp4"><img src="docs/media/showcase/deskling-demo.gif" width="316" alt="Deskling 实际运行：打字、冒烟、砸键盘与待机互动"></a>
-    </td>
-    <td align="center" valign="middle" width="50%">
-      <a href="docs/media/showcase/deskling-hero.png"><img src="docs/media/showcase/deskling-hero.png" width="316" alt="编程小伙伴与贴身信息栏的高清细节"></a>
-    </td>
+    <td align="center" width="50%"><a href="docs/media/showcase/deskling-demo-original.mp4"><img src="docs/media/showcase/deskling-demo.gif" width="316" alt="实际运行录屏：打字、鼠标互动、冒烟、砸键盘及待机"></a></td>
+    <td align="center" width="50%"><img src="docs/media/showcase/deskling-hero.png" width="316" alt="阿木木AEcru与人物旁的紧凑信息栏，透明背景"></td>
   </tr>
 </table>
 
-## 在桌面上怎么玩
+这段 GIF 来自实际运行录屏。点击左图可打开 [原始 MP4](docs/media/showcase/deskling-demo-original.mp4)，查看更清晰的动作细节。
 
-| 持续打字，人物会升温 | 休息一会儿，和伙伴钓鱼 | 在设置页管理提醒 |
-| :---: | :---: | :---: |
-| <img src="docs/media/showcase/coding-buddy-rage-transparent.gif" width="260" alt="真实动作：编程小伙伴冒烟、抬手、砸键盘，透明背景"> | <img src="docs/media/showcase/coding-buddy-fishing-cutout.png" width="240" alt="编程小伙伴戴着草帽坐在船上钓鱼"> | <img src="docs/design/graphite/qa/interaction-after.png" width="150" alt="实际互动设置页面：下班提醒、伙伴能量和按键统计"> |
-| 正常敲键 → 冒烟 → 砸键盘。停下后会逐渐冷却。 | 在「互动」打开钓鱼，进入桌面上的船和鱼竿场景。 | 设定下班时间、自定义名称或开始 25 分钟专注。 |
+| 一起忙 | 一起歇 | 记住重要的小事 |
+| --- | --- | --- |
+| 键鼠反馈、拖动互动、打字情绪升级。 | 待机动作、钓鱼、投喂和成长里程碑。 | 下班、专注、自定义循环提醒与日常照顾。 |
 
-## Deskling 新增和改进了什么
+## 下载与开始
 
-| 功能 | 实现与体验 |
+1. 从 [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest) 或 [Gitee 国内镜像](https://gitee.com/aecru/deskling/releases) 下载 `Deskling_*_x64-setup.exe` 并安装。日常桌宠、计数和提醒功能无需配置 AI 账号。
+2. 右键桌宠打开设置，在「外观」选择伙伴、大小与透明度。顶部语言菜单支持九种界面语言。
+3. 在「互动」开启侧边信息栏，再到「通知」设置下班时间或新增一条提醒。让应用保持运行，桌边的伙伴就能到点提醒你。
+
+**当前稳定版：5.1.19 · Windows x64。** Windows 使用独立资料目录 `%APPDATA%/Deskling`，可与 KuroCat 并存。安装包尚未做 Authenticode 签名。macOS、Linux 与 Android 保留上游代码，尚未完成与 Windows 同范围的 Deskling 新功能实机验证。
+
+## 选一个合眼缘的伙伴
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="src/assets/real-tabby/body.png" height="155" alt="写实狸花角色原画"><br><strong>写实狸花</strong><br>熟悉的毛茸茸</td>
+    <td align="center" width="25%"><img src="src/assets/cocoa-puppy/body.png" height="155" alt="可可小狗角色原画"><br><strong>可可小狗</strong><br>换个伙伴继续忙</td>
+    <td align="center" width="25%"><img src="src/assets/fantuan-golden/body.png" height="155" alt="饭团金渐层角色原画"><br><strong>饭团 · 金渐层</strong><br>圆乎乎的陪伴</td>
+    <td align="center" width="25%"><img src="src/assets/baibai-white/body.png" height="155" alt="白白异色瞳白猫角色原画"><br><strong>白白</strong><br>一蓝一绿的眼睛</td>
+  </tr>
+</table>
+
+这里展示的是透明身体原画，运行时会配合独立手部、键盘和鼠标绘制。另有 **阿木木AEcru** 人物角色，以及上游经典猫咪等可选形象。原生猫咪支持对应的 3D / 2D 绘制；新增分层角色采用立体风格的 2D 动画，各角色可用装扮与设备选项以设置页为准。
+
+想换成你自己、原创人物或有授权的宠物形象？[直接复制角色创建提示词 ↓](#把你的角色带到桌面上)
+
+## 打字有回应，休息也有小惊喜
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/media/showcase/coding-buddy-rage-transparent.gif" width="260" alt="阿木木AEcru打字升温、头顶冒烟和砸键盘的实际透明动作"></td>
+    <td align="center" width="50%"><img src="docs/media/showcase/coding-buddy-fishing-cutout.png" width="260" alt="人物在船上钓鱼的透明场景"></td>
+  </tr>
+</table>
+
+- **忙起来，会升温。** 阿木木AEcru支持正常打字 → 头顶冒烟 → 抬手砸键盘的三级反馈，停下来逐渐冷却；回车、退格、空格也有对应动作。
+- **拖到喜欢的位置。** 人物的手、袖子与身体沿实际绘制区域响应拖动，键鼠动作复用实时输入状态。各形象的表现随角色能力而不同。
+- **成长有记录。** 本次按键、累计按键、成长点和里程碑留在本地；成长点可补充伙伴能量。能量代表伙伴状态，和下班倒计时分别显示。
+- **试试不同节奏。** 在「互动」预览动作，或进入钓鱼和投喂场景。预览不会增加有效按键计数，也不会消耗成长点。
+
+## 把提醒交给桌边的它
+
+**外观 / 互动 / 通知 / 系统，四个 Tab 一行直达。** 提醒统一放进「通知」，分类默认收起，需要时再展开。
+
+| 板块 | 可以做什么 | 一个用法 |
+| --- | --- | --- |
+| 下班与专注 | 保存每日下班时间、自定义名称、开启 25 分钟专注。 | 设置一次下班时间，次日继续沿用本地安排。 |
+| 自定义通知 | 填标题、内容、开始日期和时间；支持修改、启停及删除确认。 | 每天下午休息，每周整理桌面，或每年提醒一个纪念日。 |
+| 孕妈与日常照顾 | 孕周档案、叶酸安排、真实预约、可选记录和频率控制。 | 用「刚吃完早餐」安排当天的早餐后提醒。 |
+
+**单次 / 每天 / 每周 / 每月 / 每年**，一套规则即可覆盖多数日常安排。每周跟随开始日期的星期；每月、每年遇到不存在的日期会跳过，例如非闰年的 2 月 29 日。使用本机时间，唤醒后只补当天待提醒，不堆积历史通知。
+
+5.1.18 的通知卡支持**悬停或键盘聚焦展开全文**。长标题和正文一起滚动，确认按钮保持可见；侧边空间不足时换到另一侧。平时信息栏轮换显示倒计时、累计按键、成长点与能量，到点后切换为提醒内容。
+
+提醒需要应用运行，并开启侧边信息栏；关机或退出后不会由系统服务补发。[通知完整说明](docs/notifications.md) · [5.1.18 交互改进与示例](docs/notification-ui-qa.md)
+
+## 给日常多一点照顾
+
+孕妈模式是可选的本地记录与提醒工具。在「通知 → 孕妈与日常照顾」配置后使用；不使用时保持关闭。
+
+| 关注的事 | Deskling 怎么帮忙 |
 | --- | --- |
-| **孕妈模式** | 孕周与预产期自动计算、早餐后叶酸提醒、生活提示与真实产检预约、自愿记录和本地备份；提示复用人物旁信息框。[使用与隐私说明](docs/pregnancy-mode.md) |
-| **编程小伙伴** | 透明身体、分离手部和独立前臂组成一个立体风格的 2D 角色。双手跟随实际键位与鼠标目标，袖口和手部也有独立的拖动命中。 |
-| **三级情绪和动作彩蛋** | 输入速度带来正常打字、持续冒烟、抬手砸键盘三档反馈。回车盖章、退格擦拭、空格跳跃，以及待机、里程碑、零食、提醒均有对应动作。可以从「互动 → 预览伙伴动作」直接试。 |
-| **成长点与伙伴能量** | 统计本次和累计有效按键，获得成长点并解锁里程碑奖励。成长点可以补充能量。成长功能保存汇总次数，不保存输入内容，预览动作不增加计数或消耗成长点。 |
-| **工作节奏** | 支持自定义下班提醒和 25 分钟专注。贴身信息栏间歇显示倒计时、累计按键、成长点与伙伴能量。优先贴右，空间不足时贴左，悬停行图标可以看说明。 |
-| **角色选择与设置** | 重做外观、互动、系统三页，增加独立猫咪头像、易读说明和高级连接分组，界面现有九种语言可切换。 |
-| **原生直播窗** | 编程小伙伴的情绪、成长动作预览和能量同步到原生直播窗，提供蓝、绿、品红幕布及本地化工具栏。HTTP OBS 源可接收打字反馈。 |
-| **角色创作流程** | 开放编程小伙伴的图层规格、素材来源、接入点和测试步骤，下面的提示词可用于制作独立角色。 |
+| 现在第几周了 | 输入末次月经与周期、已知预产期，或基准日期和已知孕周，自动估算并随自然日推进。 |
+| 早餐后的安排 | 默认早餐后 30 分钟提醒叶酸，可改间隔；支持实际早餐时间和「今天已服」，避免重复催促。 |
+| 预约与就诊准备 | 保存自己填写的产检时间、准备事项、陪同安排与问题清单。 |
+| 把生活记清楚 | 自愿记录三餐、饮水打卡、坚果、睡眠、心情和备注；提醒确认与真实打卡分开保存。 |
+| 少一点打扰 | 每日/时段上限、提醒间隔、免打扰、今日暂停、稍后与关闭某条提醒。 |
+| 留下自己的节奏 | 查看已有记录形成的周报，导出或导入本地备份，按需结束模式或清除资料。 |
 
-原猫咪与绘制模式、全局键鼠反馈、隐私保护、钓鱼与投喂机制、本地 MCP 和任务状态联动由 KuroCat 提供。Deskling 在这些能力上增加了人物、成长、提醒、侧栏、设置改版和直播动作同步。[查看上游项目](https://github.com/qianyiai/KuroCat)
+早餐后 30 分钟是**可调整的个人安排**，不是统一最佳服药时间。孕周与预产期是估算，需以医护意见校正；应用不提供诊断、剂量或治疗建议。界面支持九语言，生活提示正文提供中英文，其他语言回退英文。
 
-## 创建你自己的角色
+[孕妈模式指南](docs/pregnancy-mode.md) · [日常照顾完整清单](docs/pregnancy-mode-v3.md)
 
-把下方方括号替换成你的设定，附上有权使用的参考图，把整块复制给能访问 Deskling 源码的 AI 编码助手。
+## 更新，少操心一点
+
+| 你看到的 | 程序做的 |
+| --- | --- |
+| 发现新版本 | 同时检查 Deskling 的 GitHub 与 Gitee 正式发行版。 |
+| 正在识别最佳下载线路 | 对同一安装包的小段下载进行测速，选择当前可用线路。 |
+| 版本与下载进度 | 使用真实下载字节展示进度；失败时可切换一次经过核验的备用线路。 |
+| 校验、安装与重启 | 大小与 SHA-256 校验通过后，Windows 自动进入安装和重启流程。 |
+
+更新由你点击开始，不会悄悄替换程序。两仓库使用同一构建产物；新版进度界面从 **5.1.18 安装后**生效。从更早版本升级到它时，首次下载仍由旧版界面显示。更早的 5.1.10–5.1.12 用户需手动安装 5.1.13 或更高版本，才能使用 Gitee 更新兜底。
+
+**5.1.19 新增：**更新浮窗可选择「不再提示」，仅忽略当前版本并保存到本地；后续版本仍会提醒，也可在设置中手动检查更新。[更新机制与校验说明](docs/update-sources.md) · [发布记录](docs/releases/v5.1.19.md)
+
+## 功能地图
+
+| 想配置什么 | 去哪里 | 说明 |
+| --- | --- | --- |
+| 角色、大小、透明度、适用装扮 | 外观 | 不同角色的能力按需显示。 |
+| 成长、能量、动作预览、钓鱼与侧栏 | 互动 | 日常玩法和显示开关。 |
+| 下班、专注、自定义通知、孕妈照顾 | 通知 | 分类收起，按需配置。 |
+| 置顶、帧率、全屏避让、自启和高级连接 | 系统 | 高级能力使用时再展开。 |
+| OBS、原生直播窗、MCP与任务状态联动 | 对应高级连接 | 保留上游能力；Deskling补充人物动作与成长状态同步。 |
+| 简中、繁中、英、日、韩、西、葡、俄、德 | 顶部语言菜单 | 用户自己填写的通知与备注保留原文。 |
+
+**关于本地资料：**成长功能保存汇总次数，不保存输入内容；自定义通知与孕妈资料保存在本机。检查更新会访问发行仓库，启用可选连接会产生相应的本地或外部通信。详情见[技术说明](docs/secondary-development.md)、[通知说明](docs/notifications.md)与[孕妈隐私说明](docs/pregnancy-mode.md)。
+
+## 把你的角色带到桌面上
+
+不止换一张头像。参考阿木木AEcru的创建过程，把角色拆成透明图层，再接入实时键鼠、拖动和情绪动作。已经整理好**资源规格、真实生成提示词、代码接入点与验收步骤**。
+
+**[完整中文教程](docs/create-character.zh-CN.md) · [English guide](docs/create-character.md) · [阿木木素材与提示词](docs/coding-buddy-assets.json) · [白白分层示例](docs/baibai-white-assets.json)**
+
+把方括号替换成自己的设定，附上有权使用的参考图，将整段交给能访问源码的 AI 编码助手：
 
 ```text
-在 Deskling 中新增一个可选的插画角色，以「编程小伙伴」为实现参考。
+请在 Deskling 中新增一个可选的 2D 分层角色，保留已有角色与设置。
+角色 ID：[唯一小写短横线 ID]
+中英文名称：[名称]
+形象与姿态：[人物/动物、脸、服饰或毛色、比例、坐姿、非对称特征]
+参考图与公开使用权限：[附件、来源与许可]
+目标平台与缩放：[例如 Windows，100% 和 150%]
 
-角色 ID（唯一，全小写，可用短横线）：[例如 sleepy-artist]
-中文名 / 英文名：[填写]
-外观与姿态：[脸、发型、衣服、主色、表情、坐姿]
-参考图与公开使用许可：[附图并注明来源和使用条件]
-互动需求：[键鼠、拖拽、拖拽表情、情绪分级、待机、直播等]
-目标平台与测试环境：[例如 Windows，100% 和 150% 缩放]
+先阅读 docs/create-character.zh-CN.md、docs/coding-buddy-assets.json，
+以及 src/illustratedCharacters.ts 的现有配置；动物可参考白白的分层资源。
+制作同一风格、光线和构图的真实透明 PNG：定稿、去掉设备与下前肢的
+身体（保留坐姿身体与后腿）、可独立移动的手/爪/前肢、角色头像；非对称特征分别提供左右资源。
+记录原图、实际生图提示词、尺寸、裁剪与公开权限，检查浅深背景透明边缘。
 
-先读 docs/create-character.zh-CN.md 和 docs/coding-buddy-assets.json。
-做同一构图和光线的真实透明 PNG：角色定稿、无键盘/鼠标/手/下前臂的身体层、
-俯视手背且袖口朝上的独立手部，以及角色列表头像。非对称造型分别提供左右手。
-记录原图、尺寸和实际生成提示词，检查浅色与深色背景上的透明边缘。
+使用稳定新 ID 注册原生/网页角色列表、头像与九语言名称，按角色配置
+眼睛、肩膀、手腕、身体边界和动作能力。复用实时键鼠、程序化手臂与拖动命中，
+按角色能力校准输入、待机、情绪升级与冷却，尊重暂停、隐私和穿透规则。
+同步信息栏和支持的直播入口，预览动作不得增加统计或消耗成长点。
 
-用新 ID 注册角色，保留编程小伙伴和旧角色。按角色配置图片、眼睛、肩膀、手腕
-和身体边界。复用实时键盘、鼠标与程序化手臂，校准按键落点、抓鼠标及手臂拖拽
-范围。复用正常打字、冒烟、砸键盘和冷却，尊重隐私、暂停、穿透锁及设备规则。
-预览动作与按键统计、成长点消费分开。同步设置头像、各语言名称、HUD 和原生直播。
-
-运行 npm run build 和相关原生构建。用实际窗口验证角色切换、键鼠接触、从手臂
-拖动、情绪升级与冷却、HUD 避让及直播预览。保存一张干净的实际截图，列明素材、
-改动文件、验证过程和仍待复验的行为。
+运行前端和相关原生构建，实测切换、落手、抓鼠标、手臂拖动、情绪、
+信息栏避让与多种缩放。保存干净截图与来源说明，列明未验证的平台和行为。
 ```
 
-编程小伙伴的真实范例包含定稿、身体层和独立手部三张透明图。新增人物还需要按造型校准肩膀和按键落点。[打开完整角色指南](docs/create-character.zh-CN.md) · [查看本例素材与实际生图提示词](docs/coding-buddy-assets.json)
+## 开发与共创
 
-## 从源码运行
-
-Windows 已完成本地构建和界面验收。macOS、Linux 与 Android 继承原有实现，Deskling 的新增体验尚未做同范围验证。Windows 需要 Node.js、Rust MSVC 工具链、Visual Studio C++ Build Tools 和 WebView2 Runtime。[Tauri 开发环境](https://v2.tauri.app/zh-cn/start/prerequisites/)
+技术栈为 **Tauri 2 + Rust + TypeScript + Canvas / Three.js**。Windows 开发需要 Node.js、Rust MSVC、Visual Studio C++ Build Tools 与 WebView2；参见 [Tauri 环境要求](https://v2.tauri.app/zh-cn/start/prerequisites/)。
 
 ```sh
 git clone https://github.com/AEcru/Deskling.git
@@ -94,12 +171,23 @@ npm ci
 npm run tauri:dev
 ```
 
-右键桌宠打开设置，在「外观」选择「编程小伙伴」。顶部语言菜单可以切换界面语言，文档语言由本页开头的 English 链接切换。
+国内可将 clone 地址替换为 `https://gitee.com/aecru/deskling.git`。开发模式依赖本地服务；日常使用请安装 Release 安装包。
 
-`npm run build` 检查 TypeScript 并构建前端，`npm run tauri:build` 生成本地桌面包。Windows x64 安装包见 [GitHub Releases](https://github.com/AEcru/Deskling/releases/latest) 或 [Gitee 国内镜像](https://gitee.com/aecru/deskling/releases)。5.1.13 起支持双源检查与同版本下载兜底，点击更新后校验 SHA-256 和大小，再运行安装程序。[更新机制与发布说明](docs/update-sources.md)。Windows 版使用独立数据目录 `%APPDATA%/Deskling`，支持与 KuroCat 并存。5.1.10～5.1.12仅支持GitHub，需手动安装一次5.1.13或更高版本才能使用Gitee兜底。
+| 命令 | 用途 |
+| --- | --- |
+| `npm run build` | TypeScript 检查与前端构建。 |
+| `npm run tauri:build` | 构建原生桌面包。 |
+| `node scripts/verify-notifications.mjs` | 通知重复规则、日期与语言检查。 |
+| `npm run verify:pregnancy` | 孕周、提醒与记录边界检查。 |
 
-## 文档与来源
+欢迎带着截图、复现步骤和运行环境提交 [Issue](https://github.com/AEcru/Deskling/issues)；也欢迎贡献角色、文档与代码。角色资源请注明来源和公开使用权限。想了解实现，先看[二开技术说明](docs/secondary-development.md)与[素材库](docs/media/README.md)。
 
-[技术说明](docs/secondary-development.md) · [验收记录](design-qa.md) · [原图与录屏](docs/media/README.md) · [MIT 许可](LICENSE)
+## 致谢与许可
 
-上游版权声明保留在项目许可证。第三方图标和美术分别保留来源与许可。[Tabler Icons](src/assets/settings-icons/LICENSE) · [大肥鱼](src/assets/dafeiyu/LICENSE-MIT.txt) · [生成头像记录](src/assets/character-portraits/source.json)
+**KuroCat 提供的基础：**原猫咪及绘制模式、全局键鼠反馈、原生窗口与隐私保护、钓鱼和投喂机制、MCP及任务联动等。
+
+**Deskling 增加或改进：**人物和写实分层角色、人物三级情绪与动作、成长和能量、贴身信息栏、四页设置与通知中心、自定义循环提醒、孕妈及日常照顾、双源更新体验、人物直播动作同步、角色创建工作流。
+
+[上游 KuroCat](https://github.com/qianyiai/KuroCat) · [MIT 许可](LICENSE) · [Tabler Icons](src/assets/settings-icons/LICENSE) · [大肥鱼素材许可](src/assets/dafeiyu/LICENSE-MIT.txt) · [头像来源记录](src/assets/character-portraits/source.json)
+
+不同角色、图标和第三方素材以各自来源记录及许可为准。感谢每一位让桌面更有趣的贡献者。

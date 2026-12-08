@@ -288,6 +288,8 @@
     "downloading_version": "Descargando v{ver}",
     "verifying_package": "Verificando la actualización…",
     "installing_restart": "Instalando; se reiniciará en breve…",
+    "btn_dismiss_version": "Omitir versión",
+    "dismiss_version_hint": "No recordar esta versión; puedes buscar actualizaciones en Ajustes",
     "btn_install": "Actualizar ahora",
     "btn_open": "Ver lanzamiento",
     "btn_unlock": "Desbloquear",

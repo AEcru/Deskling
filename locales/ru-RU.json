@@ -288,6 +288,8 @@
     "downloading_version": "Загрузка v{ver}",
     "verifying_package": "Проверка обновления…",
     "installing_restart": "Установка, скоро перезапуск…",
+    "btn_dismiss_version": "Пропустить",
+    "dismiss_version_hint": "Не напоминать об этой версии; проверка обновлений доступна в настройках",
     "btn_install": "Обновить",
     "btn_open": "Открыть релиз",
     "btn_unlock": "Разблок.",

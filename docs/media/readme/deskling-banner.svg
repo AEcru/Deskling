@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="300" viewBox="0 0 1120 300" role="img" aria-labelledby="title desc">
+  <title id="title">Deskling — a little company for every keystroke</title>
+  <desc id="desc">Deskling brand illustration with a midnight teal background, keyboard keycaps and an orbit of companion activities.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101b25"/><stop offset="1" stop-color="#0e2227"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#78dde6" stop-opacity=".20"/><stop offset="1" stop-color="#78dde6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="key" x2="0" y2="1"><stop stop-color="#263d49"/><stop offset="1" stop-color="#172a35"/></linearGradient>
+  </defs>
+  <rect width="1120" height="300" rx="24" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1118" height="298" rx="23" fill="none" stroke="#35505b"/>
+  <circle cx="881" cy="143" r="220" fill="url(#glow)"/>
+  <g fill="#86dce5" opacity=".16">
+    <circle cx="704" cy="52" r="2"/><circle cx="748" cy="52" r="2"/><circle cx="792" cy="52" r="2"/><circle cx="836" cy="52" r="2"/><circle cx="880" cy="52" r="2"/><circle cx="924" cy="52" r="2"/><circle cx="968" cy="52" r="2"/><circle cx="1012" cy="52" r="2"/>
+    <circle cx="704" cy="248" r="2"/><circle cx="748" cy="248" r="2"/><circle cx="792" cy="248" r="2"/><circle cx="836" cy="248" r="2"/><circle cx="880" cy="248" r="2"/><circle cx="924" cy="248" r="2"/><circle cx="968" cy="248" r="2"/><circle cx="1012" cy="248" r="2"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <rect x="42" y="36" width="7" height="7" rx="2" fill="#c8f538"/>
+    <text x="60" y="44" fill="#a4bbc6" font-size="12" letter-spacing="3">YOUR DESK. YOUR COMPANION.</text>
+    <text x="40" y="153" fill="#edf7fa" font-size="88" font-weight="700" letter-spacing="-4">Deskling</text>
+    <text x="44" y="193" fill="#8ce2eb" font-size="21">A little company for every keystroke.</text>
+    <g fill="#9bb0bb" font-size="11" letter-spacing="2">
+      <text x="44" y="257">TYPE</text><text x="114" y="257">PLAY</text><text x="187" y="257">FOCUS</text><text x="274" y="257">CARE</text>
+    </g>
+    <path d="M44 220H577" stroke="#314751"/>
+    <g transform="translate(702 76)">
+      <ellipse cx="154" cy="75" rx="169" ry="96" fill="none" stroke="#3d6b72" stroke-dasharray="3 9"/>
+      <rect x="0" y="41" width="80" height="86" rx="16" fill="#09151e"/>
+      <rect x="0" y="34" width="80" height="86" rx="16" fill="url(#key)" stroke="#527581"/>
+      <text x="40" y="88" text-anchor="middle" fill="#d2eaf0" font-size="29" font-weight="600">⌘</text>
+      <rect x="94" y="12" width="134" height="132" rx="20" fill="#09151e"/>
+      <rect x="94" y="5" width="134" height="132" rx="20" fill="#c8f538"/>
+      <path d="M183 42v31h-43m12-12-12 12 12 12" fill="none" stroke="#233313" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="115" y="116" fill="#273613" font-size="13" font-weight="600">a little pause</text>
+      <rect x="242" y="50" width="66" height="72" rx="15" fill="#09151e"/>
+      <rect x="242" y="43" width="66" height="72" rx="15" fill="url(#key)" stroke="#527581"/>
+      <path d="M275 94s-19-11-19-22c0-10 14-11 19-2 5-9 19-8 19 2 0 11-19 22-19 22Z" fill="none" stroke="#8ce2eb" stroke-width="2"/>
+      <circle cx="41" cy="-8" r="7" fill="#8ce2eb"/><circle cx="289" cy="154" r="5" fill="#c8f538"/>
+    </g>
+  </g>
+</svg>

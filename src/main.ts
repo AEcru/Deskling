@@ -289,6 +289,7 @@ const btnToastUnlockEl = document.getElementById('btn-toast-unlock') as HTMLButt
 const btnToastAdminEl = document.getElementById('btn-toast-admin') as HTMLButtonElement | null;
 const btnToastOpenEl = document.getElementById('btn-toast-open') as HTMLButtonElement;
 const btnToastCloseEl = document.getElementById('btn-toast-close') as HTMLButtonElement;
+const btnToastDismissEl = document.getElementById('btn-toast-dismiss') as HTMLButtonElement;
 const tailPickerBarEl = document.getElementById('tail-picker-bar') as HTMLDivElement;
 const tailPickerTitleEl = document.getElementById('tail-picker-title') as HTMLSpanElement;
 const tailPresetButtons = tailPickerBarEl.querySelectorAll<HTMLButtonElement>('.tail-picker-presets [data-tailpreset]');
@@ -2760,6 +2761,10 @@ function showUpdateToast(
     toastAutoHideTimer = null;
   }
   currentToastKind = options.kind ?? 'transient';
+  const canDismiss = currentToastKind === 'update' && !options.busy && Boolean(latestUpdateInfo?.hasUpdate);
+  btnToastDismissEl.classList.toggle('hidden', !canDismiss);
+  btnToastDismissEl.disabled = !canDismiss;
+  updateToastEl.classList.toggle('has-dismiss-action', canDismiss);
   renderTransferProgress(updateToastEl, null);
   updateToastTextEl.textContent = text;
   btnToastInstallEl.classList.toggle('hidden', !options.showInstall);
@@ -2993,6 +2998,13 @@ async function bootstrap(): Promise<void> {
     e.stopPropagation();
     const url = latestUpdateInfo?.releaseUrl || 'https://github.com/AEcru/Deskling/releases';
     void invoke('open_release_page', { url });
+  });
+
+  btnToastDismissEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (currentToastKind !== 'update' || updateBusy || !latestUpdateInfo?.hasUpdate) return;
+    // Reuse the existing version-scoped persistence and banner cleanup.
+    btnToastCloseEl.click();
   });
 
   btnToastCloseEl.addEventListener('click', (e) => {

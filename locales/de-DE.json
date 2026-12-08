@@ -288,6 +288,8 @@
     "downloading_version": "v{ver} wird heruntergeladen",
     "verifying_package": "Update wird geprüft…",
     "installing_restart": "Installation, Neustart folgt…",
+    "btn_dismiss_version": "Überspringen",
+    "dismiss_version_hint": "Nicht mehr an diese Version erinnern; Updates bleiben in den Einstellungen verfügbar",
     "btn_install": "Jetzt aktualisieren",
     "btn_open": "Release öffnen",
     "btn_unlock": "Entsperren",
