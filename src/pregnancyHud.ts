@@ -37,6 +37,7 @@ export class PregnancyHud {
   private readonly unsubscribe: () => void;
   private readonly title = document.createElement("strong");
   private readonly body = document.createElement("span");
+  private readonly copy = document.createElement('div');
   private readonly actions = document.createElement("div");
   readonly element = document.createElement("section");
   private english(): boolean {
@@ -67,6 +68,8 @@ export class PregnancyHud {
   ) {
     this.element.className = "pregnancy-hud";
     this.element.hidden = true;
+    this.copy.tabIndex = 0;
+    this.copy.className = 'reminder-hud-copy';
     this.actions.className = "pregnancy-hud-actions";
     for (const [action, label] of [
       ["done", "完成"],
@@ -92,10 +95,10 @@ export class PregnancyHud {
         this.refresh();
       }
     });
+    this.copy.append(this.title, this.body);
     this.element.append(
-      this.title,
+      this.copy,
       this.dismissButton,
-      this.body,
       this.actions,
     );
     this.unsubscribe = pregnancyClient.subscribe((state, error) => {
@@ -144,7 +147,7 @@ export class PregnancyHud {
       this.refresh();
     });
   }
-  wantsDisplay(now = new Date(), canStart = true): boolean {
+  wantsDisplay(now = new Date(), canStart = true, held = false): boolean {
     if (
       !this.state?.enabled ||
       this.state.pausedDate === localDate(now) ||
@@ -215,6 +218,7 @@ export class PregnancyHud {
       this.visibleSince &&
       now.getTime() - this.visibleSince > 20_000 &&
       !this.confirmDisable &&
+      !held &&
       !this.element.matches(":hover,:focus-within")
     )
       this.active = null;
@@ -244,8 +248,7 @@ export class PregnancyHud {
         } catch {}
       }
       this.body.textContent = detail;
-      this.element.title = `${this.title.textContent} · ${detail}`;
-      this.element.setAttribute("aria-label", this.element.title);
+      this.element.setAttribute("aria-label", `${this.title.textContent} · ${detail}`);
       this.actions.hidden = true;
       this.dismissButton.hidden = true;
       return;
@@ -284,8 +287,8 @@ export class PregnancyHud {
               ? item.enText
               : item.text
             : reminder.text;
-    this.title.textContent = title;
-    this.body.textContent = this.error
+    if (this.title.textContent !== title) this.title.textContent = title;
+    const body = this.error
       ? pc("error")
       : reminder.itemId === "folic"
         ? pc("hudFolic").replace(
@@ -293,12 +296,16 @@ export class PregnancyHud {
             String(this.state?.folicDelay ?? 30),
           )
         : text;
-    this.element.title = text;
-    if (this.confirmDisable) {
-      this.body.textContent = pc("disable");
-      this.element.title = `${title} · ${pc("confirmDisable")}`;
+    const content = this.confirmDisable ? pc("disable") : body;
+    if (this.body.textContent !== content) {
+      this.body.textContent = content;
+      this.copy.scrollTop = 0;
     }
-    this.element.setAttribute("aria-label", `${title}. ${text}`);
+    if (this.confirmDisable) {
+      this.element.setAttribute("aria-label", `${title} · ${pc("confirmDisable")}`);
+    } else {
+      this.element.setAttribute("aria-label", `${title}. ${text}`);
+    }
     for (const button of this.actions.querySelectorAll("button")) {
       button.textContent =
         button.dataset.action === "done"

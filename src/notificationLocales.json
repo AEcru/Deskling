@@ -32,7 +32,16 @@
     "retry": "重試",
     "help": "使用本機時間。每週按開始日期的星期重複，每月與每年按對應日期重複；不存在的日期會略過。應用程式執行時，在角色旁資訊框顯示。喚醒後只補上當天尚未提醒的項目，不累積歷史通知。請在互動頁開啟側邊資訊欄。",
     "shown": "上次顯示",
-    "collapse": "其他提醒設定"
+    "collapse": "其他提醒設定",
+    "add": "新增通知",
+    "editTitle": "編輯通知",
+    "rules": "提醒規則說明",
+    "more": "展開全文",
+    "less": "收起全文",
+    "disabled": "已暫停",
+    "titlePlaceholder": "例如：起來活動一下",
+    "contentPlaceholder": "寫下到時需要提醒你的事情",
+    "invalid": "請檢查標題、內容、日期和時間。"
   },
   "ja-JP": {
     "tab": "通知",
@@ -67,7 +76,16 @@
     "retry": "再試行",
     "help": "端末の現地時刻を使用します。毎週は開始日の曜日、毎月・毎年は対応する日付に通知します。存在しない日付はスキップします。アプリの実行中、キャラクター横の情報欄に表示します。スリープ復帰時は当日の未通知分のみ表示します。操作タブでサイド情報欄を有効にしてください。",
     "shown": "前回の表示",
-    "collapse": "その他の通知設定"
+    "collapse": "その他の通知設定",
+    "add": "通知を追加",
+    "editTitle": "通知を編集",
+    "rules": "通知のルール",
+    "more": "全文を表示",
+    "less": "折りたたむ",
+    "disabled": "一時停止中",
+    "titlePlaceholder": "例：少し休憩する",
+    "contentPlaceholder": "通知したい内容を入力",
+    "invalid": "タイトル、内容、日付と時刻を確認してください。"
   },
   "ko-KR": {
     "tab": "알림",
@@ -102,7 +120,16 @@
     "retry": "다시 시도",
     "help": "기기의 현지 시간을 사용합니다. 매주는 시작 날짜의 요일에, 매월과 매년은 해당 날짜에 반복합니다. 존재하지 않는 날짜는 건너뜁니다. 앱 실행 중 캐릭터 옆 정보 상자에 표시합니다. 절전 복귀 시 오늘의 미표시 알림만 표시합니다. 상호작용 탭에서 측면 정보를 켜세요.",
     "shown": "마지막 표시",
-    "collapse": "기타 알림 설정"
+    "collapse": "기타 알림 설정",
+    "add": "알림 추가",
+    "editTitle": "알림 수정",
+    "rules": "알림 규칙",
+    "more": "전체 보기",
+    "less": "접기",
+    "disabled": "일시 중지",
+    "titlePlaceholder": "예: 잠시 스트레칭하기",
+    "contentPlaceholder": "알림 내용을 입력하세요",
+    "invalid": "제목, 내용, 날짜와 시간을 확인하세요."
   },
   "es-ES": {
     "tab": "Avisos",
@@ -137,7 +164,16 @@
     "retry": "Reintentar",
     "help": "Usa la hora local del equipo. La repetición semanal sigue el día de la semana inicial; la mensual y anual, la fecha correspondiente. Las fechas inexistentes se omiten. Con la aplicación abierta, los avisos aparecen junto al personaje. Al salir de suspensión, solo se muestran los pendientes de hoy. Activa el panel lateral en Interacción.",
     "shown": "Última aparición",
-    "collapse": "Otros ajustes de recordatorios"
+    "collapse": "Otros ajustes de recordatorios",
+    "add": "Nuevo recordatorio",
+    "editTitle": "Editar recordatorio",
+    "rules": "Reglas de los avisos",
+    "more": "Leer más",
+    "less": "Mostrar menos",
+    "disabled": "En pausa",
+    "titlePlaceholder": "Ej.: Descansar un momento",
+    "contentPlaceholder": "¿Qué quieres recordar?",
+    "invalid": "Revisa el título, el mensaje, la fecha y la hora."
   },
   "pt-BR": {
     "tab": "Avisos",
@@ -172,7 +208,16 @@
     "retry": "Tentar novamente",
     "help": "Usa o horário local do computador. A repetição semanal segue o dia da semana inicial; a mensal e anual, a data correspondente. Datas inexistentes são ignoradas. Com o aplicativo aberto, os avisos aparecem ao lado do personagem. Após a suspensão, só aparecem os pendentes de hoje. Ative o painel lateral em Interação.",
     "shown": "Última exibição",
-    "collapse": "Outros ajustes de lembretes"
+    "collapse": "Outros ajustes de lembretes",
+    "add": "Novo lembrete",
+    "editTitle": "Editar lembrete",
+    "rules": "Regras dos lembretes",
+    "more": "Ler mais",
+    "less": "Mostrar menos",
+    "disabled": "Pausado",
+    "titlePlaceholder": "Ex.: Fazer uma pausa",
+    "contentPlaceholder": "Do que você quer se lembrar?",
+    "invalid": "Confira o título, a mensagem, a data e o horário."
   },
   "ru-RU": {
     "tab": "Уведомления",
@@ -207,7 +252,16 @@
     "retry": "Повторить",
     "help": "Используется местное время компьютера. Еженедельный повтор привязан к дню недели начальной даты, ежемесячный и ежегодный — к соответствующей дате. Несуществующие даты пропускаются. Напоминания видны рядом с персонажем при работающем приложении. После сна показываются только ожидающие за сегодня. Включите боковую панель во вкладке взаимодействия.",
     "shown": "Последний показ",
-    "collapse": "Другие настройки напоминаний"
+    "collapse": "Другие настройки напоминаний",
+    "add": "Новое напоминание",
+    "editTitle": "Изменить напоминание",
+    "rules": "Правила напоминаний",
+    "more": "Читать полностью",
+    "less": "Свернуть",
+    "disabled": "Приостановлено",
+    "titlePlaceholder": "Например: сделать перерыв",
+    "contentPlaceholder": "О чём напомнить?",
+    "invalid": "Проверьте заголовок, текст, дату и время."
   },
   "de-DE": {
     "tab": "Hinweise",
@@ -242,6 +296,15 @@
     "retry": "Erneut versuchen",
     "help": "Es gilt die Ortszeit des Computers. Wöchentliche Erinnerungen folgen dem Wochentag des Startdatums, monatliche und jährliche dem entsprechenden Datum. Nicht vorhandene Daten werden übersprungen. Bei laufender App erscheinen Hinweise neben der Figur. Nach dem Ruhezustand werden nur offene Hinweise für heute angezeigt. Aktiviere die Seitenanzeige unter Interaktion.",
     "shown": "Zuletzt angezeigt",
-    "collapse": "Weitere Erinnerungseinstellungen"
+    "collapse": "Weitere Erinnerungseinstellungen",
+    "add": "Neue Erinnerung",
+    "editTitle": "Erinnerung bearbeiten",
+    "rules": "Erinnerungsregeln",
+    "more": "Mehr anzeigen",
+    "less": "Weniger anzeigen",
+    "disabled": "Pausiert",
+    "titlePlaceholder": "Z. B.: Eine kurze Pause machen",
+    "contentPlaceholder": "Woran möchtest du erinnert werden?",
+    "invalid": "Prüfe Titel, Nachricht, Datum und Uhrzeit."
   }
 }

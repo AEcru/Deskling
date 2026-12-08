@@ -188,6 +188,7 @@ fn live_gitee_metadata_and_native_download() {
         info.asset_sha256.as_deref(),
         info.asset_size.unwrap(),
         false,
+        |_, _| {},
     );
     let _ = std::fs::remove_file(&file);
     result.unwrap();

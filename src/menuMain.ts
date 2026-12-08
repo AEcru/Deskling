@@ -1,6 +1,7 @@
 import { mountGrowthPanel } from './growthPanel';
 import { mountNotificationTab } from './notificationPanel';
 import { renderUpdateNotice } from './updateNotice';
+import { isUpdateTransfer, updateTransferText, type UpdateTransferProgress } from './updateProgress';
 import { mountPregnancyPanel } from './pregnancyPanel';
 import { growthClient } from './growthClient';
 import { supportsDeviceInteraction, supportsCatFeatures, supportsTreats, isIllustratedCompanion } from './characterCapabilities';
@@ -110,8 +111,8 @@ interface UpdateInfo {
   notesSummary: string;
 }
 
-interface UpdateProgressEvent {
-  stage: 'checking' | 'available' | 'up_to_date' | 'downloading' | 'verifying' | 'installing' | 'error';
+interface UpdateProgressEvent extends UpdateTransferProgress {
+  stage: 'checking' | 'available' | 'up_to_date' | 'selecting' | 'downloading' | 'verifying' | 'installing' | 'error';
   message: string;
   info?: UpdateInfo | null;
 }
@@ -270,7 +271,7 @@ let volumeSliderDragging = false;
 let currentAppVersion = '5.1.7';
 let cachedUpdateInfo: UpdateInfo | null = null;
 let updateBusy = false;
-let updateNoticeProgress = '';
+let updateNoticeProgress: UpdateTransferProgress | null = null;
 let updateRefreshPending = false;
 let lastUpdateRefresh = 0;
 let updateEpoch = 0;
@@ -1638,7 +1639,7 @@ async function triggerManualUpdateCheck(): Promise<void> {
     if (cachedUpdateInfo.downloadUrl) {
       updateBusy = true;
       updateInstallActive=true;
-      updateNoticeProgress=t('menu.checking_short');
+      updateNoticeProgress={stage:'selecting',info:cachedUpdateInfo};
       renderFooterUpdateState(t('menu.checking_short'), true);
       closeMenu();
       try {
@@ -1646,7 +1647,7 @@ async function triggerManualUpdateCheck(): Promise<void> {
       } catch {
         updateBusy = false;
         updateInstallActive=false;
-        updateNoticeProgress='';
+        updateNoticeProgress=null;
         renderFooterUpdateState();
       }
       return;
@@ -2746,21 +2747,17 @@ async function bootstrap(): Promise<void> {
     }
     if (ev.payload.stage === 'available' && cachedUpdateInfo?.hasUpdate) {
       updateBusy = false;
-      updateNoticeProgress='';
+      updateNoticeProgress=null;
       renderFooterUpdateState();
-    } else if (
-      ev.payload.stage === 'downloading' ||
-      ev.payload.stage === 'verifying' ||
-      ev.payload.stage === 'installing'
-    ) {
+    } else if (isUpdateTransfer(ev.payload.stage)) {
       updateBusy = true;
       updateInstallActive=true;
-      updateNoticeProgress=ev.payload.message;
-      renderFooterUpdateState(t('menu.checking_short'), true);
+      updateNoticeProgress=ev.payload;
+      renderFooterUpdateState(updateTransferText(ev.payload), true);
     } else if (ev.payload.stage === 'up_to_date' || ev.payload.stage === 'error') {
       updateBusy = false;
       updateInstallActive=false;
-      updateNoticeProgress='';
+      updateNoticeProgress=null;
       renderFooterUpdateState();
     }
   });

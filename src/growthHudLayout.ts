@@ -1,4 +1,5 @@
 export const GROWTH_HUD_SIZE = { width: 66, height: 76, gap: 3 } as const;
+export const REMINDER_READING_SIZE = { width: 180, height: 228 } as const;
 const SHOW_MS = 4_000;
 const REST_MS = 10_000;
 const LAYOUT_WAIT_MS = 2_500;
@@ -8,17 +9,23 @@ export interface GrowthHudBounds { left: number; top: number; right: number; bot
 export interface GrowthHudPlacement { left: number; top: number; side: 'right' | 'left' }
 
 /** Only place outside the pet; insufficient native apron space means no popup. */
-export function placeGrowthHud(stage: GrowthHudStage, viewport: { width: number; height: number }): GrowthHudPlacement | null {
-  const { width, height, gap } = GROWTH_HUD_SIZE;
+export function placeGrowthHud(stage: GrowthHudStage, viewport: { width: number; height: number },
+  size: { width: number; height: number } = GROWTH_HUD_SIZE,
+  preferredSide?: 'right' | 'left'): GrowthHudPlacement | null {
+  const { width, height } = size, { gap } = GROWTH_HUD_SIZE;
   if (![stage.left, stage.top, stage.right, stage.height, viewport.width, viewport.height].every(Number.isFinite)
+    || ![width, height].every(Number.isFinite) || width <= 0 || height <= 0
     || stage.height < 32 || viewport.height < height + 8) return null;
   // Native physical-pixel rounding may leave less than 1 CSS px of the desired gap.
   const right = Math.min(stage.right + gap, viewport.width - width);
   const left = Math.max(0, stage.left - gap - width);
   const minGap = Math.max(1, gap - 1);
   const top = Math.max(4, Math.min(viewport.height - height - 4, stage.top + stage.height * .5 - height / 2));
-  if (right - stage.right >= minGap) return { left: right, top, side: 'right' };
-  if (stage.left - left - width >= minGap) return { left, top, side: 'left' };
+  const rightFits = right - stage.right >= minGap;
+  const leftFits = stage.left - left - width >= minGap;
+  if (preferredSide === 'left' && leftFits) return { left, top, side: 'left' };
+  if (rightFits) return { left: right, top, side: 'right' };
+  if (leftFits) return { left, top, side: 'left' };
   return null;
 }
 

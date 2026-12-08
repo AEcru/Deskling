@@ -1,4 +1,5 @@
 import { GrowthDesktop } from './growthDesktop';
+import { renderTransferProgress, updateTransferText, type UpdateTransferProgress } from './updateProgress';
 import { createGrowthHudPointerSync } from './growthHudPointer';
 import { createCompanionDragPointerSync } from './companionDragPointer';
 import { supportsDeviceInteraction, supportsCatFeatures, supportsTreats, isIllustratedCompanion } from './characterCapabilities';
@@ -156,7 +157,7 @@ interface UpdateInfo {
   notesSummary: string;
 }
 
-interface UpdateProgressEvent {
+interface UpdateProgressEvent extends UpdateTransferProgress {
   stage: string;
   message: string;
   info: UpdateInfo | null;
@@ -2759,6 +2760,7 @@ function showUpdateToast(
     toastAutoHideTimer = null;
   }
   currentToastKind = options.kind ?? 'transient';
+  renderTransferProgress(updateToastEl, null);
   updateToastTextEl.textContent = text;
   btnToastInstallEl.classList.toggle('hidden', !options.showInstall);
   btnToastInstallEl.disabled = Boolean(options.busy);
@@ -2812,13 +2814,15 @@ function handleUpdateProgressEvent(ev: UpdateProgressEvent, fromManual = false):
       setUpdateHint(`✓ v${appVersion}`);
       showUpdateToast(`✓ ${t('toast.up_to_date', { ver: appVersion })}`, { autoHideMs: 2600, kind: 'transient' });
       break;
+    case 'selecting':
     case 'downloading':
     case 'verifying':
     case 'installing':
       updateBusy = true;
       updateInstallActive = true;
       setUpdateHint(t('menu.checking_short'), 'ready');
-      showUpdateToast(`⏳ ${ev.message}`, { busy: true, kind: 'transient' });
+      showUpdateToast(updateTransferText(ev), { busy: true, kind: 'transient' });
+      renderTransferProgress(updateToastEl, ev);
       break;
     case 'error':
       updateBusy = false;
@@ -2838,8 +2842,10 @@ async function triggerInstallUpdate(): Promise<void> {
   updateBusy = true;
   updateInstallActive = true;
   closeContextMenu();
-  showUpdateToast(`⏳ 正在下载 v${latestUpdateInfo.latestVersion}...`, { busy: true });
-  setUpdateHint('下载中...', 'ready');
+  const selecting = { stage: 'selecting', info: latestUpdateInfo };
+  showUpdateToast(updateTransferText(selecting), { busy: true });
+  renderTransferProgress(updateToastEl, selecting);
+  setUpdateHint(updateTransferText(selecting), 'ready');
   try {
     await invoke('install_update', { info: latestUpdateInfo });
   } catch (err) {

@@ -1,0 +1,34 @@
+.update-transfer-progress {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 4px;
+  width: 100%;
+  height: 4px;
+  background: #43545c;
+  color: #8ce2eb;
+  accent-color: #8ce2eb;
+  overflow: hidden;
+}
+.update-transfer-progress[hidden] { display: none; }
+.update-transfer-progress::-webkit-progress-bar { background: #43545c; border-radius: 4px; }
+.update-transfer-progress::-webkit-progress-value { background: #8ce2eb; border-radius: 4px; }
+.update-transfer-progress::-moz-progress-bar { background: #8ce2eb; border-radius: 4px; }
+.update-transfer-progress:indeterminate { background: linear-gradient(90deg, #43545c 20%, #8ce2eb 50%, #43545c 80%); background-size: 200% 100%; animation: update-transfer-flow 1.4s linear infinite; }
+.update-toast.has-transfer-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  gap: 4px 6px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  min-width: min(210px, calc(100vw - 20px));
+  box-sizing: border-box;
+  animation: none;
+}
+.update-toast.has-transfer-progress .update-toast-text { grid-column: 1; grid-row: 1; white-space: nowrap; text-align: left; min-width: 0; }
+.update-toast.has-transfer-progress .update-toast-close { grid-column: 2; grid-row: 1; }
+.update-toast.has-transfer-progress > .update-transfer-progress { grid-column: 1/-1; grid-row: 2; }
+.graphite-settings .menu-update-notice > .update-transfer-progress { grid-column: 1/-1; }
+@keyframes update-transfer-flow { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .update-transfer-progress:indeterminate { animation: none; } }

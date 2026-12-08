@@ -35,6 +35,15 @@ const en = {
   help: "Uses local time. Weekly repeats on the start weekday; monthly/yearly repeat on its day. Missing dates (such as February 30 or February 29 in non-leap years) are skipped. While the app is running, reminders use the companion information box. On wake, only today’s pending occurrence is shown. Enable the side information box in Interaction.",
   shown: "Last shown",
   collapse: "Other reminder controls",
+  add: "New reminder",
+  editTitle: "Edit reminder",
+  rules: "Reminder rules",
+  more: "Read more",
+  less: "Show less",
+  disabled: "Paused",
+  titlePlaceholder: "e.g. Take a short break",
+  contentPlaceholder: "What would you like to be reminded of?",
+  invalid: "Check the title, message, date and time.",
 };
 type Key = keyof typeof en;
 const zh: Record<Key, string> = {
@@ -71,6 +80,15 @@ const zh: Record<Key, string> = {
   help: "使用本机时间。每周按开始日期的星期重复，每月、每年按对应日重复；不存在的日期会跳过（如2月30日、非闰年的2月29日）。应用运行时在人物旁信息框显示，休眠恢复只补当天待提醒，不堆积历史。请在互动页开启侧边信息竖栏。",
   shown: "上次展示",
   collapse: "其他提醒控制",
+  add: "新增通知",
+  editTitle: "编辑通知",
+  rules: "提醒规则说明",
+  more: "展开全文",
+  less: "收起全文",
+  disabled: "已暂停",
+  titlePlaceholder: "例如：起来活动一下",
+  contentPlaceholder: "写下到时需要提醒你的事情",
+  invalid: "请检查标题、内容、日期和时间。",
 };
 export function nc(key: Key): string {
   const locale = getActiveLocale();

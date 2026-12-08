@@ -178,13 +178,59 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pregnancy-hud > span {
+.reminder-hud-copy { display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: hidden; }
+.reminder-hud-copy > span {
   font-size: 9px;
   line-height: 1.25;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.reminder-hud-copy:focus-visible {
+  outline: 1px solid #92e6ee;
+  outline-offset: -1px;
+}
+.growth-hud.is-reading-reminder {
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px #0004;
+}
+.is-reading-reminder .pregnancy-hud {
+  justify-content: flex-start;
+  gap: 7px;
+}
+.is-reading-reminder .pregnancy-hud strong {
+  flex: none;
+  font: 650 12px/1.4 sans-serif;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.is-reading-reminder .reminder-hud-copy {
+  flex: 1;
+  display: block;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #49727e transparent;
+}
+.is-reading-reminder .reminder-hud-copy > span {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  margin-top: 5px;
+  font: 400 12px/1.6 sans-serif;
+}
+.is-reading-reminder .pregnancy-hud-actions {
+  flex: none;
+  margin-top: auto;
+  gap: 6px;
+}
+.is-reading-reminder .pregnancy-hud-actions button {
+  font-size: 11px;
+  padding: 6px 4px;
 }
 .pregnancy-hud-actions {
   display: flex;

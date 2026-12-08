@@ -74,6 +74,10 @@ pub struct UpdateProgressEvent {
     pub stage: String,
     pub message: String,
     pub info: Option<UpdateInfo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub downloaded_bytes: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_bytes: Option<u64>,
 }
 
 pub fn parse_semver(raw: &str) -> (u64, u64, u64) {
@@ -312,8 +316,14 @@ fn emit_progress(
             stage: stage.to_string(),
             message: message.into(),
             info,
+            downloaded_bytes: None,
+            total_bytes: None,
         },
     );
+}
+
+pub(crate) fn report_install_error(app: &AppHandle, message: &str) {
+    emit_progress(app, "error", message, None);
 }
 
 pub fn request_update_check(app: AppHandle) {
@@ -368,6 +378,7 @@ fn download_and_verify_windows(
     expected_sha256: Option<&str>,
     expected_size: u64,
     allow_slow_switch: bool,
+    mut on_progress: impl FnMut(u64, u64),
 ) -> Result<(), String> {
     use std::io::Write;
 
@@ -381,6 +392,8 @@ fn download_and_verify_windows(
     let mut total_bytes: u64 = 0;
     let started = std::time::Instant::now();
     let mut pace = routes::DownloadPace::default();
+    let mut last_report = std::time::Duration::ZERO;
+    on_progress(0, expected_size);
 
     let download_res = winhttp_client::get_stream(url, &ua, None, 10_000, |chunk| {
         if total_bytes.saturating_add(chunk.len() as u64) > expected_size {
@@ -390,6 +403,11 @@ fn download_and_verify_windows(
             .map_err(|e| format!("写入安装包失败: {}", e))?;
         hasher.update(chunk);
         total_bytes += chunk.len() as u64;
+        let elapsed = started.elapsed();
+        if total_bytes == expected_size || elapsed.saturating_sub(last_report).as_millis() >= 250 {
+            on_progress(total_bytes, expected_size);
+            last_report = elapsed;
+        }
         if allow_slow_switch && pace.observe(total_bytes, started.elapsed(), expected_size) {
             return Err("当前线路持续低速，切换备用线路".into());
         }
@@ -487,11 +505,8 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
 
     emit_progress(
         app,
-        "downloading",
-        format!(
-            "正在检测 GitHub / Gitee 下载速度 · v{}…",
-            info.latest_version
-        ),
+        "selecting",
+        "正在识别最佳下载线路…",
         Some(info.clone()),
     );
 
@@ -510,17 +525,6 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
     let expected_size = info.asset_size.ok_or("发布包缺少大小信息。")?;
     let route = routes::select(info);
     let fallback = route.fallback.clone();
-    let source_name = |candidate: &UpdateInfo| {
-        if candidate
-            .download_url
-            .as_deref()
-            .is_some_and(|url| url.starts_with("https://gitee.com/"))
-        {
-            "Gitee"
-        } else {
-            "GitHub"
-        }
-    };
     feeds::verified_download(
         &route.primary,
         |candidate| {
@@ -531,16 +535,6 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
             if !trusted_windows_asset(asset_name, candidate_url) {
                 return Err("更新包来源无效。".into());
             }
-            emit_progress(
-                app,
-                "downloading",
-                format!(
-                    "正在从 {} 下载 v{}…",
-                    source_name(candidate),
-                    info.latest_version
-                ),
-                Some(info.clone()),
-            );
             let is_first = candidate.download_url == route.primary.download_url;
             download_and_verify_windows(
                 candidate_url,
@@ -548,13 +542,23 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
                 Some(checksum),
                 expected_size,
                 is_first && fallback.is_some(),
+                |downloaded, total| {
+                    let verifying = downloaded == total;
+                    let _ = app.emit("kuro-update-status", UpdateProgressEvent {
+                        stage: if verifying { "verifying" } else { "downloading" }.into(),
+                        message: if verifying { "正在校验更新包…" } else { "正在下载更新包…" }.into(),
+                        info: Some(info.clone()),
+                        downloaded_bytes: Some(downloaded),
+                        total_bytes: Some(total),
+                    });
+                },
             )
         },
         |original| {
             emit_progress(
                 app,
-                "downloading",
-                "主下载源暂不可用，正在尝试同版本备用源…",
+                "selecting",
+                "正在重新识别最佳下载线路…",
                 Some(info.clone()),
             );
             if let Some(fallback) = &fallback {
@@ -825,6 +829,8 @@ pub fn perform_update_install(app: &AppHandle, requested: UpdateInfo) -> Result<
     let _lock = INSTALL_LOCK
         .try_lock()
         .map_err(|_| "更新正在进行，请稍候。")?;
+    // Only the lock owner may finish the shared progress state with an error.
+    let result = (|| {
     let info = check_latest_update()?;
     if requested.latest_version != info.latest_version {
         return Err("版本信息已更新，请重新检查。".into());
@@ -864,6 +870,11 @@ pub fn perform_update_install(app: &AppHandle, requested: UpdateInfo) -> Result<
         );
         Ok(())
     }
+    })();
+    if let Err(error) = &result {
+        report_install_error(app, error);
+    }
+    result
 }
 
 fn next_background_check_interval_secs(rng: &mut u64) -> u64 {

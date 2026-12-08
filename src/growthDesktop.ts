@@ -3,7 +3,7 @@ import { getActiveLocale, onLocaleChange, onLocaleLoaded, t } from './i18n';
 import { growthCountdownLabel } from './growthCopy';
 import { remainingTime, type CompanionCue, type GrowthSnapshot } from './growthTypes';
 import { settingsIcon, type SettingsIcon } from './settingsIcons';
-import { GROWTH_HUD_SIZE, GrowthHudCycle, placeGrowthHud, type GrowthHudStage, type GrowthHudBounds } from './growthHudLayout';
+import { GROWTH_HUD_SIZE, REMINDER_READING_SIZE, GrowthHudCycle, placeGrowthHud, type GrowthHudStage, type GrowthHudBounds } from './growthHudLayout';
 import './growth.css';
 import { PregnancyHud } from './pregnancyHud';
 import { NotificationHud } from './notificationHud';
@@ -27,6 +27,9 @@ export class GrowthDesktop {
   private disposed = false;
   private pointerInside = false;
   private focusInside = false;
+  private stage: GrowthHudStage | null = null;
+  private viewport = { width: 0, height: 0 };
+  private leaveTimer: number | null = null;
   private lastBoundsKey = '';
   private readonly cleanups: (() => void)[] = [];
   private readonly timer: number;
@@ -52,8 +55,17 @@ export class GrowthDesktop {
       this.rows.push(row);this.values.push(value);
     }
     document.body.appendChild(this.hud);
-    this.hud.addEventListener('pointerenter', () => { this.pointerInside = true;this.paint(); });
-    this.hud.addEventListener('pointerleave', () => { this.pointerInside = false;this.paint(); });
+    this.hud.addEventListener('pointerenter', () => {
+      if (this.leaveTimer !== null) window.clearTimeout(this.leaveTimer);
+      this.leaveTimer = null;this.pointerInside = true;this.paint();
+    });
+    this.hud.addEventListener('pointerleave', () => {
+      // Allow crossing the old compact boundary while the native apron is resizing.
+      if (this.leaveTimer !== null) window.clearTimeout(this.leaveTimer);
+      this.leaveTimer = window.setTimeout(() => {
+        this.leaveTimer = null;this.pointerInside = false;this.paint();
+      }, 250);
+    });
     this.hud.addEventListener('focusin', () => { this.focusInside = true;this.paint(); });
     this.hud.addEventListener('focusout', event => {
       const next = (event as FocusEvent).relatedTarget as Node | null;
@@ -89,13 +101,36 @@ export class GrowthDesktop {
   }
 
   refreshPlacement(stage: GrowthHudStage | null, viewport: { width: number; height: number }): void {
-    const placement = stage ? placeGrowthHud(stage, viewport) : null;
+    this.stage = stage;this.viewport = viewport;
+    this.paint();
+  }
+
+  private place(reminder: boolean): void {
+    const stage = this.stage, viewport = this.viewport;
+    const reading = reminder && (this.pointerInside || this.focusInside);
+    // Choose a side with room for reading before showing the compact preview.
+    const roomy = stage ? placeGrowthHud(stage, viewport, {
+      width: REMINDER_READING_SIZE.width,
+      height: Math.min(REMINDER_READING_SIZE.height, viewport.height - 8),
+    }) : null;
+    const side = reminder ? roomy?.side : undefined;
+    let size = { width: GROWTH_HUD_SIZE.width as number, height: GROWTH_HUD_SIZE.height as number };
+    if (reading && stage) {
+      const available = side === 'left' ? stage.left - GROWTH_HUD_SIZE.gap
+        : side === 'right' ? viewport.width - stage.right - GROWTH_HUD_SIZE.gap
+          : Math.max(stage.left, viewport.width - stage.right) - GROWTH_HUD_SIZE.gap;
+      size = { width: Math.max(GROWTH_HUD_SIZE.width, Math.min(REMINDER_READING_SIZE.width, available)),
+        height: Math.min(REMINDER_READING_SIZE.height, viewport.height - 8) };
+    }
+    const placement = stage ? placeGrowthHud(stage, viewport, size, side) : null;
     this.placementReady = Boolean(placement);
+    this.hud.classList.toggle('is-reading-reminder', reading && Boolean(placement));
+    this.hud.style.setProperty('--growth-hud-width', `${size.width}px`);
+    this.hud.style.setProperty('--growth-hud-height', `${size.height}px`);
     if (placement) {
       this.hud.style.left = `${placement.left}px`;this.hud.style.top = `${placement.top}px`;
       this.hud.dataset.side = placement.side;
     }
-    this.paint();
   }
 
   private paint(refreshTooltip = false): void {
@@ -107,24 +142,27 @@ export class GrowthDesktop {
     }
     const enabled = Boolean(s?.hudVisible && !this.blocked.size && !document.hidden && !this.options.isSuppressed());
     if (!enabled) { this.placementReady = false;this.pointerInside = false;this.focusInside = false; }
-    const pregnancyWanted = this.pregnancy?.wantsDisplay(new Date(now), performance.now() - this.lastKeyboardActivity >= 5000) ?? false;
-    const customWanted = this.customNotices?.wantsDisplay(enabled && !pregnancyWanted && performance.now() - this.lastKeyboardActivity >= 5000,new Date(now)) ?? false;
+    const held = this.pointerInside || this.focusInside;
+    const pregnancyWanted = this.pregnancy?.wantsDisplay(new Date(now), performance.now() - this.lastKeyboardActivity >= 5000, held) ?? false;
+    const customWanted = this.customNotices?.wantsDisplay(enabled && !pregnancyWanted && performance.now() - this.lastKeyboardActivity >= 5000,new Date(now), held) ?? false;
     const reminderWanted = pregnancyWanted || customWanted;
+    this.place(reminderWanted);
     const normalPhase = this.cycle.update(enabled, this.placementReady, now, this.pointerInside || this.focusInside);
     const phase = reminderWanted && enabled ? { requestSpace: true, visible: this.placementReady } : normalPhase;
     if (!phase.requestSpace) this.placementReady = false;
     // Keep the narrow apron stable between appearances, avoiding repeated window movement.
-    const demand = enabled ? 2 * (GROWTH_HUD_SIZE.width + GROWTH_HUD_SIZE.gap) : 0;
+    const demand = enabled ? 2 * ((reminderWanted ? REMINDER_READING_SIZE.width : GROWTH_HUD_SIZE.width) + GROWTH_HUD_SIZE.gap) : 0;
     if (demand !== this.demand || phase.requestSpace !== this.wantsPlacement) {
       this.demand = demand;this.wantsPlacement = phase.requestSpace;this.options.onLayoutChange();
     }
     this.hud.hidden = !phase.visible || !s;
-    this.syncInteractiveBounds();
     const reminderVisible = reminderWanted && !this.hud.hidden;
     this.hud.classList.toggle('has-pregnancy-reminder', reminderVisible);
     for (const row of this.rows) row.hidden = reminderVisible;
     this.pregnancy?.paint(reminderVisible && pregnancyWanted);
     this.customNotices?.paint(reminderVisible && customWanted && !pregnancyWanted);
+    // Measure after changing reminder classes and size, so the expanded text never clicks through.
+    this.syncInteractiveBounds();
     if (reminderVisible || !s || this.hud.hidden) return;
     const count = (value: number) => value.toLocaleString(getActiveLocale());
     const compact = (value: number) => value < 1_000_000 ? count(value)
@@ -160,6 +198,7 @@ export class GrowthDesktop {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;clearInterval(this.timer);
+    if (this.leaveTimer !== null) window.clearTimeout(this.leaveTimer);
     this.options.onInteractiveRect?.(null);
     document.removeEventListener('visibilitychange', this.onVisibility);
     for (const cleanup of this.cleanups.splice(0)) cleanup();

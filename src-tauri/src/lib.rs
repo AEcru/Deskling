@@ -4601,9 +4601,16 @@ async fn check_for_update() -> Result<updater::UpdateInfo, String> {
 
 #[tauri::command]
 async fn install_update(app: AppHandle, info: updater::UpdateInfo) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || updater::perform_update_install(&app, info))
+    let worker_app = app.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || updater::perform_update_install(&worker_app, info))
         .await
-        .map_err(|e| format!("安装更新任务异常: {}", e))?
+        .map_err(|e| {
+            let error = format!("安装更新任务异常: {}", e);
+            updater::report_install_error(&app, &error);
+            error
+        })
+        .and_then(|result| result);
+    result
 }
 
 #[tauri::command]

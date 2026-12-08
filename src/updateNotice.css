@@ -39,6 +39,8 @@
   opacity: 0.65;
   cursor: wait;
 }
+.graphite-settings .menu-update-notice button[hidden] { display: none; }
+.graphite-settings .menu-update-notice.has-transfer-progress { grid-template-columns: 18px minmax(0, 1fr); }
 .graphite-settings .menu-update-notice button:focus-visible {
   outline: 2px solid #b9f6ff;
   outline-offset: 2px;
