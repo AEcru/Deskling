@@ -25,7 +25,7 @@ import { catAudio, sampleTailYowlMouth } from './audio';
 import { t } from './i18n';
 import { resolveCustomSkin, type CatSkinConfig, type ResolvedSkin } from './catSkins';
 import { DaFeiYuRenderer, type DaFeiYuLayout } from './dafeiyuRenderer';
-import { BAIBAI_WHITE_ID, CODING_BUDDY_ID, COCOA_PUPPY_ID, FANTUAN_GOLDEN_ID, REAL_TABBY_ID, isIllustratedCompanion, supportsCatFeatures, supportsTreats } from './characterCapabilities';
+import { LUCKY_TABBY_ID, BAIBAI_WHITE_ID, CODING_BUDDY_ID, COCOA_PUPPY_ID, FANTUAN_GOLDEN_ID, REAL_TABBY_ID, isIllustratedCompanion, supportsCatFeatures, supportsTreats } from './characterCapabilities';
 import { IllustratedCompanionRenderer, type CompanionFrame } from './illustratedCompanion';
 import { GAMEPAD_BTN, type GamepadInputState } from './gamepadTypes';
 import type { PetInteractionEvent, PetTapZone } from './petInteraction';
@@ -44,7 +44,7 @@ import { drawGoldenCrown2D } from './fishing2dCrown';
 
 export const LOGICAL_W = 420;
 export const LOGICAL_H = 440;
-export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu' | typeof CODING_BUDDY_ID | typeof REAL_TABBY_ID | typeof COCOA_PUPPY_ID | typeof FANTUAN_GOLDEN_ID | typeof BAIBAI_WHITE_ID;
+export type CatBreed = 'black' | 'ragdoll' | 'dafeiyu' | typeof CODING_BUDDY_ID | typeof REAL_TABBY_ID | typeof COCOA_PUPPY_ID | typeof FANTUAN_GOLDEN_ID | typeof BAIBAI_WHITE_ID | typeof LUCKY_TABBY_ID;
 
 export interface Fishing2DPose {
   headTilt?: number;

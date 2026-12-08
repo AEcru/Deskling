@@ -3,7 +3,8 @@ export const REAL_TABBY_ID = 'real-tabby';
 export const COCOA_PUPPY_ID = 'cocoa-puppy';
 export const FANTUAN_GOLDEN_ID = 'fantuan-golden';
 export const BAIBAI_WHITE_ID = 'baibai-white';
-const ILLUSTRATED_CHARACTERS = new Set<string>([CODING_BUDDY_ID, REAL_TABBY_ID, COCOA_PUPPY_ID, FANTUAN_GOLDEN_ID, BAIBAI_WHITE_ID]);
+export const LUCKY_TABBY_ID = 'lucky-tabby';
+const ILLUSTRATED_CHARACTERS = new Set<string>([CODING_BUDDY_ID, REAL_TABBY_ID, COCOA_PUPPY_ID, FANTUAN_GOLDEN_ID, BAIBAI_WHITE_ID, LUCKY_TABBY_ID]);
 
 const TWO_DIMENSIONAL_CHARACTERS = new Set(['dafeiyu', ...ILLUSTRATED_CHARACTERS]);
 

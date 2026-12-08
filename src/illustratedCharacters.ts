@@ -1,3 +1,6 @@
+import luckyBody from './assets/lucky-tabby/body.png';
+import luckyLeftLeg from './assets/lucky-tabby/leg-left.png';
+import luckyRightLeg from './assets/lucky-tabby/leg-right.png';
 import baibaiBody from './assets/baibai-white/body.png';
 import baibaiLeftLeg from './assets/baibai-white/leg-left.png';
 import baibaiRightLeg from './assets/baibai-white/leg-right.png';
@@ -13,7 +16,7 @@ import tabbyLeftArm from './assets/real-tabby/forearm-left.png';
 import tabbyRightArm from './assets/real-tabby/forearm-right.png';
 import cocoaBody from './assets/cocoa-puppy/body.png';
 import cocoaPaw from './assets/cocoa-puppy/paw.png';
-import { BAIBAI_WHITE_ID, CODING_BUDDY_ID, COCOA_PUPPY_ID, FANTUAN_GOLDEN_ID, REAL_TABBY_ID } from './characterCapabilities';
+import { LUCKY_TABBY_ID, BAIBAI_WHITE_ID, CODING_BUDDY_ID, COCOA_PUPPY_ID, FANTUAN_GOLDEN_ID, REAL_TABBY_ID } from './characterCapabilities';
 import type { CompanionPoint } from './companionPose';
 
 export type CompanionSide = 'left' | 'right';
@@ -134,12 +137,34 @@ const baibai: IllustratedCharacter = {
   blink: { w: .045, h: .03, y: .045 },
 };
 
+const lucky: IllustratedCharacter = {
+  id: LUCKY_TABBY_ID, body: luckyBody, aspect: 1129 / 1393, photographic: true,
+  // Independent striped forelimbs preserve the original white toe tips.
+  hands: {
+    left: { url: luckyRightLeg, crop: [98, 1490, 560, 488] },
+    right: { url: luckyLeftLeg, crop: [133, 1490, 498, 482] },
+  },
+  forearms: {
+    left: { url: luckyRightLeg, crop: [92, 15, 611, 1499] },
+    right: { url: luckyLeftLeg, crop: [100, 15, 575, 1499] },
+  },
+  armProfile: { shoulderWidth: 48, wristWidth: 34, roundRoot: true },
+  limbFallbackColor: '#a7a5a1', handWidth: 46, handHeight: 40,
+  shoulders: { left: { x: .27, y: .53 }, right: { x: .70, y: .53 } },
+  eyes: { left: { x: .371, y: .219 }, right: { x: .551, y: .219 } },
+  nose: { x: .465, y: .299 }, mouth: { x: .465, y: .333 }, chin: { x: .465, y: .366 },
+  head: { x: .465, y: .24, rx: .27, ry: .23 },
+  bodyZone: { x: .48, y: .65, rx: .38, ry: .26 }, headPivot: { x: .465, y: .35 },
+  blink: { w: .047, h: .028, y: .045 },
+};
+
 const characters: Readonly<Record<string, IllustratedCharacter>> = {
   [CODING_BUDDY_ID]: buddy,
   [REAL_TABBY_ID]: tabby,
   [COCOA_PUPPY_ID]: cocoa,
   [FANTUAN_GOLDEN_ID]: fantuan,
   [BAIBAI_WHITE_ID]: baibai,
+  [LUCKY_TABBY_ID]: lucky,
 };
 
 export function illustratedCharacter(id: string): IllustratedCharacter {
