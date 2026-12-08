@@ -6,13 +6,14 @@ export function paintFurArm(
   ctx: CanvasRenderingContext2D, image: HTMLImageElement | null, crop: SpriteCrop | undefined,
   shoulder: CompanionPoint, control: CompanionPoint, wrist: CompanionPoint,
   profile?: { shoulderWidth: number; wristWidth: number; roundRoot?: boolean },
+  fallbackColor = '#806447',
 ): void {
   const pointAt = (t: number): CompanionPoint => ({
     x: (1 - t) ** 2 * shoulder.x + 2 * t * (1 - t) * control.x + t ** 2 * wrist.x,
     y: (1 - t) ** 2 * shoulder.y + 2 * t * (1 - t) * control.y + t ** 2 * wrist.y,
   });
   if (!image?.complete || !image.naturalWidth) {
-    ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = profile?.shoulderWidth ?? 22; ctx.strokeStyle = '#806447';
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = profile?.shoulderWidth ?? 22; ctx.strokeStyle = fallbackColor;
     ctx.beginPath(); ctx.moveTo(shoulder.x, shoulder.y);
     ctx.quadraticCurveTo(control.x, control.y, wrist.x, wrist.y); ctx.stroke(); ctx.restore();
     return;

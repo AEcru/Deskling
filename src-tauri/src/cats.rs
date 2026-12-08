@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub fn is_illustrated_companion(id: &str) -> bool {
-    matches!(id, "coding-buddy" | "real-tabby" | "cocoa-puppy" | "fantuan-golden")
+    matches!(id, "coding-buddy" | "real-tabby" | "cocoa-puppy" | "fantuan-golden" | "baibai-white")
 }
 
 pub fn supports_cat_features(id: &str) -> bool {
@@ -554,6 +554,13 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
             arm_crease_color: None,
             accent_color: Some("#5cc8ff".to_string()),
             accent_side_color: Some("#2563eb".to_string()),
+            ..Default::default()
+        },
+        CatSkinConfig {
+            id: "baibai-white".to_string(), name: "白白".to_string(),
+            emoji: Some("🐾".to_string()), builtin: true,
+            fur_color: "#f1f1ed".to_string(), eye_color_top: "#87a1be".to_string(),
+            accent_color: Some("#a9c6db".to_string()), accent_side_color: Some("#9fae67".to_string()),
             ..Default::default()
         },
         CatSkinConfig {

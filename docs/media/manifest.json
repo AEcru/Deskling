@@ -1,7 +1,8 @@
 {
   "description": "Preserved design, runtime and generation materials. Local-only desktop/reference originals are archived separately and excluded from this public inventory.",
-  "fileCount": 130,
+  "fileCount": 134,
   "files": [
+    {"path":"docs/baibai-white-assets.json","kind":"asset-provenance","bytes":5489,"sha256":"83faadbacc9133c1be5db4014510d8ce93ebc2b894ad78397644793b53ae5f47"},
     {"path":"docs/coding-buddy-assets.json","kind":"asset-provenance","bytes":3230,"sha256":"3efb02a58dc64b0b36a9af80fd833449c548f1914a92e0f445f373338abecff2"},
     {"path":"docs/design/graphite/appearance.png","kind":"design-prototype","bytes":1602763,"sha256":"46205014eb1f728ace4cffefeeee57eae30da4be06758de859e760b4b0c4ce18","width":882,"height":1783,"frames":1},
     {"path":"docs/design/graphite/desktop-column-prompt.json","kind":"generation-record","bytes":1858,"sha256":"4f44a62711a7e31c0acf85747242a4acf9455ab583b2a6287e99a1855eb69278"},
@@ -113,6 +114,9 @@
     {"path":"docs/media/source/character-portraits/siamese.png","kind":"imagegen-original","bytes":1758184,"sha256":"166427ff882d068c3c7ec415b26ecac4e269dc66712be8923b2329995e73d665","width":1312,"height":1199,"frames":1},
     {"path":"docs/media/source/character-portraits/tuxedo.png","kind":"imagegen-original","bytes":1410996,"sha256":"5c9b56c93410abb57810d2b4c631cafff472847f812901474653694bea4df9cb","width":1312,"height":1199,"frames":1},
     {"path":"docs/real-tabby-assets.json","kind":"asset-provenance","bytes":7690,"sha256":"a1aa6d5e6b4d9802ad1633a47bdd608a0128db784401a1ca5e7250b72ca78aba"},
+    {"path":"src/assets/baibai-white/body.png","kind":"generated-character-layer","bytes":1560761,"sha256":"b12501b82c3ac170698c9bb387287945a8dea288ef511f95afece47a19b49e53","width":1199,"height":1312,"frames":1},
+    {"path":"src/assets/baibai-white/leg-left.png","kind":"generated-character-layer","bytes":1693146,"sha256":"6332e2875139cc05c6d90f7c68f9962e24d9c7dd2f7db26ee8226aaec07578fb","width":778,"height":2022,"frames":1},
+    {"path":"src/assets/baibai-white/leg-right.png","kind":"generated-character-layer","bytes":1982067,"sha256":"567c1f43122fecd9469efa904cf1b6596f2ea1823d88269cb2c1d05083244543","width":778,"height":2022,"frames":1},
     {"path":"src/assets/character-portraits/black.webp","kind":"imagegen-runtime","bytes":7266,"sha256":"97a15ff6e6c4b0a87bfa1ae6bf53314373f188422f85f04bf22850782c4f4a56","width":160,"height":160,"frames":1},
     {"path":"src/assets/character-portraits/calico.webp","kind":"imagegen-runtime","bytes":8478,"sha256":"28d1fdfdfbe10a07b97795d3fbe66d6fbb62eea4fd82c3281bcc5c27adf44305","width":160,"height":160,"frames":1},
     {"path":"src/assets/character-portraits/orange-tabby.webp","kind":"imagegen-runtime","bytes":8886,"sha256":"0fa5e9dda1aabf1e862f88b89f1476d3d677b915d087d0d41fcb38e04720bd64","width":160,"height":160,"frames":1},

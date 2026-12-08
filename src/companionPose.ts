@@ -58,6 +58,7 @@ export interface CompanionPose {
 export interface CompanionArmAppearance {
   fur: HTMLImageElement | null;
   furCrop?: SpriteCrop;
+  fallbackColor?: string;
   armProfile?: { shoulderWidth: number; wristWidth: number; roundRoot?: boolean };
   handCrop?: SpriteCrop;
   width: number;
@@ -115,7 +116,7 @@ export function drawCompanionArm(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   if (appearance) {
-    paintFurArm(ctx, appearance.fur, appearance.furCrop, shoulder, control, wrist, appearance.armProfile);
+    paintFurArm(ctx, appearance.fur, appearance.furCrop, shoulder, control, wrist, appearance.armProfile, appearance.fallbackColor);
   } else {
   const sleeve = ctx.createLinearGradient(shoulder.x - 9, shoulder.y, wrist.x + 9, wrist.y);
   sleeve.addColorStop(0, '#172238');
@@ -148,7 +149,7 @@ export function drawCompanionArm(
       ctx.drawImage(image, ...appearance.handCrop, -handW / 2, -handH * .9, handW, handH);
     } else ctx.drawImage(image, -handW / 2, -handH * 0.9, handW, handH);
   } else if (appearance) {
-    ctx.fillStyle = '#92714f'; ctx.beginPath();
+    ctx.fillStyle = appearance.fallbackColor ?? '#92714f'; ctx.beginPath();
     ctx.ellipse(0, -handH * .4, handW * .45, handH * .48, 0, 0, Math.PI * 2); ctx.fill();
   } else {
     const skin = ctx.createLinearGradient(-12, -22, 12, 0);

@@ -2,6 +2,10 @@ import type { CatSkinConfig } from './catSkins';
 
 export const BUILTIN_WEB_CATS: CatSkinConfig[] = [
   {
+    id: 'baibai-white', name: '白白', emoji: '🐾', builtin: true,
+    furColor: '#f1f1ed', eyeColorTop: '#87a1be', accentColor: '#a9c6db', accentSideColor: '#9fae67',
+  },
+  {
     id: 'fantuan-golden', name: '饭团·金渐层', emoji: '🐾', builtin: true,
     furColor: '#ac9677', eyeColorTop: '#84945c', accentColor: '#d9bc85', accentSideColor: '#94754e',
   },
