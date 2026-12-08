@@ -6,10 +6,12 @@ import { settingsIcon, type SettingsIcon } from './settingsIcons';
 import { GROWTH_HUD_SIZE, GrowthHudCycle, placeGrowthHud, type GrowthHudStage, type GrowthHudBounds } from './growthHudLayout';
 import './growth.css';
 import { PregnancyHud } from './pregnancyHud';
+import { NotificationHud } from './notificationHud';
 import './pregnancy.css';
 
 export class GrowthDesktop {
   private pregnancy?: PregnancyHud;
+  private customNotices?: NotificationHud;
   private lastKeyboardActivity = -Infinity;
   private snapshot: GrowthSnapshot | null = null;
   private readonly blocked = new Set<string>();
@@ -71,6 +73,8 @@ export class GrowthDesktop {
     document.addEventListener('visibilitychange', this.onVisibility);
     this.pregnancy = new PregnancyHud(() => this.paint(), (celebrate) => this.options.onCue(celebrate ? 'milestone' : 'feed'));
     this.hud.append(this.pregnancy.element);
+    this.customNotices = new NotificationHud(() => this.paint());
+    this.hud.append(this.customNotices.element);
     window.addEventListener('pagehide', () => this.dispose(), { once: true });
   }
 
@@ -103,7 +107,9 @@ export class GrowthDesktop {
     }
     const enabled = Boolean(s?.hudVisible && !this.blocked.size && !document.hidden && !this.options.isSuppressed());
     if (!enabled) { this.placementReady = false;this.pointerInside = false;this.focusInside = false; }
-    const reminderWanted = this.pregnancy?.wantsDisplay(new Date(now), performance.now() - this.lastKeyboardActivity >= 5000) ?? false;
+    const pregnancyWanted = this.pregnancy?.wantsDisplay(new Date(now), performance.now() - this.lastKeyboardActivity >= 5000) ?? false;
+    const customWanted = this.customNotices?.wantsDisplay(enabled && !pregnancyWanted && performance.now() - this.lastKeyboardActivity >= 5000,new Date(now)) ?? false;
+    const reminderWanted = pregnancyWanted || customWanted;
     const normalPhase = this.cycle.update(enabled, this.placementReady, now, this.pointerInside || this.focusInside);
     const phase = reminderWanted && enabled ? { requestSpace: true, visible: this.placementReady } : normalPhase;
     if (!phase.requestSpace) this.placementReady = false;
@@ -117,7 +123,8 @@ export class GrowthDesktop {
     const reminderVisible = reminderWanted && !this.hud.hidden;
     this.hud.classList.toggle('has-pregnancy-reminder', reminderVisible);
     for (const row of this.rows) row.hidden = reminderVisible;
-    this.pregnancy?.paint(reminderVisible);
+    this.pregnancy?.paint(reminderVisible && pregnancyWanted);
+    this.customNotices?.paint(reminderVisible && customWanted && !pregnancyWanted);
     if (reminderVisible || !s || this.hud.hidden) return;
     const count = (value: number) => value.toLocaleString(getActiveLocale());
     const compact = (value: number) => value < 1_000_000 ? count(value)
@@ -158,6 +165,7 @@ export class GrowthDesktop {
     for (const cleanup of this.cleanups.splice(0)) cleanup();
     if (this.demand) { this.demand = 0;this.options.onLayoutChange(); }
     this.pregnancy?.dispose();
+    this.customNotices?.dispose();
     this.hud.remove();
   }
 }

@@ -37,8 +37,12 @@ export function mountGrowthPanel(): void {
     slot.replaceWith(settingsIcon(slot.dataset.icon as Parameters<typeof settingsIcon>[0]));
   }
   host.prepend(card);
-  const find = <T extends HTMLElement>(selector: string) => card.querySelector<T>(selector)!;
-  const status = find<HTMLParagraphElement>('.growth-status');
+  const reminder = card.querySelector<HTMLElement>('.growth-reminder')!;
+  const find = <T extends HTMLElement>(selector: string):T => (card.querySelector<T>(selector) ?? (reminder.matches(selector) ? reminder : reminder.querySelector<T>(selector))) as T;
+  const all = <T extends HTMLElement>(selector:string):T[] => [...card.querySelectorAll<T>(selector),...(!card.contains(reminder)?reminder.querySelectorAll<T>(selector):[])];
+  const on = (type:'click'|'change',listener:(event:Event)=>void) => {card.addEventListener(type,listener);reminder.addEventListener(type,listener);};
+  const reminderStatus = document.createElement('p');reminderStatus.setAttribute('role','status');reminderStatus.className='growth-status';reminder.append(reminderStatus);
+  const status = card.querySelector<HTMLParagraphElement>(':scope > .growth-status')!;
   const label = find<HTMLInputElement>('[name="label"]');
   label.setAttribute('aria-label', t('growth.label'));
   // Native required validation runs before submit; reveal its control before focus.
@@ -57,20 +61,21 @@ export function mountGrowthPanel(): void {
   label.addEventListener('input', () => { labelEdited = true; });
   let lastMessage: 'saved' | 'error' | '' = '';
   const paint = () => {
-    for (const element of card.querySelectorAll<HTMLElement>('[data-copy]')) {
+    for (const element of all<HTMLElement>('[data-copy]')) {
       element.textContent = t(`growth.${element.dataset.copy}`);
     }
-    for (const element of card.querySelectorAll<HTMLElement>('[data-ui]')) element.textContent = t(`settingsUi.${element.dataset.ui}`);
+    for (const element of all<HTMLElement>('[data-ui]')) element.textContent = t(`settingsUi.${element.dataset.ui}`);
     const dailyCopy = dailyReminderCopy();
-    for (const element of card.querySelectorAll<HTMLElement>('[data-daily]')) element.textContent = dailyCopy[element.dataset.daily as keyof typeof dailyCopy];
+    for (const element of all<HTMLElement>('[data-daily]')) element.textContent = dailyCopy[element.dataset.daily as keyof typeof dailyCopy];
     label.setAttribute('aria-label', t('growth.label'));
     card.setAttribute('aria-busy', String(busy || !state && !unavailable));
     card.classList.toggle('growth-loading', !state && !unavailable);
-    for (const element of card.querySelectorAll<HTMLInputElement | HTMLButtonElement>('button,input')) element.disabled = busy || !state || unavailable;
+    for (const element of all<HTMLInputElement | HTMLButtonElement>('button,input')) element.disabled = busy || !state || unavailable;
     const retry = find<HTMLButtonElement>('[data-action="retry"]');
     retry.disabled = busy; retry.classList.toggle('hidden', !unavailable);
     status.textContent = unavailable ? t('growth.unavailable') : busy ? t('growth.saving')
       : lastMessage ? t(`growth.${lastMessage}`) : !state ? t('growth.loading') : '';
+    reminderStatus.textContent=status.textContent;
     if (!state) return;
     const s = state;
     find('.growth-reminder').classList.toggle('has-countdown', Boolean(s.countdownAt));
@@ -106,7 +111,7 @@ export function mountGrowthPanel(): void {
     catch (error) { console.warn('[growth] Action failed', error);lastMessage = 'error'; }
     finally { busy = false;paint(); }
   };
-  card.addEventListener('click', ev => {
+  on('click', ev => {
     const button = (ev.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     if (button.dataset.cue) { void run({ action: 'preview', cue: button.dataset.cue as CompanionCue });return; }
@@ -117,7 +122,7 @@ export function mountGrowthPanel(): void {
       case 'retry': void growthClient.retry().catch(() => { lastMessage = 'error';paint(); });break;
     }
   });
-  card.addEventListener('change', ev => {
+  on('change', ev => {
     const input = ev.target as HTMLInputElement;
     if (input.dataset.setting === 'counting') void run({ action: 'set-counting', enabled: input.checked });
     if (input.dataset.setting === 'hud') void run({ action: 'set-hud', visible: input.checked });
@@ -142,7 +147,7 @@ export function mountGrowthPanel(): void {
   });
   const unsub = growthClient.subscribe((next, error) => { state = next;unavailable = error;paint(); });
   const locale1 = onLocaleChange(paint), locale2 = onLocaleLoaded(paint);
-  const timer = window.setInterval(() => { if (!document.hidden && card.getClientRects().length) paint(); }, 1000);
+  const timer = window.setInterval(() => { if (!document.hidden && (card.getClientRects().length || reminder.getClientRects().length)) paint(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void growthClient.refresh().catch(() => {}); });
   window.addEventListener('pagehide', () => { clearInterval(timer);unsub();locale1();locale2(); }, { once: true });
 }

@@ -1,4 +1,6 @@
 import { mountGrowthPanel } from './growthPanel';
+import { mountNotificationTab } from './notificationPanel';
+import { renderUpdateNotice } from './updateNotice';
 import { mountPregnancyPanel } from './pregnancyPanel';
 import { growthClient } from './growthClient';
 import { supportsDeviceInteraction, supportsCatFeatures, supportsTreats, isIllustratedCompanion } from './characterCapabilities';
@@ -139,7 +141,7 @@ interface DisplaySelectorState {
   displays: DisplayOption[];
 }
 
-type MenuTabId = 'appearance' | 'interact' | 'system';
+type MenuTabId = 'appearance' | 'interact' | 'notifications' | 'system';
 type InteractSectionId = 'style' | 'keyboard' | 'peripherals' | 'emotions' | 'audio' | 'companion' | 'startup';
 
 const BREED_COLLAPSED_STORAGE_KEY = 'kurocat_breed_collapsed';
@@ -268,6 +270,11 @@ let volumeSliderDragging = false;
 let currentAppVersion = '5.1.7';
 let cachedUpdateInfo: UpdateInfo | null = null;
 let updateBusy = false;
+let updateNoticeProgress = '';
+let updateRefreshPending = false;
+let lastUpdateRefresh = 0;
+let updateEpoch = 0;
+let updateInstallActive = false;
 let activeTab: MenuTabId = 'appearance';
 let breedCollapsed = loadBreedCollapsed();
 let interactCollapsed: Record<InteractSectionId, boolean> = loadInteractCollapsed();
@@ -507,10 +514,12 @@ function switchTab(nextTab: MenuTabId): void {
 }
 
 function renderFooterUpdateState(customLabel?: string, ready = false): void {
+  renderUpdateNotice(cachedUpdateInfo, updateBusy, updateNoticeProgress);
   const hint = document.getElementById('update-hint');
   const isReady = ready || Boolean(cachedUpdateInfo?.hasUpdate);
   if (btnCheckUpdateEl) {
     btnCheckUpdateEl.classList.toggle('update-ready', isReady);
+    btnCheckUpdateEl.disabled = updateBusy;
   }
   if (!hint) return;
   if (customLabel) {
@@ -520,6 +529,18 @@ function renderFooterUpdateState(customLabel?: string, ready = false): void {
   } else {
     hint.textContent = t('menu.check_update', { ver: currentAppVersion });
   }
+}
+
+async function refreshAvailableUpdate(): Promise<void> {
+  if (updateRefreshPending || updateBusy || Date.now()-lastUpdateRefresh<5*60_000) return;
+  updateRefreshPending=true;
+  const epoch=++updateEpoch;
+  lastUpdateRefresh=Date.now();
+  try {
+    const info=await invoke<UpdateInfo>('check_for_update');
+    if(!updateBusy && epoch===updateEpoch){cachedUpdateInfo=info;updateEpoch++;renderFooterUpdateState();}
+  } catch { /* Keep the known available version when a background refresh is offline. */ }
+  finally {updateRefreshPending=false;}
 }
 
 function closeMenu(): void {
@@ -1612,15 +1633,20 @@ async function createDesktopShortcut(): Promise<void> {
 
 async function triggerManualUpdateCheck(): Promise<void> {
   if (updateBusy) return;
+  const epoch=++updateEpoch;
   if (cachedUpdateInfo?.hasUpdate) {
     if (cachedUpdateInfo.downloadUrl) {
       updateBusy = true;
+      updateInstallActive=true;
+      updateNoticeProgress=t('menu.checking_short');
       renderFooterUpdateState(t('menu.checking_short'), true);
       closeMenu();
       try {
         await invoke('install_update', { info: cachedUpdateInfo });
       } catch {
         updateBusy = false;
+        updateInstallActive=false;
+        updateNoticeProgress='';
         renderFooterUpdateState();
       }
       return;
@@ -1636,6 +1662,7 @@ async function triggerManualUpdateCheck(): Promise<void> {
   renderFooterUpdateState(t('menu.checking_short'), false);
   try {
     const info = await invoke<UpdateInfo>('check_for_update');
+    if(epoch!==updateEpoch)return;
     updateBusy = false;
     if (info.hasUpdate) {
       cachedUpdateInfo = info;
@@ -1648,6 +1675,7 @@ async function triggerManualUpdateCheck(): Promise<void> {
       }, 2200);
     }
   } catch {
+    if(epoch!==updateEpoch)return;
     updateBusy = false;
     renderFooterUpdateState(t('menu.update_retry'), false);
     setTimeout(() => {
@@ -1660,6 +1688,7 @@ async function bootstrap(): Promise<void> {
   mountSettingsDesign();
   mountGrowthPanel();
   mountPregnancyPanel();
+  mountNotificationTab();
   if (!isWindowsPlatform()) {
     const shortcutBtn = document.getElementById('btn-desktop-shortcut');
     if (shortcutBtn) shortcutBtn.classList.add('hidden');
@@ -1678,7 +1707,7 @@ async function bootstrap(): Promise<void> {
     const tabBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tab]');
     if (tabBtn) {
       const next = tabBtn.dataset.tab;
-      if (next === 'appearance' || next === 'interact' || next === 'system') {
+      if (next === 'appearance' || next === 'interact' || next === 'notifications' || next === 'system') {
         switchTab(next);
       }
       return;
@@ -2337,7 +2366,7 @@ async function bootstrap(): Promise<void> {
       }
     }
     const qTab = params.get('tab');
-    if (qTab === 'appearance' || qTab === 'interact' || qTab === 'system') {
+    if (qTab === 'appearance' || qTab === 'interact' || qTab === 'notifications' || qTab === 'system') {
       activeTab = qTab;
     } else if (qTab === 'fishing') {
       activeTab = 'interact';
@@ -2710,11 +2739,14 @@ async function bootstrap(): Promise<void> {
   });
 
   await listen<UpdateProgressEvent>('kuro-update-status', (ev) => {
+    updateEpoch++;
+    if (ev.payload.stage === 'available' && updateInstallActive) return;
     if (ev.payload.info) {
       cachedUpdateInfo = ev.payload.info;
     }
     if (ev.payload.stage === 'available' && cachedUpdateInfo?.hasUpdate) {
       updateBusy = false;
+      updateNoticeProgress='';
       renderFooterUpdateState();
     } else if (
       ev.payload.stage === 'downloading' ||
@@ -2722,14 +2754,22 @@ async function bootstrap(): Promise<void> {
       ev.payload.stage === 'installing'
     ) {
       updateBusy = true;
+      updateInstallActive=true;
+      updateNoticeProgress=ev.payload.message;
       renderFooterUpdateState(t('menu.checking_short'), true);
     } else if (ev.payload.stage === 'up_to_date' || ev.payload.stage === 'error') {
       updateBusy = false;
+      updateInstallActive=false;
+      updateNoticeProgress='';
       renderFooterUpdateState();
     }
   });
 
+  void refreshAvailableUpdate();
+
   await listen('kuro-menu-opened', async () => {
+    void refreshAvailableUpdate();
+    const cachedEpoch=updateEpoch;
     void growthClient.refresh().catch(() => {});
     try {
       const [
@@ -2771,8 +2811,9 @@ async function bootstrap(): Promise<void> {
       if (Array.isArray(latestCats) && latestCats.length > 0) {
         catList = latestCats;
       }
-      if (cachedUpd) {
+      if (cachedUpd && cachedEpoch===updateEpoch && !updateBusy && !updateRefreshPending) {
         cachedUpdateInfo = cachedUpd;
+        updateEpoch++;
       }
       if (resolvedLoc) {
         resolvedBackendLocale = resolvedLoc;

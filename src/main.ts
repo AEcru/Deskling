@@ -184,6 +184,7 @@ function saveDismissedVersion(version: string): void {
 let appVersion = '5.1.5';
 let latestUpdateInfo: UpdateInfo | null = null;
 let updateBusy = false;
+let updateInstallActive = false;
 let dismissedVersion: string | null = loadDismissedVersion();
 let currentToastKind: 'update' | 'admin' | 'wayland' | 'transient' | null = null;
 let toastAutoHideTimer: number | null = null;
@@ -2779,6 +2780,7 @@ function showUpdateToast(
 }
 
 function handleUpdateProgressEvent(ev: UpdateProgressEvent, fromManual = false): void {
+  if (ev.stage === 'available' && updateInstallActive) return;
   if (ev.info) {
     latestUpdateInfo = ev.info;
     appVersion = ev.info.currentVersion || appVersion;
@@ -2806,6 +2808,7 @@ function handleUpdateProgressEvent(ev: UpdateProgressEvent, fromManual = false):
       break;
     case 'up_to_date':
       updateBusy = false;
+      updateInstallActive = false;
       setUpdateHint(`✓ v${appVersion}`);
       showUpdateToast(`✓ ${t('toast.up_to_date', { ver: appVersion })}`, { autoHideMs: 2600, kind: 'transient' });
       break;
@@ -2813,11 +2816,13 @@ function handleUpdateProgressEvent(ev: UpdateProgressEvent, fromManual = false):
     case 'verifying':
     case 'installing':
       updateBusy = true;
+      updateInstallActive = true;
       setUpdateHint(t('menu.checking_short'), 'ready');
       showUpdateToast(`⏳ ${ev.message}`, { busy: true, kind: 'transient' });
       break;
     case 'error':
       updateBusy = false;
+      updateInstallActive = false;
       setUpdateHint('⚠', 'error');
       showUpdateToast(`⚠ ${ev.message}`, {
         showOpen: true,
@@ -2831,6 +2836,7 @@ function handleUpdateProgressEvent(ev: UpdateProgressEvent, fromManual = false):
 async function triggerInstallUpdate(): Promise<void> {
   if (updateBusy || !latestUpdateInfo || !latestUpdateInfo.hasUpdate) return;
   updateBusy = true;
+  updateInstallActive = true;
   closeContextMenu();
   showUpdateToast(`⏳ 正在下载 v${latestUpdateInfo.latestVersion}...`, { busy: true });
   setUpdateHint('下载中...', 'ready');
@@ -2838,6 +2844,7 @@ async function triggerInstallUpdate(): Promise<void> {
     await invoke('install_update', { info: latestUpdateInfo });
   } catch (err) {
     updateBusy = false;
+    updateInstallActive = false;
     const msg = typeof err === 'string' ? err : String(err);
     setUpdateHint('更新失败', 'error');
     showUpdateToast(`⚠ ${msg}`, { showOpen: true, autoHideMs: 6500 });

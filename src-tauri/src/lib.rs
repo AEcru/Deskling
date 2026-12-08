@@ -8,6 +8,7 @@ mod game_detect;
 mod gamepad;
 mod growth;
 mod pregnancy;
+mod notices;
 mod pregnancy_validation;
 mod pregnancy_care_validation;
 mod growth_hud_bounds;
@@ -10025,6 +10026,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             pregnancy::get_pregnancy_state,
+            notices::get_notices,
+            notices::change_notice,
             pregnancy::save_pregnancy_state,
             pregnancy::recover_pregnancy_state,
             growth::get_growth_state,

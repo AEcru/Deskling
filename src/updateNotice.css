@@ -1,0 +1,45 @@
+.menu-update-notice[hidden] {
+  display: none !important;
+}
+.graphite-settings .menu-update-notice {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin: 0 0 9px;
+  padding: 10px;
+  border: 1px solid #80dce7;
+  border-radius: 10px;
+  background: #203139;
+  color: #d8f8fc;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.graphite-settings .menu-update-notice strong {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.graphite-settings .menu-update-notice button {
+  border: 0;
+  border-radius: 7px;
+  background: #c8f538;
+  color: #172000;
+  padding: 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  max-width: 100%;
+  white-space: normal;
+}
+.graphite-settings .menu-update-notice button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.graphite-settings .menu-update-notice button:focus-visible {
+  outline: 2px solid #b9f6ff;
+  outline-offset: 2px;
+}
