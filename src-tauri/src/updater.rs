@@ -4,6 +4,8 @@ use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Emitter};
 
 mod feeds;
+#[cfg(any(windows, test))]
+mod routes;
 mod sources;
 use sources::{select_asset, trusted_windows_asset};
 #[cfg(test)]
@@ -365,6 +367,7 @@ fn download_and_verify_windows(
     dest: &PathBuf,
     expected_sha256: Option<&str>,
     expected_size: u64,
+    allow_slow_switch: bool,
 ) -> Result<(), String> {
     use std::io::Write;
 
@@ -376,8 +379,10 @@ fn download_and_verify_windows(
     let ua = format!("Deskling/{}", CURRENT_VERSION);
     let mut hasher = Sha256::new();
     let mut total_bytes: u64 = 0;
+    let started = std::time::Instant::now();
+    let mut pace = routes::DownloadPace::default();
 
-    let download_res = winhttp_client::get_stream(url, &ua, None, 180_000, |chunk| {
+    let download_res = winhttp_client::get_stream(url, &ua, None, 10_000, |chunk| {
         if total_bytes.saturating_add(chunk.len() as u64) > expected_size {
             return Err("更新包超过公布大小".into());
         }
@@ -385,6 +390,9 @@ fn download_and_verify_windows(
             .map_err(|e| format!("写入安装包失败: {}", e))?;
         hasher.update(chunk);
         total_bytes += chunk.len() as u64;
+        if allow_slow_switch && pace.observe(total_bytes, started.elapsed(), expected_size) {
+            return Err("当前线路持续低速，切换备用线路".into());
+        }
         Ok(())
     });
 
@@ -480,7 +488,10 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
     emit_progress(
         app,
         "downloading",
-        format!("正在下载 v{}...", info.latest_version),
+        format!(
+            "正在检测 GitHub / Gitee 下载速度 · v{}…",
+            info.latest_version
+        ),
         Some(info.clone()),
     );
 
@@ -497,8 +508,21 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
         return Err("更新包来源无效。".into());
     }
     let expected_size = info.asset_size.ok_or("发布包缺少大小信息。")?;
+    let route = routes::select(info);
+    let fallback = route.fallback.clone();
+    let source_name = |candidate: &UpdateInfo| {
+        if candidate
+            .download_url
+            .as_deref()
+            .is_some_and(|url| url.starts_with("https://gitee.com/"))
+        {
+            "Gitee"
+        } else {
+            "GitHub"
+        }
+    };
     feeds::verified_download(
-        info,
+        &route.primary,
         |candidate| {
             let candidate_url = candidate
                 .download_url
@@ -507,7 +531,24 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
             if !trusted_windows_asset(asset_name, candidate_url) {
                 return Err("更新包来源无效。".into());
             }
-            download_and_verify_windows(candidate_url, &target_file, Some(checksum), expected_size)
+            emit_progress(
+                app,
+                "downloading",
+                format!(
+                    "正在从 {} 下载 v{}…",
+                    source_name(candidate),
+                    info.latest_version
+                ),
+                Some(info.clone()),
+            );
+            let is_first = candidate.download_url == route.primary.download_url;
+            download_and_verify_windows(
+                candidate_url,
+                &target_file,
+                Some(checksum),
+                expected_size,
+                is_first && fallback.is_some(),
+            )
         },
         |original| {
             emit_progress(
@@ -516,7 +557,11 @@ fn install_windows_update(app: &AppHandle, info: &UpdateInfo) -> Result<(), Stri
                 "主下载源暂不可用，正在尝试同版本备用源…",
                 Some(info.clone()),
             );
-            feeds::mirror(original)
+            if let Some(fallback) = &fallback {
+                Ok(fallback.clone())
+            } else {
+                feeds::mirror(original)
+            }
         },
     )?;
     if info.asset_size.is_none_or(|size| {

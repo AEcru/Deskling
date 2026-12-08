@@ -35,6 +35,41 @@ pub fn get_stream(
     user_agent: &str,
     extra_headers: Option<&str>,
     receive_timeout_ms: i32,
+    on_chunk: impl FnMut(&[u8]) -> Result<(), String>,
+) -> Result<(), String> {
+    get_stream_inner(
+        url,
+        user_agent,
+        extra_headers,
+        receive_timeout_ms,
+        None,
+        on_chunk,
+    )
+}
+
+/// Stop reading and close the request at the cap, even if a server ignores Range.
+pub fn get_sample(
+    url: &str,
+    user_agent: &str,
+    limit: u64,
+    on_chunk: impl FnMut(&[u8]) -> Result<(), String>,
+) -> Result<(), String> {
+    get_stream_inner(
+        url,
+        user_agent,
+        Some("Range: bytes=0-262143\r\nAccept-Encoding: identity\r\n"),
+        2_000,
+        Some(limit),
+        on_chunk,
+    )
+}
+
+fn get_stream_inner(
+    url: &str,
+    user_agent: &str,
+    extra_headers: Option<&str>,
+    receive_timeout_ms: i32,
+    limit: Option<u64>,
     mut on_chunk: impl FnMut(&[u8]) -> Result<(), String>,
 ) -> Result<(), String> {
     let (is_https, host, port, path) = parse_http_url(url)?;
@@ -143,7 +178,7 @@ pub fn get_stream(
     if received == 0 {
         let err = unsafe { GetLastError() };
         return Err(format!(
-            "等待 GitHub 响应失败，请检查网络或代理 (错误码 {})",
+            "等待更新服务器响应失败，请检查网络或代理 (错误码 {})",
             err
         ));
     }
@@ -169,6 +204,7 @@ pub fn get_stream(
     }
 
     let mut buf = vec![0u8; 32 * 1024];
+    let mut total = 0u64;
     loop {
         let mut available: u32 = 0;
         if unsafe { WinHttpQueryDataAvailable(request.0, &mut available) } == 0 {
@@ -180,7 +216,15 @@ pub fn get_stream(
         }
         let mut remaining = available as usize;
         while remaining > 0 {
-            let to_read = remaining.min(buf.len()) as u32;
+            let capacity = limit
+                .map(|limit| limit.saturating_sub(total))
+                .unwrap_or(u64::MAX);
+            if capacity == 0 {
+                return Ok(());
+            }
+            let to_read = remaining
+                .min(buf.len())
+                .min(capacity.min(usize::MAX as u64) as usize) as u32;
             let mut bytes_read: u32 = 0;
             if unsafe {
                 WinHttpReadData(
@@ -198,9 +242,53 @@ pub fn get_stream(
                 break;
             }
             on_chunk(&buf[..bytes_read as usize])?;
+            total += bytes_read as u64;
+            if limit.is_some_and(|limit| total >= limit) {
+                return Ok(());
+            }
             remaining = remaining.saturating_sub(bytes_read as usize);
         }
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+    #[test]
+    fn ignored_range_is_still_bounded_and_http_errors_are_rejected() {
+        for (status, expected) in [("200 OK", true), ("503 Unavailable", false)] {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/sample", listener.local_addr().unwrap());
+            let worker = std::thread::spawn(move || {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream
+                    .set_write_timeout(Some(std::time::Duration::from_secs(2)))
+                    .unwrap();
+                stream
+                    .set_read_timeout(Some(std::time::Duration::from_secs(2)))
+                    .unwrap();
+                let mut request = [0u8; 4096];
+                let _ = stream.read(&mut request);
+                let mut body = vec![b'x'; 2 * 1024 * 1024];
+                body[..2].copy_from_slice(b"MZ");
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = stream.write_all(&body);
+            });
+            let mut bytes = 0;
+            let result = get_sample(&url, "Deskling-Test", 256 * 1024, |chunk| {
+                bytes += chunk.len();
+                Ok(())
+            });
+            assert_eq!(result.is_ok(), expected);
+            assert_eq!(bytes, if expected { 256 * 1024 } else { 0 });
+            worker.join().unwrap();
+        }
+    }
 }
