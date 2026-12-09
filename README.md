@@ -58,6 +58,8 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 
 新安装不会自动加入画廊中的其他形象。打开「外观 → 角色库」输入编号，导入后再切换；后续角色包可独立更新，无需为每个新角色升级 EXE。[全部编号与使用说明](docs/character-library.md) · [制作与发布角色包](docs/character-package-authoring.md)
 
+**新角色「12」：** 橘白毛色、绿色眼睛与豹纹背心。在角色库输入 **`aecru/12`** 手动导入，适用于 5.2.0 及以上版本。[透明角色原画](characters/aecru/12/1.0.0/body.png) · [资源与生成提示词](docs/character-12-assets.json)
+
 想换成你自己、原创人物或有授权的宠物形象？[直接复制角色创建提示词 ↓](#把你的角色带到桌面上)
 
 ## 打字有回应，休息也有小惊喜

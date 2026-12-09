@@ -58,6 +58,8 @@ These are transparent body assets; the running companion adds independent hands 
 
 Other gallery characters require manual import on fresh profiles. Character packs can be published and updated independently of the EXE; installing an app update does not add new characters. [Codes and library guide (Chinese)](docs/character-library.md) · [Package authoring and publishing (Chinese)](docs/character-package-authoring.md)
 
+**New character “12”:** an orange-and-white cat with green eyes and a leopard-print vest. Enter **`aecru/12`** in Character library to import it on Deskling 5.2.0 or later. [Transparent artwork](characters/aecru/12/1.0.0/body.png) · [Assets and generation prompts](docs/character-12-assets.json)
+
 Want your own original character or an authorized pet reference? [Copy the character creation prompt ↓](#bring-your-own-character-to-the-desktop)
 
 ## A reaction to your work. A reason to pause.

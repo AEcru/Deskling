@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "characters": [
     {
+      "code": "aecru/12",
+      "version": "1.0.0",
+      "manifest": "characters/aecru/12/1.0.0/character.json",
+      "bytes": 2513,
+      "sha256": "5de09f69f41401d724c11d859603b1748cfe7fe2b8a701a1fbc67446b5e1b378"
+    },
+    {
       "code": "aecru/baibai-white",
       "version": "1.0.0",
       "manifest": "characters/aecru/baibai-white/1.0.0/character.json",

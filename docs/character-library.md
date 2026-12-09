@@ -26,6 +26,7 @@ Deskling 的角色库将「更新应用」与「添加角色」分开。角色�
 
 | 编号 | 角色 |
 | --- | --- |
+| `aecru/12` | 12 · 穿豹纹背心的橘白猫，独立透明身体与前肢图片包 |
 | `aecru/lucky` | lucky 独立分层图片包，作为免更新 EXE 的示例 |
 | `aecru/lucky-tabby` | 旧版 lucky 内置资源的手动启用项 |
 | `aecru/real-tabby` | 写实狸花 |

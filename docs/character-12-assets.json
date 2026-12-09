@@ -1,0 +1,19 @@
+{
+  "displayName": "12",
+  "method": "Built-in image_gen with two user-provided cat photos; photographic transparent layers.",
+  "identity": "Orange and white real cat with green eyes, white paws and leopard-print vest. Existing silver tabby lucky remains separate.",
+  "assets": {
+    "body": "characters/aecru/12/1.0.0/body.png",
+    "sharedLimb": "characters/aecru/12/1.0.0/limb-1.png"
+  },
+  "composition": "The clean single limb image is reused on both sides with independent motion; arm and paw are sampled independently. Keyboard/mouse remain procedural.",
+  "reference": "Original personal reference photos are excluded from the repository; generated artwork and creation prompts are retained.",
+  "prompts": {
+    "body": "Photorealistic identity-preserving technical BODY LAYER of the EXACT real cat in both references. Preserve the pale orange/cream tabby face, green eyes, tall pink ears, pink nose, white chin and bib, short warm ginger coat and white sock paws. Preserve the reference's brown-and-black leopard print vest as clothing, do not mistake it for body fur; keep black trim and its natural shape. Faithfully match the animal's expression, proportions and facial markings. Natural front-facing seated posture appropriate for a keyboard/mouse desktop pet, centered with rear legs and white hind toes tucked under body and complete pale-orange tail. This is a layered body base: omit both movable front lower legs and front paws, reconstruct continuous intact vest and natural fur behind them, retain natural upper shoulder attachment zones; no anatomical wounds or detached pieces. No keyboard or mouse, they are rendered dynamically. Full subject with ears, tail and body within frame, real RGBA transparent background and neutral light, no backdrop, checkerboard, text, watermark or other animals. Photographic, realistic; not cartoon, chibi, toy or 3D.",
+    "leftLimb": "Photorealistic technical transparent RGBA sprite for this exact real orange and white cat. Reference 1 shows anatomical identity, white sock paws and ginger front legs; reference 2 shows body layer and lighting. Generate a SINGLE anatomical left lower FORELEG and PAW isolated upright: natural orange cream striped furry forearm occupying upper 65 percent, compact white sock paw occupying lower 35 percent, no paw pads or claws, top-down dorsal view with toes toward bottom and shoulder attachment toward top. Proportions stout and true to animal, fine realistic short fur in neutral light. Natural soft fur overlap top, no cut flesh. Complete foreground within frame with transparent margin. No vest sleeve, other limb, human hand, cartoon, body, scenery, keyboard, graphic checkerboard, glow, text, logo or shadows. This image is a technical asset sampled into flexible forearm and separately moving paw.",
+    "rightLimb": "Photorealistic technical transparent RGBA sprite for this exact real orange and white cat. Reference 1 shows anatomical identity, white sock paws and ginger front legs; reference 2 shows body layer and lighting. Generate a SINGLE anatomical right lower FORELEG and PAW isolated upright: natural orange cream striped furry forearm occupying upper 65 percent, compact white sock paw occupying lower 35 percent, no paw pads or claws, top-down dorsal view with toes toward bottom and shoulder attachment toward top. Proportions stout and true to animal, fine realistic short fur in neutral light. Natural soft fur overlap top, no cut flesh. Complete foreground within frame with transparent margin. No vest sleeve, other limb, human hand, cartoon, body, scenery, keyboard, graphic checkerboard, glow, text, logo or shadows. This image is a technical asset sampled into flexible forearm and separately moving paw."
+  },
+  "originalCharacterId": "lucky-orange",
+  "code": "aecru/12",
+  "version": "1.0.0"
+}
