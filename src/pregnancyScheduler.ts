@@ -15,6 +15,7 @@ import {
 } from "./pregnancyCareScheduler";
 import { CARE_SUPERSEDED_IDS } from "./pregnancyCareCatalog";
 import type { PregnancyReminder, PregnancyState } from "./pregnancyTypes";
+import { inPregnancyWorkday, nextWorkdayCare } from './pregnancyWorkday';
 
 export function inQuietHours(state: PregnancyState, now: Date): boolean {
   const start = timeMinutes(state.quietStart),
@@ -52,6 +53,12 @@ function pending(
   );
 }
 export function nextPregnancyReminder(
+  state: PregnancyState,now=new Date(),english=false,
+): PregnancyReminder|null {
+  if(!state.enabled||state.pausedDate===localDate(now)||inQuietHours(state,now)||state.workday.enabled&&!inPregnancyWorkday(state,now))return null;
+  return scheduledPregnancyReminder(state,now,english)??nextWorkdayCare(state,now,english);
+}
+function scheduledPregnancyReminder(
   state: PregnancyState,
   now = new Date(),
   english = false,
@@ -70,7 +77,7 @@ export function nextPregnancyReminder(
     return null;
   }
   const candidates: PregnancyReminder[] = [];
-  if (state.wrapupEnabled)
+  if (state.wrapupEnabled && !state.workday.enabled)
     candidates.push({
       key: `${today}:wrapup`,
       itemId: "wrapup",

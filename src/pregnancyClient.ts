@@ -163,6 +163,7 @@ export class PregnancyClient {
     reminder: PregnancyReminder,
     action: "done" | "snooze" | "skip" | "undo",
   ): Promise<void> {
+    if(action==='done'&&(reminder.itemId.startsWith('setup:')||reminder.itemId.startsWith('workday:')))action='skip';
     return this.update((state) => {
       const existing = state.records.find((item) => item.key === reminder.key);
       if (!existing || existing.date !== localDate())

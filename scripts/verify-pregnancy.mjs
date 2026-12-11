@@ -25,6 +25,8 @@ function moduleUrl(name) {
 const dates = await import(moduleUrl("src/pregnancyDates.ts"));
 const stateModule = await import(moduleUrl("src/pregnancyState.ts"));
 const scheduler = await import(moduleUrl("src/pregnancyScheduler.ts"));
+const workdayModule = await import(moduleUrl('src/pregnancyWorkday.ts'));
+export { moduleUrl, workdayModule };
 const { pregnancyCatalog } = await import(moduleUrl("src/pregnancyCatalog.ts"));
 const { localDate, pregnancyCalculation, addCalendarDays } = dates;
 const { defaultPregnancyState, validatePregnancyState } = stateModule;

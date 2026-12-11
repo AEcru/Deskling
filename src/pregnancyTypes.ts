@@ -47,6 +47,7 @@ export interface PregnancyWellbeing {
   note: string;
 }
 export interface PregnancyState {
+  workday: { enabled: boolean; configured: boolean; start: string; end: string; days: number[] };
   care: PregnancyCare;
   disabledMeta: { itemId: string; date: string; source: "hud" | "settings" }[];
   celebratedDate: string;

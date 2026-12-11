@@ -20,6 +20,8 @@ import {
   pregnancyCalculation,
 } from "./pregnancyDates";
 import type { PregnancyReminder, PregnancyState } from "./pregnancyTypes";
+import { inPregnancyWorkday } from './pregnancyWorkday';
+import { openPregnancySettings } from './pregnancySettingsLink';
 
 /** A controller for the existing HUD, without a second window or a second pointer rectangle. */
 export class PregnancyHud {
@@ -34,6 +36,7 @@ export class PregnancyHud {
   private feedbackDate = "";
   private generation: number | null = null;
   private readonly dismissButton = document.createElement("button");
+  private readonly stopSetup=document.createElement('button');
   private readonly unsubscribe: () => void;
   private readonly title = document.createElement("strong");
   private readonly body = document.createElement("span");
@@ -96,6 +99,8 @@ export class PregnancyHud {
       }
     });
     this.copy.append(this.title, this.body);
+    this.stopSetup.type='button';this.stopSetup.onclick=event=>{event.stopPropagation();if(!this.active||this.saving)return;const id=this.active.itemId;this.saving=true;void pregnancyClient.update(state=>dismissPregnancyItem(state,id,'hud')).then(()=>{this.active=null;}).catch(()=>{this.error=true;}).finally(()=>{this.saving=false;this.refresh();});};
+    this.actions.append(this.stopSetup);
     this.element.append(
       this.copy,
       this.dismissButton,
@@ -112,6 +117,7 @@ export class PregnancyHud {
               record.date === localDate() &&
               record.status === "done" &&
               record.itemId !== "wrapup" &&
+              !record.itemId.startsWith('setup:') && !record.itemId.startsWith('workday:') &&
               this.state?.records.find(
                 (previous) => previous.key === record.key,
               )?.status !== "done",
@@ -152,6 +158,7 @@ export class PregnancyHud {
       !this.state?.enabled ||
       this.state.pausedDate === localDate(now) ||
       inQuietHours(this.state, now)
+      || this.state.workday.enabled&&!inPregnancyWorkday(this.state,now)
     ) {
       this.active = null;
       this.feedbackUntil = 0;
@@ -163,6 +170,7 @@ export class PregnancyHud {
     )
       return true;
     if (this.active && this.active.date !== localDate(now)) this.active = null;
+    if(this.active?.itemId.startsWith('setup:')&&this.state){const s=this.state;const configured=this.active.itemId==='setup:workday'?s.workday.configured:Boolean(s.profile.method==='lmp'?s.profile.lmp:s.profile.method==='due'?s.profile.dueDate:s.profile.anchorDate);if(configured)this.active=null;}
     if (this.active?.itemId.startsWith("care:")) {
       const ref = careReference(this.active.itemId),
         day = careDay(this.state, localDate(now));
@@ -307,6 +315,7 @@ export class PregnancyHud {
       this.element.setAttribute("aria-label", `${title}. ${text}`);
     }
     for (const button of this.actions.querySelectorAll("button")) {
+      if(button===this.stopSetup){button.hidden=!reminder.itemId.startsWith('setup:');button.textContent=this.english()?'Do not remind again':'不再提示';button.disabled=this.saving;continue;}
       button.textContent =
         button.dataset.action === "done"
           ? pc(
@@ -320,6 +329,8 @@ export class PregnancyHud {
                     : "done",
             )
           : pc(this.confirmDisable ? "cancel" : "later");
+      if(!this.confirmDisable&&button.dataset.action==='done'&&reminder.itemId.startsWith('setup:'))button.textContent=this.english()?'Open settings':'去设置';
+      if(!this.confirmDisable&&button.dataset.action==='done'&&reminder.itemId==='workday:goodbye')button.textContent=this.english()?'Got it':'知道了';
       button.title = button.textContent;
       button.disabled = this.saving;
     }
@@ -364,7 +375,8 @@ export class PregnancyHud {
         }
         this.confirmDisable = false;
       } else {
-        await pregnancyClient.action(reminder, action);
+        if(action==='done'&&reminder.itemId.startsWith('setup:'))await openPregnancySettings(reminder.itemId==='setup:profile'?'profile':'workday');
+        await pregnancyClient.action(reminder,action==='done'&&(reminder.itemId.startsWith('setup:')||reminder.itemId.startsWith('workday:'))?'skip':action);
         this.active = null;
       }
     } catch {

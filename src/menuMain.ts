@@ -5,6 +5,7 @@ import { mountNotificationTab } from './notificationPanel';
 import { renderUpdateNotice } from './updateNotice';
 import { isUpdateTransfer, updateTransferText, type UpdateTransferProgress } from './updateProgress';
 import { mountPregnancyPanel } from './pregnancyPanel';
+import { focusPendingPregnancySettings } from './pregnancySettingsLink';
 import { growthClient } from './growthClient';
 import { supportsDeviceInteraction, supportsCatFeatures, supportsTreats, isIllustratedCompanion } from './characterCapabilities';
 import './style.css';
@@ -2769,6 +2770,7 @@ async function bootstrap(): Promise<void> {
   void refreshAvailableUpdate();
 
   await listen('kuro-menu-opened', async () => {
+    requestAnimationFrame(focusPendingPregnancySettings);
     void refreshAvailableUpdate();
     const cachedEpoch=updateEpoch;
     void growthClient.refresh().catch(() => {});

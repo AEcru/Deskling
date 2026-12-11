@@ -21,6 +21,7 @@ export function completedPregnancyTasks(
         record.date === date &&
         record.status === "done" &&
         record.itemId !== "wrapup" &&
+        !record.itemId.startsWith('setup:') && !record.itemId.startsWith('workday:') &&
         record.itemId !== "care:breakfast" &&
         record.itemId !== "care:nuts" &&
         !record.itemId.startsWith("care:water:"),

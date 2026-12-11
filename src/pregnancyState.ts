@@ -5,6 +5,7 @@ import {
   timeMinutes,
 } from "./pregnancyDates";
 import type { PregnancyState } from "./pregnancyTypes";
+import { defaultPregnancyWorkday } from './pregnancyWorkday';
 import {
   defaultPregnancyCare,
   validatePregnancyCare,
@@ -42,6 +43,7 @@ export const PREGNANCY_GROUPS = [
 ];
 export function defaultPregnancyState(): PregnancyState {
   return {
+    workday: defaultPregnancyWorkday(),
     care: defaultPregnancyCare(),
     disabledMeta: [],
     celebratedDate: "",
@@ -110,6 +112,10 @@ function number(value: unknown, min: number, max: number): value is number {
 export function validatePregnancyState(value: unknown): PregnancyState {
   requireValue(value && typeof value === "object");
   const s = value as PregnancyState;
+  if(s.workday===undefined)s.workday=defaultPregnancyWorkday();
+  const work=s.workday;
+  requireValue(work&&Object.keys(work).length===5&&typeof work.enabled==='boolean'&&typeof work.configured==='boolean');
+  requireValue(timeMinutes(work.start)<timeMinutes(work.end)&&Array.isArray(work.days)&&work.days.length>0&&work.days.length<=7&&new Set(work.days).size===work.days.length&&work.days.every(day=>Number.isInteger(day)&&day>=0&&day<=6));
   if (s.care === undefined)
     s.care = { ...defaultPregnancyCare(), enabled: false };
   validatePregnancyCare(s.care);
@@ -171,15 +177,6 @@ export function validatePregnancyState(value: unknown): PregnancyState {
   requireValue(
     Number.isInteger(s.profile.days) && number(s.profile.days, 0, 6),
   );
-  if (s.enabled) {
-    const date =
-      s.profile.method === "lmp"
-        ? s.profile.lmp
-        : s.profile.method === "due"
-          ? s.profile.dueDate
-          : s.profile.anchorDate;
-    requireValue(Boolean(date));
-  }
   requireValue(Array.isArray(s.slots) && s.slots.length === 13);
   const ids = new Set<string>();
   for (const slot of s.slots) {

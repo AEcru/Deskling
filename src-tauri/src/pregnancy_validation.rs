@@ -112,18 +112,25 @@ pub(crate) fn validate(value: &Value) -> Result<(), String> {
         "wrapupEnabled",
         "wellbeingExtra",
         "care",
+        "workday",
     ];
     if value.to_string().len() > 512_000
-        || object.len() != fields.len() - usize::from(!object.contains_key("care"))
+        || object.len() != fields.len() - usize::from(!object.contains_key("care")) - usize::from(!object.contains_key("workday"))
         || fields
             .iter()
-            .any(|key| *key != "care" && !object.contains_key(*key))
+            .any(|key| !["care","workday"].contains(key) && !object.contains_key(*key))
         || value["version"] != 1
     {
         return Err(invalid());
     }
     if let Some(care) = object.get("care") {
         crate::pregnancy_care_validation::validate(care)?;
+    }
+    if let Some(work)=object.get("workday") {
+        let valid=work.as_object().is_some_and(|o|o.len()==5)&&work["enabled"].is_boolean()&&work["configured"].is_boolean()
+            && time(&work["start"]).zip(time(&work["end"])).is_some_and(|(a,b)|a<b)
+            && work["days"].as_array().is_some_and(|days|!days.is_empty()&&days.len()<=7&&days.iter().all(|d|integer(d,0,6))&&days.iter().map(|d|d.as_i64().unwrap()).collect::<HashSet<_>>().len()==days.len());
+        if !valid{return Err(invalid());}
     }
     if [
         "enabled",
@@ -178,16 +185,6 @@ pub(crate) fn validate(value: &Value) -> Result<(), String> {
             .any(|key| !date(&profile[*key], true))
     {
         return Err(invalid());
-    }
-    if value["enabled"] == true {
-        let key = match profile["method"].as_str() {
-            Some("lmp") => "lmp",
-            Some("due") => "dueDate",
-            _ => "anchorDate",
-        };
-        if !date(&profile[key], false) {
-            return Err(invalid());
-        }
     }
     let slots = value["slots"].as_array().ok_or_else(invalid)?;
     if slots.len() != 13 {
@@ -393,6 +390,13 @@ mod tests {
         data["enabled"] = true.into();
         data["profile"]["lmp"] = "2026-11-04".into();
         assert!(validate(&data).is_ok());
+    }
+    #[test]
+    fn accepts_unconfigured_mode_and_validates_optional_workday() {
+        let mut data=fixture();data["enabled"]=true.into();assert!(validate(&data).is_ok());
+        data["workday"]=serde_json::json!({"enabled":true,"configured":true,"start":"09:00","end":"18:00","days":[1,2,3,4,5]});assert!(validate(&data).is_ok());
+        data["workday"]["days"]=serde_json::json!([1,1]);assert!(validate(&data).is_err());
+        data["workday"]["days"]=serde_json::json!([1]);data["workday"]["end"]="08:00".into();assert!(validate(&data).is_err());
     }
     #[test]
     fn rejects_invalid_dates_duplicates_and_overlap() {

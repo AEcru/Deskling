@@ -4,6 +4,9 @@ import { pregnancyClient } from "./pregnancyClient";
 import { careMessage, careReference } from "./pregnancyCareCatalog";
 import { setCareMeal } from "./pregnancyCareState";
 import { mountPregnancyCarePanel } from "./pregnancyCarePanel";
+import { mountPregnancyWorkdayPanel } from './pregnancyWorkdayPanel';
+import { workdayItemName } from './pregnancyWorkday';
+import { focusPendingPregnancySettings, openPregnancySettings } from './pregnancySettingsLink';
 import {
   completedPregnancyTasks,
   dismissPregnancyItem,
@@ -201,6 +204,7 @@ export function mountPregnancyPanel(): void {
     return box;
   }
   function itemName(id: string, fallback?: string): string {
+    const workdayName=workdayItemName(id,!getActiveLocale().startsWith('zh'));if(workdayName)return workdayName;
     if (id === "folic") return pc("folic");
     if (id === "wrapup") return pc("wrapupEnabled");
     if (id.startsWith("care:appointment:")) {
@@ -253,11 +257,15 @@ export function mountPregnancyPanel(): void {
       const actions = document.createElement("div");
       actions.className = "pregnancy-actions";
       if (record.date === localDate() && record.status === "shown") {
+        if(record.itemId.startsWith('setup:')){
+          const go=document.createElement('button');go.type='button';go.textContent=getActiveLocale().startsWith('zh')?'去设置':'Open settings';go.onclick=()=>{void run(async()=>{await openPregnancySettings(record.itemId==='setup:profile'?'profile':'workday');await pregnancyClient.action(asReminder(record),'skip');});};actions.append(go);
+        }
         for (const [label, action] of [
           ["done", "done"],
           ["later", "snooze"],
           ["skip", "skip"],
         ] as const)
+          if(!(label==='done'&&record.itemId.startsWith('setup:')))
           actions.append(
             button(
               label,
@@ -582,9 +590,9 @@ export function mountPregnancyPanel(): void {
       void run(() =>
         pregnancyClient.update((s) => {
           if (enabled) {
-            const result = pregnancyCalculation(s.profile);
-            if (result.gestationDays < 0 || result.gestationDays > 300)
-              throw new Error("invalidProfile");
+            if(!s.workday.configured)s.workday.enabled=true;
+            const date=s.profile.method==='lmp'?s.profile.lmp:s.profile.method==='due'?s.profile.dueDate:s.profile.anchorDate;
+            if(date){const result=pregnancyCalculation(s.profile);if(result.gestationDays<0||result.gestationDays>300)throw new Error('invalidProfile');}
           }
           s.enabled = enabled;
         }),
@@ -916,4 +924,6 @@ export function mountPregnancyPanel(): void {
   );
   paint();
   mountPregnancyCarePanel(card);
+  mountPregnancyWorkdayPanel(card);
+  requestAnimationFrame(focusPendingPregnancySettings);
 }

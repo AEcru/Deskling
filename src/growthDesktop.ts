@@ -143,7 +143,7 @@ export class GrowthDesktop {
     const enabled = Boolean(s?.hudVisible && !this.blocked.size && !document.hidden && !this.options.isSuppressed());
     if (!enabled) { this.placementReady = false;this.pointerInside = false;this.focusInside = false; }
     const held = this.pointerInside || this.focusInside;
-    const pregnancyWanted = this.pregnancy?.wantsDisplay(new Date(now), performance.now() - this.lastKeyboardActivity >= 5000, held) ?? false;
+    const pregnancyWanted = this.pregnancy?.wantsDisplay(new Date(now), enabled && performance.now() - this.lastKeyboardActivity >= 5000, held) ?? false;
     const customWanted = this.customNotices?.wantsDisplay(enabled && !pregnancyWanted && performance.now() - this.lastKeyboardActivity >= 5000,new Date(now), held) ?? false;
     const reminderWanted = pregnancyWanted || customWanted;
     this.place(reminderWanted);
