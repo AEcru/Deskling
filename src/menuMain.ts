@@ -6,6 +6,7 @@ import { renderUpdateNotice } from './updateNotice';
 import { isUpdateTransfer, updateTransferText, type UpdateTransferProgress } from './updateProgress';
 import { mountPregnancyPanel } from './pregnancyPanel';
 import { focusPendingPregnancySettings } from './pregnancySettingsLink';
+import { footerUpdateState } from './updateFooterState';
 import { growthClient } from './growthClient';
 import { supportsDeviceInteraction, supportsCatFeatures, supportsTreats, isIllustratedCompanion } from './characterCapabilities';
 import './style.css';
@@ -517,10 +518,11 @@ function switchTab(nextTab: MenuTabId): void {
   }
 }
 
-function renderFooterUpdateState(customLabel?: string, ready = false): void {
+function renderFooterUpdateState(customLabel?: string, _ready = false): void {
   renderUpdateNotice(cachedUpdateInfo, updateBusy, updateNoticeProgress);
   const hint = document.getElementById('update-hint');
-  const isReady = ready || Boolean(cachedUpdateInfo?.hasUpdate);
+  const state=footerUpdateState(cachedUpdateInfo,currentAppVersion);
+  const isReady = state.ready;
   if (btnCheckUpdateEl) {
     btnCheckUpdateEl.classList.toggle('update-ready', isReady);
     btnCheckUpdateEl.disabled = updateBusy;
@@ -528,10 +530,8 @@ function renderFooterUpdateState(customLabel?: string, ready = false): void {
   if (!hint) return;
   if (customLabel) {
     hint.textContent = customLabel;
-  } else if (cachedUpdateInfo?.hasUpdate) {
-    hint.textContent = `⬆ ${t('menu.update_ready', { ver: cachedUpdateInfo.latestVersion })}`;
   } else {
-    hint.textContent = t('menu.check_update', { ver: currentAppVersion });
+    hint.textContent = t(state.key, { ver: state.version });
   }
 }
 
@@ -1674,10 +1674,7 @@ async function triggerManualUpdateCheck(): Promise<void> {
       renderFooterUpdateState(`⬆ ${t('menu.update_ready', { ver: info.latestVersion })}`, true);
     } else {
       cachedUpdateInfo = info;
-      renderFooterUpdateState(`✓ v${info.currentVersion}`, false);
-      setTimeout(() => {
-        renderFooterUpdateState();
-      }, 2200);
+      renderFooterUpdateState();
     }
   } catch {
     if(epoch!==updateEpoch)return;

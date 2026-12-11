@@ -132,6 +132,7 @@
 .graphite-settings .footer-btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;border-radius:8px;border-color:var(--settings-line);background:var(--settings-surface);color:var(--settings-text);font-size:11px;white-space:normal}
 .graphite-settings .footer-game-btn {color:var(--settings-muted);background:var(--settings-field);border-color:var(--settings-line)}
 .graphite-settings .footer-update-btn {flex:1 1 0;min-width:0}
+.footer-update-btn:not(.update-ready) > .settings-icon {display:none!important}
 .graphite-settings .footer-btn.danger {color:#ff9c98;border-color:#805356;flex:0 0 auto;min-width:72px;white-space:nowrap}
 .graphite-settings .pet-status-banner {background:var(--settings-surface);border-color:var(--settings-line);color:var(--settings-text)}
 .graphite-settings .pet-status-action-btn {background:var(--settings-accent);color:var(--settings-accent-ink)}

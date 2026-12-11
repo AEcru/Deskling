@@ -227,7 +227,7 @@ check(
       new Set(pregnancyCatalog.map((item) => item.id)).size,
       pregnancyCatalog.length,
     );
-    assert.equal(pregnancyCatalog.filter((item) => !item.retired).length, 59);
+    assert.equal(pregnancyCatalog.filter((item) => !item.retired).length, 71);
     for (const id of [
       "S012",
       "S030",

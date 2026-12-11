@@ -1,5 +1,6 @@
 import { GrowthDesktop } from './growthDesktop';
 import { syncImportedCharacters } from './importedCharacterRegistry';
+import { footerUpdateState } from './updateFooterState';
 import { renderTransferProgress, updateTransferText, type UpdateTransferProgress } from './updateProgress';
 import { createGrowthHudPointerSync } from './growthHudPointer';
 import { createCompanionDragPointerSync } from './companionDragPointer';
@@ -185,6 +186,7 @@ function saveDismissedVersion(version: string): void {
 
 let appVersion = '5.1.5';
 let latestUpdateInfo: UpdateInfo | null = null;
+let updateStateEpoch=0;
 let updateBusy = false;
 let updateInstallActive = false;
 let dismissedVersion: string | null = loadDismissedVersion();
@@ -2273,7 +2275,8 @@ function syncMenuUI(): void {
 
     const updateLabelEl = document.getElementById('update-btn-label');
     if (updateLabelEl) {
-      updateLabelEl.textContent = t('menu.check_update', { ver: appVersion }).replace(/\s*v[\d.]+$/i, '');
+      const state=footerUpdateState(latestUpdateInfo,appVersion);
+      updateLabelEl.textContent = t(state.key,{ver:state.version});
     }
   }
 
@@ -2637,9 +2640,12 @@ async function createDesktopShortcut(): Promise<void> {
 function setUpdateHint(text: string, mode: 'default' | 'ready' | 'error' = 'default'): void {
   const hint = document.getElementById('update-hint');
   if (!hint) return;
-  hint.textContent = text;
+  const state=footerUpdateState(latestUpdateInfo,appVersion);
+  const label=document.getElementById('update-btn-label');
+  if(label)label.textContent=t(state.key,{ver:state.version});
+  hint.textContent = latestUpdateInfo&&!latestUpdateInfo.hasUpdate&&!updateBusy&&mode==='default'?'':text;
   hint.classList.remove('update-ready', 'update-error');
-  if (mode === 'ready') hint.classList.add('update-ready');
+  if (mode === 'ready' && state.ready) hint.classList.add('update-ready');
   else if (mode === 'error') hint.classList.add('update-error');
 }
 
@@ -2790,6 +2796,7 @@ function showUpdateToast(
 
 function handleUpdateProgressEvent(ev: UpdateProgressEvent, fromManual = false): void {
   if (ev.stage === 'available' && updateInstallActive) return;
+  updateStateEpoch++;
   if (ev.info) {
     latestUpdateInfo = ev.info;
     appVersion = ev.info.currentVersion || appVersion;
@@ -2818,7 +2825,7 @@ function handleUpdateProgressEvent(ev: UpdateProgressEvent, fromManual = false):
     case 'up_to_date':
       updateBusy = false;
       updateInstallActive = false;
-      setUpdateHint(`✓ v${appVersion}`);
+      setUpdateHint(t('toast.up_to_date',{ver:appVersion}));
       showUpdateToast(`✓ ${t('toast.up_to_date', { ver: appVersion })}`, { autoHideMs: 2600, kind: 'transient' });
       break;
     case 'selecting':
@@ -5121,11 +5128,13 @@ async function bootstrap(): Promise<void> {
 
   // If the background updater already discovered a release before the webview finished loading, show it.
   try {
+    const cacheEpoch=updateStateEpoch;
     const cachedUpd = await invoke<UpdateInfo | null>('get_cached_update_info');
-    if (cachedUpd?.hasUpdate) {
+    if(cachedUpd&&cacheEpoch===updateStateEpoch&&!updateBusy&&!updateInstallActive){
       latestUpdateInfo = cachedUpd;
-      setUpdateHint(`⬆ v${cachedUpd.latestVersion}`, 'ready');
-      if (updateToastEl.classList.contains('hidden')) {
+      syncMenuUI();
+      setUpdateHint(cachedUpd.hasUpdate?`⬆ v${cachedUpd.latestVersion}`:'',cachedUpd.hasUpdate?'ready':'default');
+      if (cachedUpd.hasUpdate && updateToastEl.classList.contains('hidden')) {
         showPendingUpdateToast();
       }
     }

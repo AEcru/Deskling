@@ -39,7 +39,7 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 2. 右键桌宠打开设置，在「外观」选择大小与透明度。新资料目录默认只有 **阿木木AEcru**；在「角色库」输入编号（如 `aecru/lucky`）再手动添加其他伙伴。已有用户升级保留原角色。顶部语言菜单支持九种界面语言。
 3. 在「互动」开启侧边信息栏，再到「通知」设置下班时间或新增一条提醒。让应用保持运行，桌边的伙伴就能到点提醒你。
 
-**当前稳定版：5.2.1 · Windows x64。** Windows 使用独立资料目录 `%APPDATA%/Deskling`，可与 KuroCat 并存。安装包尚未做 Authenticode 签名。macOS、Linux 与 Android 保留上游代码，尚未完成与 Windows 同范围的 Deskling 新功能实机验证。
+**当前稳定版：5.2.2 · Windows x64。** Windows 使用独立资料目录 `%APPDATA%/Deskling`，可与 KuroCat 并存。安装包尚未做 Authenticode 签名。macOS、Linux 与 Android 保留上游代码，尚未完成与 Windows 同范围的 Deskling 新功能实机验证。
 
 ## 选一个合眼缘的伙伴
 
@@ -93,6 +93,8 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 提醒需要应用运行，并开启侧边信息栏；关机或退出后不会由系统服务补发。[通知完整说明](docs/notifications.md) · [5.1.18 交互改进与示例](docs/notification-ui-qa.md)
 
 ## 给日常多一点照顾
+
+**5.2.2 新增12条日常小提示：** 孕吐、气味敏感、疲劳、反酸等内容按耐受和需要呈现，每天最多自动新增一条，不增加原有提醒总量。[内容与权威来源](docs/pregnancy-comfort-tips.md) · [发布说明](docs/releases/v5.2.2.md)
 
 **5.2.1 上班关怀：** 可先开启再补档案，温和引导支持「去设置／稍后／不再提示」；工作日、上下班时间可自定，下班前关怀替代固定晚间总结。旧资料不自动覆盖原有时段。[操作与兼容说明](docs/pregnancy-workday-care.md) · [发布说明](docs/releases/v5.2.1.md)
 

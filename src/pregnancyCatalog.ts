@@ -1,6 +1,7 @@
 import type { PregnancyItem } from "./pregnancyTypes";
 import { pregnancyEnglish } from "./pregnancyCatalogEnglish";
 import { RETIRED_MEAL_PREP_IDS } from "./pregnancyCareCatalog";
+import { pregnancyComfortTips } from './pregnancyComfortTips';
 
 // Curated lifestyle copy. Retired source IDs remain stable for saved preferences.
 // prettier-ignore
@@ -90,7 +91,7 @@ const sourceCatalog: PregnancyItem[] = [
   {"id":"S083","group":"food","title":"不适时及时求助","text":"如有明显或持续不适，及时联系医护；情况紧急时直接就医。","enTitle":"A meal break","enText":"Plan a meal or snack that suits your appetite, with fresh, thoroughly cooked food.","weekStart":3,"weekEnd":40,"frequency":"weekly1","slots":["TS10"],"priority":1,"retired":false},
   {"id":"S084","group":"food","title":"按自己的节奏来","text":"孕期感受因人而异，不必和别人比较，需要时向医护寻求支持。","enTitle":"A meal break","enText":"Plan a meal or snack that suits your appetite, with fresh, thoroughly cooked food.","weekStart":8,"weekEnd":14,"frequency":"weekly1","slots":["TS10"],"priority":1,"retired":false},
 ];
-export const pregnancyCatalog: PregnancyItem[] = sourceCatalog.map((item) => {
+export const pregnancyCatalog: PregnancyItem[] = [...pregnancyComfortTips, ...sourceCatalog.map((item) => {
   if (RETIRED_MEAL_PREP_IDS.includes(item.id))
     return {
       ...item,
@@ -136,4 +137,4 @@ export const pregnancyCatalog: PregnancyItem[] = sourceCatalog.map((item) => {
         enText: translation[2],
       }
     : item;
-});
+})];

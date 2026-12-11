@@ -16,6 +16,7 @@ import {
 import { CARE_SUPERSEDED_IDS } from "./pregnancyCareCatalog";
 import type { PregnancyReminder, PregnancyState } from "./pregnancyTypes";
 import { inPregnancyWorkday, nextWorkdayCare } from './pregnancyWorkday';
+import { isPregnancyComfortTip } from './pregnancyComfortTips';
 
 export function inQuietHours(state: PregnancyState, now: Date): boolean {
   const start = timeMinutes(state.quietStart),
@@ -240,6 +241,7 @@ function scheduledPregnancyReminder(
   if (minute >= timeMinutes(slot.end) - Math.min(30, Math.floor(duration / 3)))
     return null;
   for (const item of pregnancyCatalog) {
+    if(isPregnancyComfortTip(item.id)&&shownToday.some(record=>isPregnancyComfortTip(record.itemId)))continue;
     if (
       state.care.enabled &&
       weeks >= 4 &&
