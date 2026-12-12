@@ -410,6 +410,7 @@ export class KuroCatEngine {
   private dafeiyu = new DaFeiYuRenderer();
   private readonly showcase = new CompanionShowcase();
   private readonly typingTemper = new CompanionTemper();
+  private showTypingEffects = false;
   private typingAppearanceId: string | null = null;
   private readonly companion = new IllustratedCompanionRenderer(() => this.wakeAction());
   private readonly nameTag2d = new CatNameTag2D();
@@ -1824,7 +1825,7 @@ export class KuroCatEngine {
   public setCompanionEnergyLow(low: boolean): void { this.showcase.setHungry(low); }
 
   private buildCompanionFrame(now: number): CompanionFrame {
-    const showcase = this.showcase.sample(now);
+    const showcase = this.showcase.sample(now, !this.asleep);
     const keyboard = getKeyboardLayout(this.keyboardLayout);
     const strikePoints = [.3, .7].map(fraction => this.clampToKeyboardSurface(
       this.projectKeyboardPoint(keyboard.totalUnits * fraction, keyboard.totalRows * .55),
@@ -2634,7 +2635,7 @@ export class KuroCatEngine {
       Math.hypot(this.rightPaw.pos.x - this.rightPaw.target.x, this.rightPaw.pos.y - this.rightPaw.target.y) > 1.5;
     const hasActiveAction =
       this.showcase.hasActiveAction(now) ||
-      this.typingTemper.active ||
+      this.typingTemper.isAnimating(now) ||
       now - this.lastActionAt < ACTION_RENDER_AFTER_MS ||
       pawAnimating ||
       this.heldKeys.size > 0 ||
@@ -2649,7 +2650,7 @@ export class KuroCatEngine {
       this.mouseBadges.length > 0 ||
       this.petEnergy > 0.12 ||
       this.isCross ||
-      this.crossAmount > 0.03 ||
+      (this.crossAmount > 0.03 && !this.typingTemper.active) ||
       now < this.curiousUntil ||
       this.curiousAmount > 0.02 ||
       this.isDragging ||
@@ -3388,7 +3389,8 @@ export class KuroCatEngine {
       this.lastMouseMoveAt = -10000;
       this.mouseLeftDown = false;
     }
-    this.wakeCat(now, repeat ? 'gentle' : 'abrupt');
+    const resuming = this.typingTemper.active || this.showcase.hasTypingMood;
+    this.wakeCat(now, repeat || resuming ? 'gentle' : 'abrupt');
 
     const anim = this.keyAnims.get(spec.id);
     if (anim) {
@@ -4321,9 +4323,9 @@ export class KuroCatEngine {
     const canShowTypingMood = isCatMode && !isIllustratedCompanion(this.catBreed)
       && !this.privacyMode && !this.asleep && !scruffWanted && !this.isDragging
       && !this.fishing2dHook && !this.treatActive && !peekWanted;
-    if (canShowTypingMood) this.typingTemper.advance(now);
-    else this.typingTemper.reset(now);
-    const typingMood = this.typingTemper.sample(now);
+    this.showTypingEffects = canShowTypingMood;
+    this.typingTemper.advance(now);
+    const typingMood = this.typingTemper.sample(now, canShowTypingMood);
 
     // Direct gestures retain their own grumpy animation and timing.
     if (isCatMode && !this.privacyMode && !this.asleep && !scruffWanted) {
@@ -5794,7 +5796,7 @@ export class KuroCatEngine {
   }
 
   private drawCatAliveFx(ctx: CanvasRenderingContext2D, now: number, breath: number): void {
-    if (this.typingTemper.active && !this.privacyMode) {
+    if (this.showTypingEffects && this.typingTemper.active && !this.privacyMode) {
       const mood = this.typingTemper.sample(now);
       const head = this.spinePoint(0.18, breath);
       paintTypingStrain(ctx, { x: head.x + 51, y: head.y - 22 }, this.elapsed, mood.strain);

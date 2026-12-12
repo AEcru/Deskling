@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CompanionTemper, type TemperFrame } from './companionTemper';
+import { CompanionTemper, SWEAT_DROPS, sweatDrop, type TemperFrame } from './companionTemper';
 import { isGrowthKey } from './growthTypes';
 import {
   resolveCatContour,
@@ -1481,7 +1481,7 @@ export class KuroCatEngine3D {
   ];
 
   private readonly angerSprite: THREE.Sprite;
-  private readonly typingSweat: THREE.Sprite;
+  private readonly typingSweat: THREE.Sprite[];
   private readonly typingSteam: THREE.Sprite[];
   private readonly dizzyStars: THREE.Sprite[] = [];
   private readonly popups: Popup3D[] = [];
@@ -2252,7 +2252,7 @@ export class KuroCatEngine3D {
       this.scene.add(sprite);
       return sprite;
     };
-    this.typingSweat = typingSprite('sweat');
+    this.typingSweat = Array.from({ length: SWEAT_DROPS }, () => typingSprite('sweat'));
     this.typingSteam = Array.from({ length: 6 }, () => typingSprite('dust'));
 
     for (let i = 0; i < 3; i++) {
@@ -3364,7 +3364,7 @@ export class KuroCatEngine3D {
     const busy =
       this.elapsed - this.lastInput < 3.0 ||
       this.elapsed - this.cursorActiveAt < 2.4 ||
-      this.isCross || this.typingTemper.active ||
+      this.isCross || this.typingTemper.isAnimating(performance.now()) ||
       this.petting ||
       this.idleAct !== null ||
       this.scruffAmt > 0.02 ||
@@ -3608,7 +3608,7 @@ export class KuroCatEngine3D {
     }
     if (!show) {
       this.angerSprite.visible = false;
-      this.typingSweat.visible = false;
+      for (const drop of this.typingSweat) drop.visible = false;
       for (const puff of this.typingSteam) puff.visible = false;
       this.treatGroup.visible = false;
       for (const st of this.dizzyStars) st.visible = false;
@@ -4848,7 +4848,7 @@ export class KuroCatEngine3D {
       this.lastMouse = -100;
       this.leftMouseDown = false;
     }
-    this.wake(repeat ? 'gentle' : 'abrupt');
+    this.wake(repeat || this.typingTemper.active ? 'gentle' : 'abrupt');
     if (repeat) return;
 
     this.lastKey = this.elapsed;
@@ -6271,9 +6271,8 @@ export class KuroCatEngine3D {
     const moodNow = performance.now();
     const canShowTypingMood = !this.privacyMode && !this.asleep && !scruffWanted && !this.isDragging
       && !this.externalRenderHook && !this.treatActive && !peekWanted;
-    if (canShowTypingMood) this.typingTemper.advance(moodNow);
-    else this.typingTemper.reset(moodNow);
-    const typingMood = this.typingTemper.sample(moodNow);
+    this.typingTemper.advance(moodNow);
+    const typingMood = this.typingTemper.sample(moodNow, canShowTypingMood);
 
     // Direct gestures retain their own grumpy animation and timing.
     if (!this.privacyMode && !this.asleep && !scruffWanted) {
@@ -7487,18 +7486,20 @@ export class KuroCatEngine3D {
   }
 
   private updateScreenEffects(dt: number, t: number, cross: number, dizzy: number, mood: TemperFrame): void {
-    const sweat = this.typingSweat;
-    sweat.visible = mood.strain > .02;
-    if (sweat.visible || mood.smoke > .01) this.headMount.updateMatrixWorld(false);
-    if (sweat.visible) {
-      sweat.position.copy(this.tmpFxPos.set(.42, .33 + .025 * Math.sin(t * 2.7), .21).applyMatrix4(this.headMount.matrixWorld));
-      sweat.scale.setScalar(.13 + mood.strain * .045);
-      sweat.material.opacity = mood.strain * .65;
-    }
+    if (mood.strain > 0 || mood.smoke > .01) this.headMount.updateMatrixWorld(false);
+    this.typingSweat.forEach((sweat, index) => {
+      const drop = sweatDrop(mood.strain, index, t);
+      sweat.visible = drop.opacity > .01;
+      if (!sweat.visible) return;
+      const y = .39 + (index % 2) * .08 - drop.fall * .20;
+      sweat.position.copy(this.tmpFxPos.set(.42 + index * .09, y, .21).applyMatrix4(this.headMount.matrixWorld));
+      sweat.scale.setScalar(.16 * drop.scale);
+      sweat.material.opacity = drop.opacity * .85;
+    });
     this.typingSteam.forEach((puff, index) => {
       puff.visible = mood.smoke > .01;
       if (!puff.visible) return;
-      const phase = (t * (.7 + mood.rage * .4) + index / this.typingSteam.length) % 1;
+      const phase = (t * (.7 + (index % 3) * .06) + index / this.typingSteam.length) % 1;
       const side = index % 2 ? 1 : -1;
       puff.position.copy(this.tmpFxPos.set(side * (.12 + phase * .16), .52 + phase * (.16 + mood.smoke * .27), .08).applyMatrix4(this.headMount.matrixWorld));
       puff.scale.setScalar((.10 + phase * .12) * (.65 + mood.smoke * .50));

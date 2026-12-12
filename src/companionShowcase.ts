@@ -40,7 +40,15 @@ export class CompanionShowcase {
     const changed = active ? !this.suspended.has(reason) : this.suspended.has(reason);
     if (!changed) return;
     if (active) this.suspended.add(reason);else this.suspended.delete(reason);
-    this.reset(now);
+    if (reason === 'exclusive') {
+      this.clip = null;
+      this.streak = 0;
+      this.lastActivity = now;
+      this.idleStage = 0;
+      this.temper.advance(now);
+    } else {
+      this.reset(now);
+    }
   }
 
   reset(now = performance.now()): void {
@@ -90,13 +98,15 @@ export class CompanionShowcase {
     return null;
   }
 
+  get hasTypingMood(): boolean { return this.temper.active; }
+
   hasActiveAction(now: number): boolean {
     return !this.suspended.size && (Boolean(this.clip && now - this.clip.at < this.clip.duration)
-      || this.temper.sample(now).heat > 0
+      || this.temper.isAnimating(now)
       || this.streak > 8 && now - this.lastTyped < 2200);
   }
 
-  sample(now = performance.now()): ShowcaseFrame {
+  sample(now = performance.now(), awake = true): ShowcaseFrame {
     const clip = this.suspended.size ? null : this.clip;
     const progress = clip ? clamp((now - clip.at) / clip.duration) : 0;
     const active = clip && progress < 1;
@@ -105,7 +115,7 @@ export class CompanionShowcase {
     const focus = this.suspended.size ? 0 : clamp((this.streak - 8) / 28) * clamp(1 - (now - this.lastTyped) / 2200);
     const temper = clip && (cue === 'overload' || cue === 'rage')
       ? previewTemper(cue, now - clip.at, opacity)
-      : this.temper.sample(now);
+      : this.temper.sample(now, awake);
     const suppressed = this.suspended.size > 0 || Boolean(cue && PRIORITY[cue] > PRIORITY.rage);
     const state = suppressed ? { heat: 0, tier: 0, expression: 0, strain: 0, smoke: 0, rage: 0, lift: 0, impact: 0, lean: 0 } : temper;
     return { ...state, cue, progress, opacity,

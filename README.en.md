@@ -39,7 +39,7 @@ The GIF comes from an actual runtime recording. Click the left image for the [or
 2. Right-click the companion to open settings. New profiles start with **AEcru Coding Buddy only**. In **Appearance → Character library**, enter a code such as `aecru/lucky` to import another companion. Existing profiles keep their previous characters. Adjust size and opacity in Appearance; nine interface languages are available.
 3. Enable the side information panel in **Interaction**, then set your workday time or create a reminder in **Notifications**. Keep the app running to receive reminders.
 
-**Stable release: 5.2.3 · Windows x64.** [Read the release notes](docs/releases/v5.2.3.md). Windows uses an independent `%APPDATA%/Deskling` profile and can coexist with KuroCat. Installers are not Authenticode-signed. Upstream macOS, Linux and Android code is retained; Deskling additions have not received the same real-device validation as Windows.
+**Stable release: 5.2.4 · Windows x64.** [Read the release notes](docs/releases/v5.2.4.md). Windows uses an independent `%APPDATA%/Deskling` profile and can coexist with KuroCat. Installers are not Authenticode-signed. Upstream macOS, Linux and Android code is retained; Deskling additions have not received the same real-device validation as Windows.
 
 ## Choose your companion
 
@@ -71,7 +71,7 @@ Want your own original character or an authorized pet reference? [Copy the chara
   </tr>
 </table>
 
-- **Busy typing has a mood.** Sustained typing progresses through five stages, from discomfort and fatigue through anger to rage. The expressions, movement and steam build gradually. Keyboard strikes or tail slams are reserved for the strongest typing stage. Pauses cool the character down, and Enter, Backspace and Space retain their own reactions.
+- **Busy typing has a mood.** Sustained typing progresses through five stages, from discomfort and fatigue through anger to rage. Sweat builds up, brows tighten, and steam rises before the final keyboard strikes or tail slams. When you pause, movements settle and the five stages hold for 2, 4, 6, 8, and 10 minutes respectively. Typing again resumes progress and renews the timer. Once it expires, the companion cools down in stages. Enter, Backspace and Space retain their own reactions.
 - **Move it where you like.** Hands, sleeves and body receive drag input through their drawn areas. Keyboard and mouse animations follow input state; the exact presentation depends on the character.
 - **Watch small milestones accumulate.** Session keys, lifetime keys, growth points and energy stay local. Points replenish companion energy; energy and the workday countdown are separate indicators.
 - **Try a different rhythm.** Preview actions in Interaction, or take a fishing and feeding break. Previews do not increase eligible key counts or spend points.

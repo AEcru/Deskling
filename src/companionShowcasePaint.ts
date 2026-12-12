@@ -2,6 +2,7 @@ import type { IllustratedCharacter } from './illustratedCharacters';
 import type { CompanionFrame } from './illustratedCompanion';
 import type { CompanionPoint } from './companionPose';
 import { t } from './i18n';
+import { SWEAT_DROPS, sweatDrop } from './companionTemper';
 
 function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.beginPath();
@@ -17,7 +18,7 @@ export function paintTypingSteam(ctx: CanvasRenderingContext2D, crown: Companion
   if (strength <= .01) return;
   // Continuous steam motion on the existing frame clock.
   for (let i = 0; i < 10; i++) {
-    const phase = (elapsed * (0.7 + rage * .4) + i / 10) % 1;
+    const phase = (elapsed * (.7 + (i % 3) * .06) + i / 10) % 1;
     const sign = i % 2 ? -1 : 1;
     const x = crown.x + sign * (10 + phase * 15) + Math.sin(phase * 7 + i) * 6;
     const y = crown.y - 4 - phase * (18 + strength * 30);
@@ -36,15 +37,25 @@ export function paintTypingSteam(ctx: CanvasRenderingContext2D, crown: Companion
 
 export function paintTypingStrain(ctx: CanvasRenderingContext2D, temple: CompanionPoint, elapsed: number, strength: number): void {
   if (strength <= .02) return;
-  ctx.save();
-  ctx.globalAlpha *= strength * .7;
-  ctx.fillStyle = '#8ad8ef';
-  const y = temple.y + Math.sin(elapsed * 2.7) * 3;
-  ctx.beginPath();
-  ctx.moveTo(temple.x, y - 6);
-  ctx.bezierCurveTo(temple.x + 8, y + 4, temple.x + 4, y + 10, temple.x, y + 9);
-  ctx.bezierCurveTo(temple.x - 5, y + 9, temple.x - 5, y + 3, temple.x, y - 6);
-  ctx.fill();ctx.restore();
+  for (let i = 0; i < SWEAT_DROPS; i++) {
+    const drop = sweatDrop(strength, i, elapsed);
+    if (drop.opacity < .01) continue;
+    ctx.save();
+    ctx.globalAlpha *= drop.opacity * .92;
+    ctx.translate(temple.x + i * 10, temple.y - 8 - (i % 2) * 9 + drop.fall * 23);
+    ctx.scale(drop.scale, drop.scale);
+    ctx.fillStyle = '#8ad8ef';
+    ctx.beginPath();
+    ctx.moveTo(0, -7);
+    ctx.bezierCurveTo(8, 4, 4, 10, 0, 9);
+    ctx.bezierCurveTo(-6, 9, -6, 3, 0, -7);
+    ctx.fill();
+    ctx.fillStyle = '#ebfbff';
+    ctx.beginPath();
+    ctx.ellipse(-1.5, 3, 1, 2, .3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 /** Small original props, using the same canvas and timeline as the character. */

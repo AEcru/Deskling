@@ -12,7 +12,7 @@ function loadSource(name) {
   modules.set(name, url);
   return url;
 }
-const { CompanionTemper } = await import(loadSource('companionTemper'));
+const { CompanionTemper, sweatDrop, SWEAT_DROPS } = await import(loadSource('companionTemper'));
 const { CompanionShowcase } = await import(loadSource('companionShowcase'));
 
 const burst = new CompanionShowcase();
@@ -53,13 +53,50 @@ for (let t = 32_000; t <= 33_000; t += 20) {
 }
 assert.ok(slammed, 'Top stage produces visible impact');
 const cooled = [];
-for (let t = 33_000; t <= 46_000; t += 40) {
+for (let t = 632_000; t <= 646_000; t += 40) {
   fast.advance(t);
   const frame = fast.sample(t);
   if (cooled.at(-1) !== frame.tier) cooled.push(frame.tier);
 }
 assert.deepEqual(cooled, [5, 4, 3, 2, 1, 0]);
-assert.equal(fast.sample(46_000).expression, 0);
+assert.equal(fast.sample(646_000).expression, 0);
+
+for (const { tier, seconds } of enters) {
+  const mood = new CompanionTemper();
+  const stop = Math.round(seconds * 1000) + 500;
+  for (let t = 0; t <= stop; t += 100) mood.recordKey(t);
+  const before = mood.sample(stop);
+  const hold = tier * 120_000;
+  const resume = stop + hold - 1;
+  mood.advance(stop - 10);
+  mood.advance(resume);
+  assert.equal(mood.sample(resume).heat, before.heat);
+  assert.equal(mood.sample(resume).tier, tier);
+  assert.equal(mood.sample(resume).rage, 0);
+  assert.equal(mood.sample(resume, false).expression, 0);
+  assert.equal(mood.isAnimating(resume), false);
+  const resting = mood.sample(resume).expression;
+  mood.recordKey(resume);
+  assert.equal(mood.sample(resume).expression, resting);
+  mood.advance(resume + hold);
+  assert.equal(mood.sample(resume + hold).tier, tier, 'Resume renews the full hold');
+  mood.advance(resume + hold + 15000);
+  assert.equal(mood.sample(resume + hold + 15000).tier, 0);
+}
+
+const drops = strength => Array.from({ length: SWEAT_DROPS }, (_, i) =>
+  sweatDrop(strength, i, .5).opacity).filter(alpha => alpha > 0).length;
+assert.deepEqual([.2, .45, .7, 1].map(drops), [1, 2, 3, 4]);
+const paused = new CompanionShowcase();
+paused.reset(0);
+for (let t = 0; t <= 10000; t += 100) paused.recordInput(65, false, t);
+paused.setSuspended('exclusive', true, 10001);
+paused.setSuspended('exclusive', false, 120000);
+assert.equal(paused.sample(120000).tier, 3);
+paused.setSuspended('privacy', true, 120001);
+paused.setSuspended('privacy', false, 120002);
+assert.equal(paused.sample(120002).tier, 0);
+console.log('PASS five hold periods, renewal, rest, stale frames, gradual sweat, temporary suspension and privacy');
 
 const preview = new CompanionShowcase();
 preview.reset(0);
