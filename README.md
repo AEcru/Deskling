@@ -39,7 +39,7 @@ Deskling 基于 [qianyiai/KuroCat](https://github.com/qianyiai/KuroCat) 二次�
 2. 右键桌宠打开设置，在「外观」选择大小与透明度。新资料目录默认只有 **阿木木AEcru**；在「角色库」输入编号（如 `aecru/lucky`）再手动添加其他伙伴。已有用户升级保留原角色。顶部语言菜单支持九种界面语言。
 3. 在「互动」开启侧边信息栏，再到「通知」设置下班时间或新增一条提醒。让应用保持运行，桌边的伙伴就能到点提醒你。
 
-**当前稳定版：5.2.4 · Windows x64。** [查看发布说明](docs/releases/v5.2.4.md)。Windows 使用独立资料目录 `%APPDATA%/Deskling`，可与 KuroCat 并存。安装包尚未做 Authenticode 签名。macOS、Linux 与 Android 保留上游代码，尚未完成与 Windows 同范围的 Deskling 新功能实机验证。
+**当前稳定版：5.2.5 · Windows x64。** [查看发布说明](docs/releases/v5.2.5.md)。Windows 使用独立资料目录 `%APPDATA%/Deskling`，可与 KuroCat 并存。安装包尚未做 Authenticode 签名。macOS、Linux 与 Android 保留上游代码，尚未完成与 Windows 同范围的 Deskling 新功能实机验证。
 
 ## 选一个合眼缘的伙伴
 
