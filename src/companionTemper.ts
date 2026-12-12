@@ -1,16 +1,25 @@
-const POLICY = {
-  perKey: 1,
-  activeCooling: 1.5,
-  idleCooling: 8,
-  idleGrace: 1_800,
-  maxHeat: 100,
-  smashPeriod: 640,
-  stages: [{ enter: 24, exit: 14 }, { enter: 64, exit: 48 }],
-} as const;
+const HEAT_LIMIT = 112;
+const KEY_CREDITS_PER_SECOND = 7.5;
+const BURST_CREDITS = 2;
+const ACTIVE_COOLING = 2.8;
+const IDLE_COOLING = 10;
+const IDLE_GRACE_MS = 1400;
+const SMASH_PERIOD_MS = 820;
+
+// Hysteresis keeps the emotion stable near each boundary while the pose blends continuously.
+export const TYPING_MOOD_STAGES = [
+  { name: 'uncomfortable', enter: 12, exit: 8, expression: .10 },
+  { name: 'tired', enter: 26, exit: 21, expression: .24 },
+  { name: 'angry', enter: 44, exit: 37, expression: .47 },
+  { name: 'furious', enter: 66, exit: 56, expression: .75 },
+  { name: 'rage', enter: 92, exit: 79, expression: .94 },
+] as const;
 
 export interface TemperFrame {
   heat: number;
   tier: number;
+  expression: number;
+  strain: number;
   smoke: number;
   rage: number;
   lift: number;
@@ -18,57 +27,93 @@ export interface TemperFrame {
   lean: number;
 }
 
-const clamp = (v: number) => Math.max(0, Math.min(1, v));
-const ease = (v: number) => { const t = clamp(v);return t * t * (3 - 2 * t); };
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+const ease = (value: number) => {
+  const t = clamp(value);
+  return t * t * (3 - 2 * t);
+};
 
-/** Ephemeral, aggregate input intensity. No keys/text, storage, timer or render loop. */
+function expressionAt(heat: number): number {
+  let previousHeat = 4;
+  let previousExpression = 0;
+  for (const stage of TYPING_MOOD_STAGES) {
+    if (heat <= stage.enter) {
+      return previousExpression + (stage.expression - previousExpression) * ease((heat - previousHeat) / (stage.enter - previousHeat));
+    }
+    previousHeat = stage.enter;
+    previousExpression = stage.expression;
+  }
+  return previousExpression + (1 - previousExpression) * ease((heat - previousHeat) / (HEAT_LIMIT - previousHeat));
+}
+
+function renderTemper(heat: number, tier: number, rageElapsed: number, opacity: number): TemperFrame {
+  const expression = expressionAt(heat) * opacity;
+  const strain = ease((heat - 7) / 24) * (1 - ease((heat - 40) / 30)) * opacity;
+  const smoke = ease((heat - 44) / 52) * opacity;
+  const rage = tier === 5 ? ease((heat - TYPING_MOOD_STAGES[4].exit) / 29) * ease(rageElapsed / 900) * opacity : 0;
+  const phase = rageElapsed % SMASH_PERIOD_MS / SMASH_PERIOD_MS;
+  const lift = phase < .30 ? ease(phase / .30) : phase < .43 ? 1 - ease((phase - .30) / .13) : 0;
+  const impact = phase >= .43 && phase < .57 ? Math.sin((phase - .43) / .14 * Math.PI) : 0;
+  return { heat, tier, expression, strain, smoke, rage, lift: lift * 64 * rage, impact: impact * rage,
+    lean: expression * .36 + rage * (.24 + impact * .40) };
+}
+
+export function previewTemper(cue: 'overload' | 'rage', elapsed: number, opacity: number): TemperFrame {
+  return cue === 'rage' ? renderTemper(HEAT_LIMIT, 5, elapsed, opacity) : renderTemper(73, 4, 0, opacity);
+}
+
+/** Local animation state. Key bursts are rate-limited before heat is accumulated. */
 export class CompanionTemper {
   private heat = 0;
   private tier = 0;
   private lastUpdate: number | null = null;
   private lastInput = -Infinity;
   private rageAt = 0;
+  private credits = BURST_CREDITS;
+
+  get active(): boolean { return this.heat > 4; }
 
   reset(now: number): void {
-    this.heat = 0;this.tier = 0;this.lastUpdate = now;this.lastInput = -Infinity;this.rageAt = 0;
+    this.heat = 0;
+    this.tier = 0;
+    this.lastUpdate = now;
+    this.lastInput = -Infinity;
+    this.rageAt = 0;
+    this.credits = BURST_CREDITS;
   }
 
   advance(now: number): void {
     const previous = this.lastUpdate ?? now;
-    if (now < previous) { this.reset(now);return; }
-    const graceEnd = this.lastInput + POLICY.idleGrace;
+    if (now < previous) {
+      this.reset(now);
+      return;
+    }
+    const graceEnd = this.lastInput + IDLE_GRACE_MS;
     const activeMs = Math.max(0, Math.min(now, graceEnd) - previous);
     const idleMs = Math.max(0, now - Math.max(previous, graceEnd));
-    this.heat = Math.max(0, this.heat - activeMs * POLICY.activeCooling / 1000 - idleMs * POLICY.idleCooling / 1000);
-    this.lastUpdate = now;this.updateTier(now);
+    this.credits = Math.min(BURST_CREDITS, this.credits + (now - previous) * KEY_CREDITS_PER_SECOND / 1000);
+    this.heat = Math.max(0, this.heat - (activeMs * ACTIVE_COOLING + idleMs * IDLE_COOLING) / 1000);
+    this.lastUpdate = now;
+    this.updateTier(now);
   }
 
   recordKey(now: number): void {
-    this.advance(now);this.lastInput = now;
-    this.heat = Math.min(POLICY.maxHeat, this.heat + POLICY.perKey);this.updateTier(now);
-  }
-
-  preview(tier: 1 | 2, now: number): void {
-    this.lastUpdate = now;this.lastInput = now;
-    this.heat = tier === 2 ? 85 : 40;this.tier = 0;this.updateTier(now);
+    this.advance(now);
+    this.lastInput = now;
+    if (this.credits < 1) return;
+    this.credits -= 1;
+    this.heat = Math.min(HEAT_LIMIT, this.heat + 1);
+    this.updateTier(now);
   }
 
   private updateTier(now: number): void {
     const previous = this.tier;
-    while (this.tier < POLICY.stages.length && this.heat >= POLICY.stages[this.tier].enter) this.tier++;
-    while (this.tier > 0 && this.heat < POLICY.stages[this.tier - 1].exit) this.tier--;
-    if (this.tier === 2 && previous !== 2) this.rageAt = now;
+    while (this.tier < TYPING_MOOD_STAGES.length && this.heat >= TYPING_MOOD_STAGES[this.tier].enter) this.tier++;
+    while (this.tier > 0 && this.heat < TYPING_MOOD_STAGES[this.tier - 1].exit) this.tier--;
+    if (this.tier === 5 && previous !== 5) this.rageAt = now;
   }
 
   sample(now: number): TemperFrame {
-    const rage = this.tier === 2 ? clamp((this.heat - 48) / 16) : 0;
-    const phase = Math.max(0, now - this.rageAt) % POLICY.smashPeriod / POLICY.smashPeriod;
-    const lift = phase < .30 ? ease(phase / .30) : phase < .43 ? 1 - ease((phase - .30) / .13) : 0;
-    const impact = phase >= .43 && phase < .57 ? Math.sin((phase - .43) / .14 * Math.PI) : 0;
-    return { heat: this.heat, tier: this.tier,
-      smoke: this.tier > 0 ? Math.max(.45, clamp((this.heat - 14) / 50)) : 0,
-      rage, lift: lift * 60 * rage, impact: impact * rage,
-      lean: rage * (.35 + impact * .65),
-    };
+    return renderTemper(this.heat, this.tier, Math.max(0, now - this.rageAt), 1);
   }
 }

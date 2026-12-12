@@ -71,7 +71,7 @@ Want your own original character or an authorized pet reference? [Copy the chara
   </tr>
 </table>
 
-- **Busy typing has a mood.** AEcru Coding Buddy progresses from typing to smoke and then keyboard strikes. Pauses cool it down; Enter, Backspace and Space have their own reactions.
+- **Busy typing has a mood.** Sustained typing progresses through five stages, from discomfort and fatigue through anger to rage. The expressions, movement and steam build gradually. Keyboard strikes or tail slams are reserved for the strongest typing stage. Pauses cool the character down, and Enter, Backspace and Space retain their own reactions.
 - **Move it where you like.** Hands, sleeves and body receive drag input through their drawn areas. Keyboard and mouse animations follow input state; the exact presentation depends on the character.
 - **Watch small milestones accumulate.** Session keys, lifetime keys, growth points and energy stay local. Points replenish companion energy; energy and the workday countdown are separate indicators.
 - **Try a different rhythm.** Preview actions in Interaction, or take a fishing and feeding break. Previews do not increase eligible key counts or spend points.

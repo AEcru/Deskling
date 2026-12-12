@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { CompanionTemper, type TemperFrame } from './companionTemper';
+import { isGrowthKey } from './growthTypes';
 import {
   resolveCatContour,
   type CatContourResolved,
@@ -1479,6 +1481,8 @@ export class KuroCatEngine3D {
   ];
 
   private readonly angerSprite: THREE.Sprite;
+  private readonly typingSweat: THREE.Sprite;
+  private readonly typingSteam: THREE.Sprite[];
   private readonly dizzyStars: THREE.Sprite[] = [];
   private readonly popups: Popup3D[] = [];
   private readonly fxList: Fx3D[] = [];
@@ -1592,6 +1596,7 @@ export class KuroCatEngine3D {
   private privacyClose = 0;
 
   private strokes: number[] = [];
+  private readonly typingTemper = new CompanionTemper();
   private excite = 0;
   private tailPhase = 0;
   private annoy = 0;
@@ -2238,6 +2243,17 @@ export class KuroCatEngine3D {
     this.angerSprite.renderOrder = 45;
     this.angerSprite.visible = false;
     this.scene.add(this.angerSprite);
+    const typingSprite = (kind: 'sweat' | 'dust') => {
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: getFxTexture(kind), depthTest: false, transparent: true, depthWrite: false,
+      }));
+      sprite.renderOrder = 45;
+      sprite.visible = false;
+      this.scene.add(sprite);
+      return sprite;
+    };
+    this.typingSweat = typingSprite('sweat');
+    this.typingSteam = Array.from({ length: 6 }, () => typingSprite('dust'));
 
     for (let i = 0; i < 3; i++) {
       const star = new THREE.Sprite(
@@ -3135,6 +3151,7 @@ export class KuroCatEngine3D {
   }
 
   public stop(): void {
+    this.typingTemper.reset(performance.now());
     this.running = false;
     // This engine is no longer rendering. A hidden decoder must not keep
     // advancing independently and reveal a stale character when we resume.
@@ -3156,6 +3173,7 @@ export class KuroCatEngine3D {
   public setDisplaySleeping(sleeping: boolean): void {
     const next = Boolean(sleeping);
     if (this.displaySleeping === next) return;
+    this.typingTemper.reset(performance.now());
     this.displaySleeping = next;
     if (next) {
       if (this.rafId !== null) {
@@ -3346,7 +3364,7 @@ export class KuroCatEngine3D {
     const busy =
       this.elapsed - this.lastInput < 3.0 ||
       this.elapsed - this.cursorActiveAt < 2.4 ||
-      this.isCross ||
+      this.isCross || this.typingTemper.active ||
       this.petting ||
       this.idleAct !== null ||
       this.scruffAmt > 0.02 ||
@@ -3484,6 +3502,7 @@ export class KuroCatEngine3D {
   };
 
   public setCatSkin(skin: CatSkinConfig): void {
+    if (this.currentSkin?.id !== skin.id) this.typingTemper.reset(performance.now());
     this.clearPendingHandoverCoalesce(true);
     if (this.film) this.releaseCastHandover();
     this.currentSkin = skin;
@@ -3589,6 +3608,8 @@ export class KuroCatEngine3D {
     }
     if (!show) {
       this.angerSprite.visible = false;
+      this.typingSweat.visible = false;
+      for (const puff of this.typingSteam) puff.visible = false;
       this.treatGroup.visible = false;
       for (const st of this.dizzyStars) st.visible = false;
     }
@@ -4177,6 +4198,7 @@ export class KuroCatEngine3D {
 
   public setPrivacyMode(active: boolean): void {
     this.privacyMode = active;
+    if (active) this.typingTemper.reset(performance.now());
     this.desk.syncPrivacyLabel(this.currentSkin?.id === 'dafeiyu');
     if (active) {
       if (this.isHandoverActive()) this.cancelHandover();
@@ -4831,10 +4853,7 @@ export class KuroCatEngine3D {
 
     this.lastKey = this.elapsed;
     this.strokes.push(this.elapsed);
-    const burst = this.strokes.filter((s) => this.elapsed - s < 0.18).length;
-    if (burst >= 4) {
-      this.pokeAnnoy(0.32);
-    }
+    if (isGrowthKey(vk)) this.typingTemper.recordKey(performance.now());
 
     const useTail =
       this.tailKeyMode === 'custom'
@@ -5224,6 +5243,7 @@ export class KuroCatEngine3D {
   // ---- External 3D Fishing Mode Hook & Permanent 1% Golden Crown ----
 
   public setExternalRenderHook(hook: ((dt: number) => void) | null): void {
+    this.typingTemper.reset(performance.now());
     this.externalRenderHook = hook;
     if (hook) {
       this.petting = false;
@@ -5916,11 +5936,6 @@ export class KuroCatEngine3D {
     );
   }
 
-  private pokeAnnoy(amount: number): void {
-    this.annoy = Math.min(1, this.annoy + amount);
-    this.lastPoke = this.elapsed;
-  }
-
   private triggerTailKey(keyId: string, bubbleLabel: string): void {
     this.tailTap.keyId = keyId;
     this.tailTap.from = this.tailTap.reach;
@@ -5987,18 +6002,18 @@ export class KuroCatEngine3D {
     this.fxList.push({ sprite, kind, vel, t0: this.elapsed, dur, size, baseX: pos.x });
   }
 
-  private spawnSlamFx(): void {
+  private spawnSlamFx(strength: number): void {
     this.lastSlam = this.elapsed;
-    this.sDeskHop.kick(0.70);
-    this.sSquash.kick(0.32);
+    this.sDeskHop.kick(0.70 * strength);
+    this.sSquash.kick(0.32 * strength);
     const impact = this.tailCurve.points[this.tailCurve.points.length - 1];
-    this.spawnFx('bang', new THREE.Vector3(impact.x, impact.y + 0.08, impact.z + 0.04), new THREE.Vector3(0, 0.08, 0), 0.34, 0.22);
+    this.spawnFx('bang', new THREE.Vector3(impact.x, impact.y + 0.08, impact.z + 0.04), new THREE.Vector3(0, 0.08, 0), 0.34 * strength, 0.22);
     for (const side of [-1, 1] as const) {
       this.spawnFx(
         'dust',
         new THREE.Vector3(impact.x + side * 0.07, impact.y + 0.05, impact.z + 0.06),
         new THREE.Vector3(side * 0.45, 0.36, 0.16),
-        0.13,
+        0.13 * strength,
         0.38,
       );
     }
@@ -6253,13 +6268,15 @@ export class KuroCatEngine3D {
       (t < this.curiousUntil || (this.treatActive && (this.treatPhase === 'tracking' || this.treatPhase === 'approach')));
     const curious = clamp(this.sCurious.step(curiousNow ? 1 : 0, dt), 0, 1);
 
-    // Grumpy annoyance state
+    const moodNow = performance.now();
+    const canShowTypingMood = !this.privacyMode && !this.asleep && !scruffWanted && !this.isDragging
+      && !this.externalRenderHook && !this.treatActive && !peekWanted;
+    if (canShowTypingMood) this.typingTemper.advance(moodNow);
+    else this.typingTemper.reset(moodNow);
+    const typingMood = this.typingTemper.sample(moodNow);
+
+    // Direct gestures retain their own grumpy animation and timing.
     if (!this.privacyMode && !this.asleep && !scruffWanted) {
-      if (cps > 8.5) {
-        this.pokeAnnoy((cps - 8.5) * 0.055 * dt);
-      } else if (this.isCross && t - this.lastKey < 0.9 && cps >= 4) {
-        this.lastPoke = t;
-      }
       if (t - this.lastPoke > 2.2) {
         this.annoy = Math.max(0, this.annoy - 0.15 * dt);
       }
@@ -6277,7 +6294,7 @@ export class KuroCatEngine3D {
       this.isCross = false;
       this.annoy = Math.max(0, this.annoy - 0.35 * dt);
     }
-    const cross = clamp(this.sCross.step(this.isCross ? 1 : 0, dt), 0, 1);
+    const cross = clamp(this.sCross.step(this.isCross ? 1 : typingMood.expression, dt), 0, 1);
 
     // Calm idle fidgets & feline life vignettes (doze, yawn, stretch, groom, knead!)
     if (this.idleAct && t > this.idleAct.t0 + this.idleAct.dur) this.idleAct = null;
@@ -6995,7 +7012,8 @@ export class KuroCatEngine3D {
     // 8) Graceful 3D KuroCat Tail (sway, sleep curl, stretch high curve, scruff dangle, tail poke recoil, tail key patting, 3-beat grumpy desk-thump)
     let targetThumpLift = 0;
     let targetThumpLash = 0;
-    if (cross > 0.08 && this.tailTap.reach < 0.25) {
+    const slamStrength = this.isCross ? 1 : typingMood.rage;
+    if (slamStrength > 0.05 && this.tailTap.reach < 0.25) {
       const prev = this.thumpPhase;
       this.thumpPhase += dt * 2.55;
       const beat = Math.floor(this.thumpPhase);
@@ -7004,10 +7022,11 @@ export class KuroCatEngine3D {
       if (!restBeat) {
         targetThumpLift = u < 0.58 ? smoothstep(0, 0.58, u) : u < 0.72 ? 1 - ((u - 0.58) / 0.14) ** 2 : 0;
       }
-      targetThumpLash = Math.sin(this.thumpPhase * Math.PI * 0.5);
+      targetThumpLift *= slamStrength;
+      targetThumpLash = Math.sin(this.thumpPhase * Math.PI * 0.5) * slamStrength;
       const slamAt = beat + 0.72;
-      if (!restBeat && this.isCross && prev < slamAt && this.thumpPhase >= slamAt) {
-        this.spawnSlamFx();
+      if (!restBeat && prev < slamAt && this.thumpPhase >= slamAt) {
+        this.spawnSlamFx(slamStrength);
       }
     }
     this.thumpLift += (targetThumpLift - this.thumpLift) * approach(38, dt);
@@ -7464,17 +7483,34 @@ export class KuroCatEngine3D {
     }
 
     this.syncTreatPropTransform();
-    this.updateScreenEffects(dt, t, cross, dizzy);
+    this.updateScreenEffects(dt, t, cross, dizzy, typingMood);
   }
 
-  private updateScreenEffects(dt: number, t: number, cross: number, dizzy: number): void {
-    if (cross > 0.25) {
+  private updateScreenEffects(dt: number, t: number, cross: number, dizzy: number, mood: TemperFrame): void {
+    const sweat = this.typingSweat;
+    sweat.visible = mood.strain > .02;
+    if (sweat.visible || mood.smoke > .01) this.headMount.updateMatrixWorld(false);
+    if (sweat.visible) {
+      sweat.position.copy(this.tmpFxPos.set(.42, .33 + .025 * Math.sin(t * 2.7), .21).applyMatrix4(this.headMount.matrixWorld));
+      sweat.scale.setScalar(.13 + mood.strain * .045);
+      sweat.material.opacity = mood.strain * .65;
+    }
+    this.typingSteam.forEach((puff, index) => {
+      puff.visible = mood.smoke > .01;
+      if (!puff.visible) return;
+      const phase = (t * (.7 + mood.rage * .4) + index / this.typingSteam.length) % 1;
+      const side = index % 2 ? 1 : -1;
+      puff.position.copy(this.tmpFxPos.set(side * (.12 + phase * .16), .52 + phase * (.16 + mood.smoke * .27), .08).applyMatrix4(this.headMount.matrixWorld));
+      puff.scale.setScalar((.10 + phase * .12) * (.65 + mood.smoke * .50));
+      puff.material.opacity = mood.smoke * Math.sin(phase * Math.PI) * .72;
+    });
+    if (cross > 0.35) {
       this.angerSprite.visible = true;
       const pulse = 1 + 0.10 * Math.sin(t * 14) + (t - this.lastSlam < 0.22 ? 0.16 : 0);
       this.headMount.updateMatrixWorld(false);
       this.tmpFxPos.set(-0.52, 0.44, 0.18).applyMatrix4(this.headMount.matrixWorld);
       this.angerSprite.position.copy(this.tmpFxPos);
-      this.angerSprite.scale.setScalar(0.30 * pulse * smoothstep(0.25, 0.65, cross));
+      this.angerSprite.scale.setScalar(0.30 * pulse * smoothstep(0.35, 0.9, cross));
     } else {
       this.angerSprite.visible = false;
     }

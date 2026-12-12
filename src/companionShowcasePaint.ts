@@ -13,6 +13,40 @@ function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): v
   ctx.closePath();ctx.fill();
 }
 
+export function paintTypingSteam(ctx: CanvasRenderingContext2D, crown: CompanionPoint, elapsed: number, strength: number, rage: number): void {
+  if (strength <= .01) return;
+  // Continuous steam motion on the existing frame clock.
+  for (let i = 0; i < 10; i++) {
+    const phase = (elapsed * (0.7 + rage * .4) + i / 10) % 1;
+    const sign = i % 2 ? -1 : 1;
+    const x = crown.x + sign * (10 + phase * 15) + Math.sin(phase * 7 + i) * 6;
+    const y = crown.y - 4 - phase * (18 + strength * 30);
+    const radius = (5 + phase * 9) * (0.55 + strength * 0.6 + rage * .25);
+    ctx.save();
+    ctx.globalAlpha *= strength * (0.42 + strength * 0.38) * Math.sin(phase * Math.PI);
+    ctx.fillStyle = i % 2 ? '#c6ced6' : '#e0e5e8';
+    ctx.strokeStyle = '#8b99a7';ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.arc(x - radius * 0.45, y + radius * 0.12, radius * 0.65, 0, Math.PI * 2);
+    ctx.arc(x + radius * 0.35, y, radius * 0.75, 0, Math.PI * 2);
+    ctx.arc(x, y - radius * 0.42, radius * 0.7, 0, Math.PI * 2);
+    ctx.fill();ctx.stroke();ctx.restore();
+  }
+}
+
+export function paintTypingStrain(ctx: CanvasRenderingContext2D, temple: CompanionPoint, elapsed: number, strength: number): void {
+  if (strength <= .02) return;
+  ctx.save();
+  ctx.globalAlpha *= strength * .7;
+  ctx.fillStyle = '#8ad8ef';
+  const y = temple.y + Math.sin(elapsed * 2.7) * 3;
+  ctx.beginPath();
+  ctx.moveTo(temple.x, y - 6);
+  ctx.bezierCurveTo(temple.x + 8, y + 4, temple.x + 4, y + 10, temple.x, y + 9);
+  ctx.bezierCurveTo(temple.x - 5, y + 9, temple.x - 5, y + 3, temple.x, y - 6);
+  ctx.fill();ctx.restore();
+}
+
 /** Small original props, using the same canvas and timeline as the character. */
 export function paintCompanionShowcase(
   ctx: CanvasRenderingContext2D, frame: CompanionFrame,
@@ -26,37 +60,23 @@ export function paintCompanionShowcase(
   const face = photographic ? project(character.mouth.x, character.mouth.y) : project(.5, .39);
   const desk = project(.5, .79);
   ctx.save();ctx.lineCap = 'round';ctx.lineJoin = 'round';
-  if (q.focus > 0.05 && q.overload < 0.1) {
+  if (q.focus > 0.05 && q.expression < 0.25) {
     ctx.strokeStyle = `rgba(114,218,231,${q.focus * 0.5})`;ctx.lineWidth = 1.5;
     ctx.beginPath();ctx.ellipse(face.x, face.y + 50, 68 + q.focus * 5, 79, 0, Math.PI * 0.13, Math.PI * 0.88);ctx.stroke();
     ctx.fillStyle = '#80dce7';ctx.font = 'bold 10px system-ui';
     ctx.fillText(`${t('growth.focusShort')} ×${q.streak}`, head.x + 37, head.y - 4);
   }
-  const anger = Math.max(p.angry, q.overload);
-  if (anger > 0.12) {
-    const crown = project(photographic ? character.head.x : .5, .035);
-    const strength = Math.min(1, anger);
-    // Rolling steam uses the existing frame clock: no particle timers or extra animation loop.
-    const clouds = q.rage > .1 ? 11 : 7;
-    for (let i = 0; i < clouds; i++) {
-      const phase = (frame.elapsed * (0.7 + q.rage * .4) + i / clouds) % 1;
-      const sign = i % 2 ? -1 : 1;
-      const x = crown.x + sign * (10 + phase * 15) + Math.sin(phase * 7 + i) * 6;
-      const y = crown.y - 4 - phase * 43;
-      const radius = (7 + phase * 9) * (0.72 + strength * 0.28 + q.rage * .25);
-      ctx.save();
-      ctx.globalAlpha *= (0.25 + strength * 0.55) * Math.sin(phase * Math.PI);
-      ctx.fillStyle = i % 2 ? '#c6ced6' : '#e0e5e8';
-      ctx.strokeStyle = '#8b99a7';ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.arc(x - radius * 0.45, y + radius * 0.12, radius * 0.65, 0, Math.PI * 2);
-      ctx.arc(x + radius * 0.35, y, radius * 0.75, 0, Math.PI * 2);
-      ctx.arc(x, y - radius * 0.42, radius * 0.7, 0, Math.PI * 2);
-      ctx.fill();ctx.stroke();ctx.restore();
-    }
+  const temple = photographic ? project(character.head.x + character.head.rx * .85, character.eyes.right.y)
+    : project(.735, .29);
+  paintTypingStrain(ctx, temple, frame.elapsed, q.strain);
+  const anger = Math.max(p.angry, q.expression);
+  const smoke = Math.max(q.smoke, p.angry * .7);
+  if (smoke > .01) paintTypingSteam(ctx, project(photographic ? character.head.x : .5, .035), frame.elapsed, smoke, q.rage);
+  if (anger > .36) {
     const mark = photographic ? project(character.head.x + .23, .16) : project(.77, .20);
-    const s = Math.min(1, anger);
+    const s = Math.min(1, (anger - .36) / .64);
     ctx.save();ctx.translate(mark.x, mark.y);ctx.rotate(Math.sin(frame.elapsed * 13) * 0.08 * s);
+    ctx.scale(.65 + s * .35, .65 + s * .35);
     ctx.strokeStyle = `rgba(244,125,123,${s})`;ctx.lineWidth = 2.6;
     for (const sign of [-1, 1]) {
       ctx.beginPath();ctx.moveTo(sign * 9, -8);ctx.lineTo(sign * 3, -8);ctx.lineTo(sign * 3, -2);ctx.stroke();

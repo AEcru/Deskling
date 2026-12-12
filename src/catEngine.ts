@@ -1,6 +1,8 @@
 import { CompanionShowcase } from './companionShowcase';
+import { CompanionTemper } from './companionTemper';
+import { paintTypingSteam, paintTypingStrain } from './companionShowcasePaint';
 import type { CompanionBounds } from './companionPose';
-import type { CompanionCue } from './growthTypes';
+import { isGrowthKey, type CompanionCue } from './growthTypes';
 import {
   KEYBOARD_LAYOUTS,
   getKeyboardLayout,
@@ -407,6 +409,8 @@ export class KuroCatEngine {
   private allowDeepSleepFreeze = true;
   private dafeiyu = new DaFeiYuRenderer();
   private readonly showcase = new CompanionShowcase();
+  private readonly typingTemper = new CompanionTemper();
+  private typingAppearanceId: string | null = null;
   private readonly companion = new IllustratedCompanionRenderer(() => this.wakeAction());
   private readonly nameTag2d = new CatNameTag2D();
   private catTail = {
@@ -472,6 +476,7 @@ export class KuroCatEngine {
     this.wakeAction();
     this.privacyMode = active;
     this.showcase.setSuspended('privacy', active);
+    if (active) this.typingTemper.reset(performance.now());
     this.dafeiyu.onPrivacyModeChanged(active);
     if (active) {
       this.dizzyUntil = -10000;
@@ -1843,7 +1848,7 @@ export class KuroCatEngine {
         scruff: this.scruffAmount, swing: this.scruffSwing, dragging: this.isDragging,
         dizzy: this.dizzyAmount, dizzyPhase: this.dizzyPhase,
         boop: this.boopAmount, boopShake: this.boopShake, crossEye: this.boopCrossEye, chin: this.chinAmount,
-        squint: this.squintAmount, angry: Math.max(this.crossAmount, showcase.overload), curious: this.curiousAmount,
+        squint: this.squintAmount, angry: this.crossAmount, curious: this.curiousAmount,
         doze: this.dozeLidClose, nod: this.dozeNod, yawn: this.yawnAmount,
         stretch: this.stretchAmount, groom: this.groomAmount,
         knead: this.kneadAmount, tap: Math.max(this.thumpLift, this.catTail.impactSquash), peek: this.peekAmount,
@@ -1879,6 +1884,11 @@ export class KuroCatEngine {
       this.dafeiyu.releaseSprites();
     }
     const resolved = this.resolveAppearance(breedId, skin);
+    if (this.typingAppearanceId !== breedId) {
+      this.typingAppearanceId = breedId;
+      this.typingTemper.reset(performance.now());
+      this.showcase.reset();
+    }
     this.showcase.setSuspended('character', !isIllustratedCompanion(resolved.breed));
     this.catBreed = resolved.breed;
     if (isIllustratedCompanion(resolved.breed)) this.companion.setCharacter(resolved.breed);
@@ -2484,6 +2494,7 @@ export class KuroCatEngine {
 
   public stop(): void {
     this.showcase.setSuspended('stopped', true);
+    this.typingTemper.reset(performance.now());
     this.running = false;
     this.hibernated = false;
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
@@ -2502,6 +2513,7 @@ export class KuroCatEngine {
     if (this.displaySleeping === next) return;
     this.displaySleeping = next;
     this.showcase.setSuspended('display', next);
+    this.typingTemper.reset(performance.now());
     if (next) {
       if (this.rafId !== null) cancelAnimationFrame(this.rafId);
       if (this.idleFrameTimer !== null) window.clearTimeout(this.idleFrameTimer);
@@ -2622,6 +2634,7 @@ export class KuroCatEngine {
       Math.hypot(this.rightPaw.pos.x - this.rightPaw.target.x, this.rightPaw.pos.y - this.rightPaw.target.y) > 1.5;
     const hasActiveAction =
       this.showcase.hasActiveAction(now) ||
+      this.typingTemper.active ||
       now - this.lastActionAt < ACTION_RENDER_AFTER_MS ||
       pawAnimating ||
       this.heldKeys.size > 0 ||
@@ -2925,12 +2938,6 @@ export class KuroCatEngine {
     if (this.running && !this.displaySleeping) {
       this.rafId = requestAnimationFrame(this.renderFrame);
     }
-  }
-
-  private pokeAnnoy(amount: number, now: number): void {
-    if (this.catBreed === 'dafeiyu' || this.privacyMode) return;
-    this.annoy = Math.max(0, Math.min(1, this.annoy + amount));
-    this.lastPokeAt = now;
   }
 
   private wakeCat(
@@ -3405,14 +3412,8 @@ export class KuroCatEngine {
     this.recentKeyTimes.push(now);
     if (this.recentKeyTimes.length > 26) this.recentKeyTimes.shift();
 
-    // Key mashing (4+ keys within 180ms) irritates the cat slightly!
-    let burstCount = 0;
-    for (let i = this.recentKeyTimes.length - 1; i >= 0; i--) {
-      if (now - this.recentKeyTimes[i] <= 180) burstCount++;
-      else break;
-    }
-    if (burstCount >= 4) {
-      this.pokeAnnoy(0.32, now);
+    if (!isIllustratedCompanion(this.catBreed) && this.catBreed !== 'dafeiyu' && isGrowthKey(vk)) {
+      this.typingTemper.recordKey(now);
     }
 
     this.bodyBob = Math.min(1.15, this.bodyBob + 0.65);
@@ -4317,15 +4318,15 @@ export class KuroCatEngine {
     this.curiousAmount = Math.max(0, Math.min(1.2, this.curiousSpring.step(curiousNow ? 1 : 0, dt)));
     const curiousClamped = Math.min(1, this.curiousAmount);
 
-    // Annoyance accumulates from sustained furious typing (>8.5 CPS) or key mashing (in onKeyDown), cools down after 2.2s quiet
+    const canShowTypingMood = isCatMode && !isIllustratedCompanion(this.catBreed)
+      && !this.privacyMode && !this.asleep && !scruffWanted && !this.isDragging
+      && !this.fishing2dHook && !this.treatActive && !peekWanted;
+    if (canShowTypingMood) this.typingTemper.advance(now);
+    else this.typingTemper.reset(now);
+    const typingMood = this.typingTemper.sample(now);
+
+    // Direct gestures retain their own grumpy animation and timing.
     if (isCatMode && !this.privacyMode && !this.asleep && !scruffWanted) {
-      const cps = this.recentKeyTimes.length / 0.95;
-      if (cps > 8.5) {
-        this.pokeAnnoy((cps - 8.5) * 0.055 * dt, now);
-      } else if (this.isCross && now - this.lastAnyKeyAt < 900 && this.recentKeyTimes.length >= 4) {
-        // Keep grumpy mood alive while user continues typing continuously
-        this.lastPokeAt = now;
-      }
       if (now - this.lastPokeAt > 2200) {
         this.annoy = Math.max(0, this.annoy - 0.15 * dt);
       }
@@ -4343,8 +4344,7 @@ export class KuroCatEngine {
       this.isCross = false;
       this.annoy = Math.max(0, this.annoy - 0.35 * dt);
     }
-    // Moving the mouse never cancels grumpy mode; only cooling down naturally (or demo button) clears it
-    const crossTarget = this.isCross ? 1 : 0;
+    const crossTarget = this.isCross ? 1 : typingMood.expression;
     this.crossAmount = Math.max(0, Math.min(1, this.crossSpring.step(crossTarget, dt)));
 
     // Track hearty petting end -> naturally rewards user with cozy biscuit kneading!
@@ -4806,7 +4806,8 @@ export class KuroCatEngine {
       // Rhythmic 3-beat grumpy tail desk-thump when cross (lift slowly -> slam hard -> bounce keyboard & dust puffs!)
       let targetThumpLift = 0;
       let targetThumpLash = 0;
-      if (this.crossAmount > 0.08 && this.catTail.reach < 0.25) {
+      const slamStrength = this.isCross ? 1 : typingMood.rage;
+      if (slamStrength > 0.05 && this.catTail.reach < 0.25) {
         const prevPhase = this.thumpPhase;
         this.thumpPhase += dt * 2.55;
         const beat = Math.floor(this.thumpPhase);
@@ -4820,10 +4821,11 @@ export class KuroCatEngine {
                 ? 1 - ((u - 0.58) / 0.14) ** 2
                 : 0;
         }
-        targetThumpLash = Math.sin(this.thumpPhase * Math.PI * 0.5);
+        targetThumpLift *= slamStrength;
+        targetThumpLash = Math.sin(this.thumpPhase * Math.PI * 0.5) * slamStrength;
         const slamAt = beat + 0.72;
-        if (!restingBeat && this.isCross && prevPhase < slamAt && this.thumpPhase >= slamAt) {
-          this.onTailDeskSlam(now);
+        if (!restingBeat && prevPhase < slamAt && this.thumpPhase >= slamAt) {
+          this.onTailDeskSlam(now, slamStrength);
         }
       }
       this.thumpLift += (targetThumpLift - this.thumpLift) * (1 - Math.exp(-38 * dt));
@@ -5758,7 +5760,7 @@ export class KuroCatEngine {
     ctx.restore();
   }
 
-  private onTailDeskSlam(now: number): void {
+  private onTailDeskSlam(now: number, strength: number): void {
     this.lastSlamAt = now;
     const hipRight = this.spinePoint(0.84, 0);
     const slamX = Math.min(this.logicalW - 22, hipRight.x + 132);
@@ -5771,7 +5773,7 @@ export class KuroCatEngine {
       y: slamY - 4,
       vx: 0,
       vy: -8,
-      size: 16,
+      size: 16 * strength,
       createdAt: now,
       lifetime: 240,
     });
@@ -5782,18 +5784,24 @@ export class KuroCatEngine {
         y: slamY,
         vx: s * 36 + (Math.random() - 0.5) * 14,
         vy: -24 - Math.random() * 18,
-        size: 6.5 + Math.random() * 2.5,
+        size: (6.5 + Math.random() * 2.5) * strength,
         createdAt: now,
         lifetime: 460,
       });
     }
-    this.deskHopSpring.kick(-38);
-    this.squashSpring.kick(2.4);
+    this.deskHopSpring.kick(-38 * strength);
+    this.squashSpring.kick(2.4 * strength);
   }
 
   private drawCatAliveFx(ctx: CanvasRenderingContext2D, now: number, breath: number): void {
+    if (this.typingTemper.active && !this.privacyMode) {
+      const mood = this.typingTemper.sample(now);
+      const head = this.spinePoint(0.18, breath);
+      paintTypingStrain(ctx, { x: head.x + 51, y: head.y - 22 }, this.elapsed, mood.strain);
+      paintTypingSteam(ctx, { x: head.x, y: head.y - 56 }, this.elapsed, mood.smoke, mood.rage);
+    }
     // 1) Pulsing comic anger vein (💢) beside upper head when grumpy/cross
-    if (this.crossAmount > 0.12 && !this.privacyMode) {
+    if (this.crossAmount > 0.35 && !this.privacyMode) {
       const headPt = this.spinePoint(0.18, breath);
       const slamPulse = 1 + 0.24 * Math.max(0, 1 - (now - this.lastSlamAt) / 250);
       const sc = this.crossAmount * slamPulse;

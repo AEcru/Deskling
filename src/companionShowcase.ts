@@ -1,5 +1,5 @@
 import { isGrowthKey, type CompanionCue } from './growthTypes';
-import { CompanionTemper, type TemperFrame } from './companionTemper';
+import { CompanionTemper, previewTemper, type TemperFrame } from './companionTemper';
 
 interface Clip { cue: CompanionCue; at: number; duration: number }
 export interface ShowcaseFrame extends TemperFrame {
@@ -7,7 +7,6 @@ export interface ShowcaseFrame extends TemperFrame {
   progress: number;
   opacity: number;
   jump: number;
-  overload: number;
   streak: number;
   focus: number;
   hungry: boolean;
@@ -31,10 +30,8 @@ export class CompanionShowcase {
   private lastActivity = performance.now();
   private lastTyped = -10000;
   private lastSpecial = -10000;
-  private lastOverload = -10000;
   private streak = 0;
   private idleStage = 0;
-  private readonly burst: number[] = [];
   private readonly suspended = new Set<string>();
   private hungry = false;
   private readonly temper = new CompanionTemper();
@@ -48,7 +45,7 @@ export class CompanionShowcase {
 
   reset(now = performance.now()): void {
     this.clip = null;this.lastActivity = now;this.idleStage = 0;
-    this.lastTyped = -10000;this.streak = 0;this.burst.length = 0;
+    this.lastTyped = -10000;this.streak = 0;
     this.temper.reset(now);
   }
 
@@ -62,11 +59,7 @@ export class CompanionShowcase {
     this.temper.recordKey(now);
     this.streak = now - this.lastTyped < 1800 ? Math.min(999, this.streak + 1) : 1;
     this.lastTyped = now;
-    this.burst.push(now);
-    while (this.burst.length && now - this.burst[0] > 2000) this.burst.shift();
-    if ((this.burst.length >= 16 || this.streak >= 90) && now - this.lastOverload > 12_000) {
-      this.play('overload', now);this.lastOverload = now;
-    } else if (now - this.lastSpecial > 350) {
+    if (now - this.lastSpecial > 350) {
       const cue = vk === 13 ? 'enter' : vk === 8 || vk === 46 ? 'erase' : vk === 32 ? 'space' : null;
       if (cue && this.play(cue, now)) this.lastSpecial = now;
     }
@@ -78,7 +71,6 @@ export class CompanionShowcase {
       && PRIORITY[this.clip.cue] > PRIORITY[cue]) return false;
     this.clip = { cue, at: now, duration: DURATIONS[cue] };
     if (preview) { this.lastActivity = now;this.idleStage = 0; }
-    if (preview && (cue === 'overload' || cue === 'rage')) this.temper.preview(cue === 'rage' ? 2 : 1, now);
     return true;
   }
 
@@ -111,12 +103,13 @@ export class CompanionShowcase {
     const cue = active ? clip.cue : null;
     const opacity = active ? Math.min(1, progress * 8, (1 - progress) * 7) : 0;
     const focus = this.suspended.size ? 0 : clamp((this.streak - 8) / 28) * clamp(1 - (now - this.lastTyped) / 2200);
-    const temper = this.temper.sample(now);
+    const temper = clip && (cue === 'overload' || cue === 'rage')
+      ? previewTemper(cue, now - clip.at, opacity)
+      : this.temper.sample(now);
     const suppressed = this.suspended.size > 0 || Boolean(cue && PRIORITY[cue] > PRIORITY.rage);
-    const state = suppressed ? { ...temper, heat: 0, tier: 0, smoke: 0, rage: 0, lift: 0, impact: 0, lean: 0 } : temper;
+    const state = suppressed ? { heat: 0, tier: 0, expression: 0, strain: 0, smoke: 0, rage: 0, lift: 0, impact: 0, lean: 0 } : temper;
     return { ...state, cue, progress, opacity,
       jump: cue === 'space' ? Math.sin(progress * Math.PI) * 11 : 0,
-      overload: Math.max(state.smoke, cue === 'overload' ? opacity : 0),
       streak: focus > 0 ? this.streak : 0, focus,
       hungry: this.hungry && !this.suspended.size,
       suspended: this.suspended.size > 0,

@@ -279,9 +279,10 @@ export class IllustratedCompanionRenderer {
     nx += torso * (x - .5) * f.showcase.lean * .035;
     const bodyHeight = f.bodyHeight ?? Math.min(370, f.height - 28);
     ny -= f.showcase.jump / Math.max(1, bodyHeight);
-    const anger = f.showcase.suspended ? 0 : Math.max(f.showcase.overload, p.angry);
-    nx += head * anger * Math.sin(f.elapsed * 25) * 0.008;
-    ny += head * anger * Math.sin(f.elapsed * 18) * 0.002;
+    const tension = f.showcase.suspended ? 0 : Math.max(f.showcase.expression, p.angry);
+    const shake = tension * tension;
+    nx += head * shake * Math.sin(f.elapsed * 25) * 0.014;
+    ny += head * shake * Math.sin(f.elapsed * 18) * 0.006;
     const lower = smooth((y - 0.43) / 0.4);
     nx += lower * drag * Math.sin(p.swing) * 0.06;
     ny += lower * drag * 0.012;
@@ -402,7 +403,8 @@ export class IllustratedCompanionRenderer {
         const desk = this.project(0.5, 0.79, frame);
         if (q.rage > .05 && !priorityGesture && frame.strikeAnchors) {
           const strike = ['poke', 'held', 'hold'].includes(hand.mode) ? hand.pos : frame.strikeAnchors[side];
-          target = { x: strike.x, y: strike.y - q.lift + q.impact * 3 };
+          target = { x: target.x + (strike.x - target.x) * q.rage,
+            y: target.y + (strike.y - target.y) * q.rage - q.lift + q.impact * 3 };
           renderedMode = 'keyboard-rage';impactSquash += q.impact;
         }
         else if (q.cue === 'space') target.y -= q.jump * 0.8;
@@ -418,7 +420,7 @@ export class IllustratedCompanionRenderer {
           if (side === 'right') { const head = this.project(0.78,0.21,frame);target = { x: head.x + Math.sin(q.progress * 24) * 11, y: head.y }; }
         } else if (q.cue === 'feed') {
           const mouth = this.project(this.character.mouth.x,this.character.mouth.y,frame);target = { x: mouth.x + sign * 18, y: mouth.y + 24 + Math.sin(frame.elapsed*10)*2 };
-        } else if (q.overload > 0.1) target.y -= Math.max(0,Math.sin(frame.elapsed*25+sign))*7*q.overload;
+        } else if (q.smoke > 0.1) target.y -= Math.max(0, Math.sin(frame.elapsed * 25 + sign)) * 7 * q.smoke;
       }
       const previous = this.hands[side] ?? target;
       const follow = 1 - Math.exp(-38 * Math.max(0.001, Math.min(0.05, frame.dt)));
@@ -463,11 +465,12 @@ export class IllustratedCompanionRenderer {
       ctx.fillStyle = `rgba(242,137,128,${Math.min(0.55, p.boop * 0.5)})`;
       ctx.beginPath();ctx.ellipse(nose.x, nose.y, 6, 4, 0, 0, Math.PI * 2);ctx.fill();
     }
-    if (!this.character.photographic && (p.angry > 0.08 || p.curious > 0.25 || p.impatient > 0.1)) {
+    const browTension = Math.max(p.angry, frame.showcase.suspended ? 0 : frame.showcase.expression);
+    if (!this.character.photographic && (browTension > 0.08 || p.curious > 0.25 || p.impatient > 0.1)) {
       for (const side of [-1, 1]) {
         const eye = this.project(side < 0 ? 0.427 : 0.596, 0.307, frame);
         ctx.strokeStyle = '#352b29';ctx.lineWidth = 2.5;ctx.lineCap = 'round';
-        const slope = Math.max(p.angry, p.impatient) * side * 4;
+        const slope = Math.max(browTension, p.impatient) * side * 4;
         ctx.beginPath();ctx.moveTo(eye.x - 10, eye.y - slope);
         ctx.quadraticCurveTo(eye.x, eye.y - p.curious * 5, eye.x + 10, eye.y + slope);ctx.stroke();
       }
