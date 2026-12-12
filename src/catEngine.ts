@@ -744,6 +744,7 @@ export class KuroCatEngine {
         this.treatPhase = 'afterglow';
         this.treatAfterglowUntil = now + 2550;
         this.treatFedCount += 1;
+        if (!this.treatAutoDemo) this.sootheTyping('feed');
         catAudio.playTreatFinish();
         this.squashSpring.kick(-0.85);
         for (const side of [-1, 0, 1] as const) {
@@ -1513,6 +1514,7 @@ export class KuroCatEngine {
       this.chinScratchEnergy = Math.min(1.4, Math.max(this.chinScratchEnergy + 0.42, 0.92));
       this.nextHeartAt = Math.min(this.nextHeartAt, now + 140);
     } else {
+      this.sootheTyping('pet');
       this.petEnergy = Math.min(1, Math.max(this.petEnergy + 0.34, 0.72));
       if (this.petEnergy > 0.55) {
         this.hadHeartyPet = true;
@@ -1824,6 +1826,12 @@ export class KuroCatEngine {
 
   public setCompanionEnergyLow(low: boolean): void { this.showcase.setHungry(low); }
 
+  public sootheTyping(kind: 'feed' | 'pet'): void {
+    if (this.privacyMode) return;
+    const mood = isIllustratedCompanion(this.catBreed) ? this.showcase : this.typingTemper;
+    mood.soothe(performance.now(), kind);
+  }
+
   private buildCompanionFrame(now: number): CompanionFrame {
     const showcase = this.showcase.sample(now, !this.asleep);
     const keyboard = getKeyboardLayout(this.keyboardLayout);
@@ -1849,7 +1857,7 @@ export class KuroCatEngine {
         scruff: this.scruffAmount, swing: this.scruffSwing, dragging: this.isDragging,
         dizzy: this.dizzyAmount, dizzyPhase: this.dizzyPhase,
         boop: this.boopAmount, boopShake: this.boopShake, crossEye: this.boopCrossEye, chin: this.chinAmount,
-        squint: this.squintAmount, angry: this.crossAmount, curious: this.curiousAmount,
+        squint: Math.max(this.squintAmount, showcase.relief * .72), angry: this.crossAmount, curious: this.curiousAmount,
         doze: this.dozeLidClose, nod: this.dozeNod, yawn: this.yawnAmount,
         stretch: this.stretchAmount, groom: this.groomAmount,
         knead: this.kneadAmount, tap: Math.max(this.thumpLift, this.catTail.impactSquash), peek: this.peekAmount,
@@ -2565,6 +2573,9 @@ export class KuroCatEngine {
   }
 
   public setFishing2DHook(hook: Fishing2DHook | null): void {
+    const now = performance.now();
+    this.showcase.setResting(now, Boolean(hook));
+    this.typingTemper.setResting(now, Boolean(hook));
     this.fishing2dHook = hook;
     this.fishing2dPose = null;
     if (hook) {
@@ -3921,6 +3932,7 @@ export class KuroCatEngine {
               this.nextHeartAt = Math.min(this.nextHeartAt, now + 180);
               this.onInteractionSync?.({ kind: 'pet', zone: 'chin' });
             } else {
+              this.sootheTyping('pet');
               this.petEnergy = Math.min(1, this.petEnergy + dist * 0.015);
               if (this.petEnergy > 0.55) {
                 this.hadHeartyPet = true;
@@ -4057,6 +4069,7 @@ export class KuroCatEngine {
     this.elapsed += dt;
     this.showcase.setSuspended('exclusive', Boolean(this.fishing2dHook) || this.treatActive || this.isDragging || this.peekAmount > 0.1);
     if (isIllustratedCompanion(this.catBreed)) {
+      this.showcase.setResting(now, this.asleep || Boolean(this.fishing2dHook));
       const cue = this.showcase.advance(now, this.heldKeys.size === 0 && this.typingEnergy < 0.1
         && !this.mouseLeftDown && !this.mouseRightDown && !this.mouseMiddleDown
         && this.pad.points.length === 0);
@@ -4324,6 +4337,7 @@ export class KuroCatEngine {
       && !this.privacyMode && !this.asleep && !scruffWanted && !this.isDragging
       && !this.fishing2dHook && !this.treatActive && !peekWanted;
     this.showTypingEffects = canShowTypingMood;
+    this.typingTemper.setResting(now, this.asleep || Boolean(this.fishing2dHook));
     this.typingTemper.advance(now);
     const typingMood = this.typingTemper.sample(now, canShowTypingMood);
 
@@ -4672,7 +4686,7 @@ export class KuroCatEngine {
       !dizzyActive
         ? 1
         : 0;
-    this.squintAmount += (wantSquint - this.squintAmount) * (1 - Math.exp(-12 * dt));
+    this.squintAmount += (Math.max(wantSquint, typingMood.relief * .8) - this.squintAmount) * (1 - Math.exp(-12 * dt));
     const wantPrivacy = this.privacyMode ? 1 : 0;
     this.privacyClose += (wantPrivacy - this.privacyClose) * (1 - Math.exp(-14 * dt));
     if (supportsCatFeatures(this.catBreed) && !this.privacyMode && !scruffWanted && !dizzyActive) {

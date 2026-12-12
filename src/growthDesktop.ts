@@ -38,6 +38,7 @@ export class GrowthDesktop {
   constructor(private readonly options: {
     onCue: (cue: CompanionCue) => void;
     onEnergy: (low: boolean) => void;
+    onFed: () => void;
     onLayoutChange: () => void;
     isSuppressed: () => boolean;
     onInteractiveRect?: (bounds: GrowthHudBounds | null) => void;
@@ -74,7 +75,11 @@ export class GrowthDesktop {
     for (const name of ['pointerdown', 'mousedown', 'contextmenu']) {
       this.hud.addEventListener(name, event => { event.stopPropagation();if (name === 'contextmenu') event.preventDefault(); });
     }
-    this.cleanups.push(growthClient.subscribe((state, error) => { this.snapshot = error ? null : state;this.paint(); }));
+    this.cleanups.push(growthClient.subscribe((state, error) => {
+      if (!error && state && this.snapshot && state.feedCount > this.snapshot.feedCount) this.options.onFed();
+      this.snapshot = error ? null : state;
+      this.paint();
+    }));
     this.cleanups.push(growthClient.onEffect(event => {
       if (event.serial <= this.lastSerial) return;
       this.lastSerial = event.serial;

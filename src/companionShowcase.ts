@@ -98,6 +98,14 @@ export class CompanionShowcase {
     return null;
   }
 
+  setResting(now: number, resting: boolean): void {
+    this.temper.setResting(now, resting);
+  }
+
+  soothe(now: number, kind: 'pet' | 'feed'): void {
+    if (!this.suspended.has('privacy')) this.temper.soothe(now, kind);
+  }
+
   get hasTypingMood(): boolean { return this.temper.active; }
 
   hasActiveAction(now: number): boolean {
@@ -117,7 +125,7 @@ export class CompanionShowcase {
       ? previewTemper(cue, now - clip.at, opacity)
       : this.temper.sample(now, awake);
     const suppressed = this.suspended.size > 0 || Boolean(cue && PRIORITY[cue] > PRIORITY.rage);
-    const state = suppressed ? { heat: 0, tier: 0, expression: 0, strain: 0, smoke: 0, rage: 0, lift: 0, impact: 0, lean: 0 } : temper;
+    const state = suppressed ? this.temper.sample(now, false) : temper;
     return { ...state, cue, progress, opacity,
       jump: cue === 'space' ? Math.sin(progress * Math.PI) * 11 : 0,
       streak: focus > 0 ? this.streak : 0, focus,

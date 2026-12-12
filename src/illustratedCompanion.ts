@@ -407,6 +407,13 @@ export class IllustratedCompanionRenderer {
             y: target.y + (strike.y - target.y) * q.rage - q.lift + q.impact * 3 };
           renderedMode = 'keyboard-rage';impactSquash += q.impact;
         }
+        else if (q.easingFrom === 3 && q.relief > 0 && !q.cue && side === 'right'
+          && (hand.mode === 'idle' || hand.mode === 'curled')) {
+          const brow = this.project(this.character.eyes.right.x + .1 - .2 * q.relief, this.character.eyes.right.y - .07, frame);
+          const reach = Math.min(1, q.relief * 1.7);
+          target = { x: target.x + (brow.x - target.x) * reach, y: target.y + (brow.y - target.y) * reach };
+          renderedMode = 'showcase';
+        }
         else if (q.cue === 'space') target.y -= q.jump * 0.8;
         else if (q.cue === 'enter' && side === 'right' && q.progress > 0.2) {
           target = { x: desk.x + 52, y: desk.y + 2 - Math.sin(q.progress * Math.PI) * 15 };
@@ -464,6 +471,22 @@ export class IllustratedCompanionRenderer {
       const nose = this.project(this.character.nose.x, this.character.nose.y, frame);
       ctx.fillStyle = `rgba(242,137,128,${Math.min(0.55, p.boop * 0.5)})`;
       ctx.beginPath();ctx.ellipse(nose.x, nose.y, 6, 4, 0, 0, Math.PI * 2);ctx.fill();
+    }
+    const { relief, easingFrom } = frame.showcase;
+    if (relief > 0 && (easingFrom === 1 || easingFrom === 5)) {
+      ctx.save();
+      ctx.globalAlpha *= relief;
+      ctx.strokeStyle = '#b9dfec';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      const x = mouth.x + 15 + relief * 12;
+      for (const offset of [-4, 4]) {
+        ctx.beginPath();
+        ctx.moveTo(x, mouth.y + offset);
+        ctx.quadraticCurveTo(x + 10, mouth.y + offset + 8, x + 19, mouth.y + offset * 1.8);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     const browTension = Math.max(p.angry, frame.showcase.suspended ? 0 : frame.showcase.expression);
     if (!this.character.photographic && (browTension > 0.08 || p.curious > 0.25 || p.impatient > 0.1)) {

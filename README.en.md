@@ -71,7 +71,7 @@ Want your own original character or an authorized pet reference? [Copy the chara
   </tr>
 </table>
 
-- **Busy typing has a mood.** Sustained typing progresses through five stages, from discomfort and fatigue through anger to rage. Sweat builds up, brows tighten, and steam rises before the final keyboard strikes or tail slams. When you pause, movements settle and the five stages hold for 2, 4, 6, 8, and 10 minutes respectively. Typing again resumes progress and renews the timer. Once it expires, the companion cools down in stages. Enter, Backspace and Space retain their own reactions.
+- **Busy typing has a mood.** Sustained typing progresses through discomfort, fatigue, anger, fury and rage. Sweat, movement and steam intensify with typing speed and effort. Keyboard strikes or tail slams appear at peak intensity. Short replies allow recovery to continue. Petting, feeding, naps and fishing help your companion relax.
 - **Move it where you like.** Hands, sleeves and body receive drag input through their drawn areas. Keyboard and mouse animations follow input state; the exact presentation depends on the character.
 - **Watch small milestones accumulate.** Session keys, lifetime keys, growth points and energy stay local. Points replenish companion energy; energy and the workday countdown are separate indicators.
 - **Try a different rhythm.** Preview actions in Interaction, or take a fishing and feeding break. Previews do not increase eligible key counts or spend points.

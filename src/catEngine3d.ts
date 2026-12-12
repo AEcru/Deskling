@@ -4797,6 +4797,7 @@ export class KuroCatEngine3D {
       this.nextHeartAt = Math.min(this.nextHeartAt, this.elapsed + 0.14);
     } else {
       this.petting = true;
+      this.sootheTyping('pet');
       this.petUntil = Math.max(this.petUntil, this.elapsed + 0.55);
       this.petX = clamp(petX, -1, 1);
       this.hadHeartyPet = true;
@@ -5037,6 +5038,7 @@ export class KuroCatEngine3D {
           this.onInteractionSync?.({ kind: 'pet', zone: 'chin' });
         } else {
           this.petting = true;
+          this.sootheTyping('pet');
           this.petUntil = this.elapsed + 0.36;
           this.petX = clamp(this.cursorNdc.x * 2.0, -1, 1);
           this.hadHeartyPet = true;
@@ -5159,6 +5161,7 @@ export class KuroCatEngine3D {
           hitPettableHead = true;
           if (this.elapsed >= this.boopUntil && this.advancePetRub(clientX, clientY, 12, 90)) {
             this.petting = true;
+            this.sootheTyping('pet');
             this.petUntil = this.elapsed + 0.36;
             this.petX = clamp(this.cursorNdc.x * 2.5, -1, 1);
             this.hadHeartyPet = true;
@@ -5242,8 +5245,12 @@ export class KuroCatEngine3D {
 
   // ---- External 3D Fishing Mode Hook & Permanent 1% Golden Crown ----
 
+  public sootheTyping(kind: 'pet' | 'feed'): void {
+    if (!this.privacyMode) this.typingTemper.soothe(performance.now(), kind);
+  }
+
   public setExternalRenderHook(hook: ((dt: number) => void) | null): void {
-    this.typingTemper.reset(performance.now());
+    this.typingTemper.setResting(performance.now(), Boolean(hook));
     this.externalRenderHook = hook;
     if (hook) {
       this.petting = false;
@@ -5732,6 +5739,7 @@ export class KuroCatEngine3D {
         this.treatPhase = 'afterglow';
         this.treatAfterglowUntil = t + 2.55;
         this.treatFedCount += 1;
+        if (!this.treatAutoDemo) this.sootheTyping('feed');
         catAudio.playTreatFinish();
         this.sSquash.kick(-0.36);
         for (const side of [-1, 0, 1] as const) {
@@ -6271,6 +6279,7 @@ export class KuroCatEngine3D {
     const moodNow = performance.now();
     const canShowTypingMood = !this.privacyMode && !this.asleep && !scruffWanted && !this.isDragging
       && !this.externalRenderHook && !this.treatActive && !peekWanted;
+    this.typingTemper.setResting(moodNow, this.asleep || Boolean(this.externalRenderHook));
     this.typingTemper.advance(moodNow);
     const typingMood = this.typingTemper.sample(moodNow, canShowTypingMood);
 
@@ -6446,7 +6455,7 @@ export class KuroCatEngine3D {
       !this.isCross &&
       !scruffWanted &&
       !boopActive;
-    this.squintAmt += ((anyCozySquint ? 1 : 0) - this.squintAmt) * approach(boopActive ? 32 : 12, dt);
+    this.squintAmt += ((anyCozySquint ? 1 : typingMood.relief * .8) - this.squintAmt) * approach(boopActive ? 32 : 12, dt);
 
     // 3) Keyboard & cordless mouse / drawing tablet update (smoothly slides away & hides in Edge Peek Mode!)
     const mousing = this.isMousing();

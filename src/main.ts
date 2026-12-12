@@ -2923,6 +2923,7 @@ async function bootstrap(): Promise<void> {
     onLayoutChange: () => scheduleAgentBubbleLayout(),
     isSuppressed: isGrowthHudSuppressed,
     onEnergy: low => engine?.setCompanionEnergyLow(low),
+    onFed: () => (active3d ? engine3d : engine)?.sootheTyping('feed'),
     onCue: cue => {
       if (privacyActive || displaySleeping || fishingSnapshot.active || treatModeActive) return;
       if (!active3d && isIllustratedCompanion(settings.catBreed)) engine?.playCompanionCue(cue);

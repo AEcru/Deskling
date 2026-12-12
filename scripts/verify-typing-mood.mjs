@@ -52,37 +52,78 @@ for (let t = 32_000; t <= 33_000; t += 20) {
   slammed ||= fast.sample(t).impact > .45;
 }
 assert.ok(slammed, 'Top stage produces visible impact');
+const rise = enters.map(({ seconds }, i) => seconds - (enters[i - 1]?.seconds ?? 0));
+assert.ok(rise.every((duration, i) => !i || duration < rise[i - 1]));
 const cooled = [];
-for (let t = 632_000; t <= 646_000; t += 40) {
+const exitSeconds = [];
+const recovery = new Set();
+for (let t = 33000; t <= 342000; t += 100) {
   fast.advance(t);
   const frame = fast.sample(t);
-  if (cooled.at(-1) !== frame.tier) cooled.push(frame.tier);
+  if (cooled.at(-1) !== frame.tier) {
+    if (cooled.length) exitSeconds.push((t - 32000) / 1000);
+    cooled.push(frame.tier);
+  }
+  if (frame.relief > .5) recovery.add(frame.easingFrom);
+  if (t >= 37000) assert.equal(frame.impact, 0);
+  if (t === 92000) assert.equal(frame.tier, 2);
 }
 assert.deepEqual(cooled, [5, 4, 3, 2, 1, 0]);
-assert.equal(fast.sample(646_000).expression, 0);
+assert.deepEqual(exitSeconds.map(Math.round), [9, 19, 39, 75, 123]);
+console.log('Time to exit each tier from peak (seconds)', exitSeconds);
+assert.deepEqual([...recovery], [5, 4, 3, 2, 1]);
+assert.equal(fast.sample(342000).heat, 0);
 
-for (const { tier, seconds } of enters) {
+function simulate(interval, duration) {
   const mood = new CompanionTemper();
-  const stop = Math.round(seconds * 1000) + 500;
-  for (let t = 0; t <= stop; t += 100) mood.recordKey(t);
-  const before = mood.sample(stop);
-  const hold = tier * 120_000;
-  const resume = stop + hold - 1;
-  mood.advance(stop - 10);
-  mood.advance(resume);
-  assert.equal(mood.sample(resume).heat, before.heat);
-  assert.equal(mood.sample(resume).tier, tier);
-  assert.equal(mood.sample(resume).rage, 0);
-  assert.equal(mood.sample(resume, false).expression, 0);
-  assert.equal(mood.isAnimating(resume), false);
-  const resting = mood.sample(resume).expression;
-  mood.recordKey(resume);
-  assert.equal(mood.sample(resume).expression, resting);
-  mood.advance(resume + hold);
-  assert.equal(mood.sample(resume + hold).tier, tier, 'Resume renews the full hold');
-  mood.advance(resume + hold + 15000);
-  assert.equal(mood.sample(resume + hold + 15000).tier, 0);
+  for (let t = 0; t <= duration; t += interval) mood.recordKey(t);
+  return mood;
 }
+const levels = [500, 320, 200, 125, 100].map(ms => simulate(ms, 15000).sample(15000).heat);
+assert.equal(levels[0], 0);
+assert.ok(levels.every((value, index) => !index || value > levels[index - 1]));
+for (const interval of [100, 80, 1000 / 15, 50, 20]) {
+  assert.equal(simulate(interval, 30000).sample(30000).heat, 100);
+}
+const replying = simulate(100, 32000);
+for (let t = 42000; t <= 342000; t += 10000) {
+  for (let i = 0; i < 4; i++) replying.recordKey(t + i * 100);
+}
+assert.equal(replying.sample(342300).tier, 0, 'Brief replies cannot indefinitely refresh rage');
+const rested = simulate(100, 32000);
+rested.advance(31990);
+rested.setResting(32000, true);
+rested.advance(44000);
+const awake = simulate(100, 32000);
+awake.advance(44000);
+const napHeat = rested.sample(44000).heat;
+assert.ok(napHeat < awake.sample(44000).heat && napHeat > 62);
+assert.equal(rested.sample(44000, false).expression, 0);
+rested.setResting(44000, false);
+rested.soothe(44000, 'pet');
+rested.soothe(44001, 'pet');
+rested.soothe(44500, 'pet');
+const petted = rested.sample(44500).heat;
+assert.ok(napHeat - petted > 8 && napHeat - petted < 9);
+rested.soothe(44500, 'feed');
+assert.ok(Math.abs(rested.sample(44500).heat - (petted - 32)) < .01);
+for (let t = 44600; t <= 60000; t += 100) rested.recordKey(t);
+assert.equal(rested.sample(60000).tier, 5, 'Sustained typing resumes from remaining heat');
+const skipped = simulate(100, 32000);
+skipped.advance(92000);
+const stepped = simulate(100, 32000);
+let priorHeat = 100;
+let priorDrop = Infinity;
+for (let second = 1; second <= 60; second++) {
+  const now = 32000 + second * 1000;
+  stepped.advance(now);
+  const heat = stepped.sample(now).heat;
+  const drop = priorHeat - heat;
+  if (second >= 4) assert.ok(drop > 0 && drop < priorDrop);
+  priorHeat = heat;
+  priorDrop = drop;
+}
+assert.ok(Math.abs(skipped.sample(92000).heat - priorHeat) < .001);
 
 const drops = strength => Array.from({ length: SWEAT_DROPS }, (_, i) =>
   sweatDrop(strength, i, .5).opacity).filter(alpha => alpha > 0).length;
@@ -91,12 +132,12 @@ const paused = new CompanionShowcase();
 paused.reset(0);
 for (let t = 0; t <= 10000; t += 100) paused.recordInput(65, false, t);
 paused.setSuspended('exclusive', true, 10001);
-paused.setSuspended('exclusive', false, 120000);
-assert.equal(paused.sample(120000).tier, 3);
+paused.setSuspended('exclusive', false, 16000);
+assert.ok(paused.sample(16000).heat > 0);
 paused.setSuspended('privacy', true, 120001);
 paused.setSuspended('privacy', false, 120002);
 assert.equal(paused.sample(120002).tier, 0);
-console.log('PASS five hold periods, renewal, rest, stale frames, gradual sweat, temporary suspension and privacy');
+console.log('PASS dynamic cooling, short replies, recovery, petting, feeding, rest, stale frames, gradual sweat, temporary suspension and privacy');
 
 const preview = new CompanionShowcase();
 preview.reset(0);
