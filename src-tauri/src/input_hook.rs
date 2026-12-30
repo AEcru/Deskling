@@ -2191,7 +2191,8 @@ mod win_raw_input {
         PBT_POWERSETTINGCHANGE, RI_MOUSE_LEFT_BUTTON_DOWN, RI_MOUSE_LEFT_BUTTON_UP,
         RI_MOUSE_MIDDLE_BUTTON_DOWN, RI_MOUSE_MIDDLE_BUTTON_UP, RI_MOUSE_RIGHT_BUTTON_DOWN,
         RI_MOUSE_RIGHT_BUTTON_UP, RI_MOUSE_WHEEL, SM_SWAPBUTTON, WM_INPUT, WM_POWERBROADCAST,
-        WM_TIMER, WM_WTSSESSION_CHANGE, WTS_CONSOLE_CONNECT, WTS_CONSOLE_DISCONNECT,
+        WM_DISPLAYCHANGE, WM_DWMCOMPOSITIONCHANGED, WM_TIMER, WM_WTSSESSION_CHANGE,
+        WTS_CONSOLE_CONNECT, WTS_CONSOLE_DISCONNECT,
         WTS_REMOTE_CONNECT, WTS_REMOTE_DISCONNECT, WTS_SESSION_LOCK, WTS_SESSION_UNLOCK,
     };
 
@@ -2516,6 +2517,8 @@ mod win_raw_input {
                     }
                 }
             }
+        } else if matches!(msg, WM_DISPLAYCHANGE | WM_DWMCOMPOSITIONCHANGED) {
+            crate::win_transparency::request();
         } else if msg == WM_POWERBROADCAST {
             let event = wparam as u32;
             if event == PBT_APMSUSPEND {
@@ -2528,6 +2531,7 @@ mod win_raw_input {
                 event,
                 PBT_APMRESUMEAUTOMATIC | PBT_APMRESUMESUSPEND | PBT_APMRESUMECRITICAL
             ) {
+                crate::win_transparency::request();
                 if let Ok(mut guard) = WIN_DISPLAY_SLEEP_TRACKER.lock() {
                     let next = guard.on_system_resume();
                     drop(guard);
@@ -2543,6 +2547,9 @@ mod win_raw_input {
                 let pbs = &*(lparam as *const PowerBroadcastSetting);
                 if is_display_power_setting_guid(&pbs.power_setting) && pbs.data_length >= 1 {
                     let monitor_off = pbs.data[0] == 0;
+                    if !monitor_off {
+                        crate::win_transparency::request();
+                    }
                     if let Ok(mut guard) = WIN_DISPLAY_SLEEP_TRACKER.lock() {
                         let next = guard.on_monitor_power(monitor_off);
                         drop(guard);
@@ -2551,6 +2558,7 @@ mod win_raw_input {
                 }
             }
         } else if msg == WM_WTSSESSION_CHANGE {
+            crate::win_transparency::request();
             let event = wparam as u32;
             if matches!(
                 event,

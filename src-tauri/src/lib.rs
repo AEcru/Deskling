@@ -36,6 +36,8 @@ mod win_autostart;
 #[cfg(windows)]
 mod win7_layered;
 #[cfg(windows)]
+mod win_transparency;
+#[cfg(windows)]
 mod windows_display;
 
 pub use win_autostart::{parse_admin_autostart_cli_action, run_admin_autostart_cli};
@@ -7416,6 +7418,8 @@ fn start_hit_test_loop(
         // Cache the main `WebviewWindow` handle across loop iterations so macOS avoids
         // cloning `tao::EventLoopProxy` (which locks and wakes the main `CFRunLoop`) 20–40×/sec (#161).
         let mut cached_main_win: Option<tauri::WebviewWindow> = None;
+        #[cfg(windows)]
+        let mut transparency = win_transparency::Recovery::default();
 
         loop {
             std::thread::sleep(Duration::from_millis(sleep_ms));
@@ -7505,6 +7509,13 @@ fn start_hit_test_loop(
                     None
                 }
             };
+
+            #[cfg(windows)]
+            if !is_win7_ulw {
+                if let Some(hwnd) = win_our_hwnd_opt {
+                    transparency.tick(hwnd);
+                }
+            }
 
             #[cfg(target_os = "macos")]
             let cached_mac_geom = if !dragging.load(Ordering::Acquire)
